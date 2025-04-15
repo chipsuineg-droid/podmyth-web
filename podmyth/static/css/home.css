@@ -11,6 +11,7 @@
 body {
     height: 100vh;
     width: 100%;
+    background-color: #302e2e;
 }
 
 header {
@@ -29,6 +30,7 @@ header {
     max-width: 97%;
     margin: 0 auto;
     justify-content: space-between;
+    background-color: #302e2e;
 }
 
 .navbar .hamburger-btn {
@@ -270,7 +272,7 @@ form button {
 }
 
 form button:hover {
-    background: #0097a7;
+    background: #a71c00;
 }
 
 .form-content .bottom-link {
