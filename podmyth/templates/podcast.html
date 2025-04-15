@@ -1,0 +1,48 @@
+{% extends "podcastDesign.html" %}
+{% block title %}PodCast{% endblock %}
+{% block page %}    
+
+<div class="container text-center" style="padding: 20px; margin-top: 30px; width:100%;">
+    <div class="row">
+        <div class="col-md h" style="background-color:rgb(208, 208, 208); max-height: 70vh; padding: 20px; border-top-right-radius: 40px; border-bottom-right-radius: 40px; margin-bottom: 20px; margin-top: 20px;">
+            <div>
+                
+                <img src="{{ url_for('static', filename='img/' + latest[2]) }}" alt="Podcast Image" style="width: 90%; height: 40%; border-radius: 20px;">
+            </div>
+            <div style="margin: 10px 35px;" align="left">
+                <p style="color: #e70000">LATEST EPISODE</p>
+                <div style="display: inline-block; max-width: 100%; word-wrap: break-word;">
+                   
+                    <p style="font-weight: bold; font-size: 1.2em; margin: 0;">{{ latest[0] }}</p>
+                    <p style="max-width: 100%;">{{ latest[1] }}</p>
+                </div>
+                <p><a href="{{ latest[3] }}" class="read more">Watch Now</a></p>
+            </div>
+        
+        </div>
+        <div class="col-md" style=" margin-left: 10px; max-width: 115%; margin-top: -30px; ">
+
+            {% for episode, data in episodes.items() %}
+
+                {% if episode != "latest" %}
+                    <div>
+                        <div class="episode">
+                            <img class="episodeimage" src="{{ url_for('static', filename='img/' + data[2] )}}" alt="Description of image">
+                            <div class="text">
+                                <h2 class="title"> {{ data[0] }}</h2>
+                                <p class="description" > {{ data[1] }} </p>
+                                <p><a href= "{{ data[3] }}" class="read more">Watch Now</a></p>
+                            </div>        
+                        </div>
+                        <div style="border: 2px solid #900101; margin-top: -20px; margin-left:10px; width: 100%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.3);"></div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+
+         </div>
+    </div>
+</div>
+
+
+{% endblock %}

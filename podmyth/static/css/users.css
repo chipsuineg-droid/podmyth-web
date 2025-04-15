@@ -1,0 +1,8 @@
+.upload.form {
+    padding: 20px;
+    color: aliceblue;
+    background-color: rgb(94, 98, 104);
+    border-radius: 5px;
+    border: solid 1px #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+}

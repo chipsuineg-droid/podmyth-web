@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Contact Us{% endblock %}
+{% block page %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/contact.css') }}">
+    <div class="head">
+        <div class="Contain">
+            <h1 class="title">Help bring important stories to light</h1>
+            <a href="https://www.youtube.com/@podmedmyth" class="btn-subs">SUBSCRIBE</a>
+            <h6>Email</h6>     
+        </div>
+    
+        <div class="container text-center">
+            <div class="row">
+              <div class="col">
+                <h4 class="headings"> Listen to us on</h4>
+                <a class="link-btn" href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64?si=dIpxyGHxRtKC5uSiM42Srg&nd=1&dlsi=8eeb873666bc461f">SPOTIFY</a>
+                <a class="link-btn" href="https://www.youtube.com/@podmedmyth">YOUTUBE</a>
+              </div>
+              <div class="col" style="padding: 0px;">
+                <h4 class="headings" style="margin-left: 50px;">Our Socials</h4>
+                <a href="#">
+                    <img src="{{ url_for('static', filename='icons/youtube.png')}}" alt="img" class="icon">
+                </a>
+                <a href="https://x.com/podmyth?s=21">
+                    <img src="{{ url_for('static', filename='icons/twitter.png')}}" alt="img" class="icon">
+                </a>
+                <a href="https://facebook.com/share/YyCv1dvaUZTCV7xK/?mibextid=LQQJ4d">
+                    <img src="{{ url_for('static', filename='icons/facebook.pn')}}g" alt="img"  class="icon">
+                </a>
+                <a href="https://instagram.com/podmyth/profilecard/?igsh=eHl5cHZneGFyNGU4"> 
+                    <img src="{{ url_for('static', filename='icons/instagram.p')}}ng" alt="img" class="icon">
+                </a>
+
+               
+              </div>      
+          </div>
+    </div>
+  {% endblock %}  

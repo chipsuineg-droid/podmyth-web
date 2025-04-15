@@ -1,0 +1,36 @@
+{% extends "main.base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_name %}PodMyth-Profile{% endblock %}
+{% block activepage %}/profile{% endblock %}
+{% block links %}
+
+    <li class="nav-item">
+        <a class="nav-link" href="/auth/users">View Users</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="/auth/products">View Products</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="/auth/orders">View Orders</a>
+    </li>
+
+{% endblock %}
+{% block page %}
+       
+        
+        <div class="container-fluid">
+            <div class="row" style="margin-top: 30px;">
+                <div class="col-md-6 offset-md-3">
+                    <h2>Profile Information</h2>
+                    <div class="profile">
+                        <img src="profile-picture.jpg" alt="Profile Picture">
+                        <h2>Tanaka</h2>
+                        <p>Location: Harare, Zimbabwe</p>
+                        <p>Email: tanaka@example.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+{% endblock %}

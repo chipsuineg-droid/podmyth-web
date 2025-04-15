@@ -1,0 +1,43 @@
+
+.title {
+    text-align: center;
+    margin-bottom: 70px;
+    font-size: 6vw;
+    color: #e70000;
+    font-weight: bolder;
+}
+
+.card{
+   background: transparent;
+}
+
+.card-img-bottom {
+    border-bottom: 5px;
+    margin-top:50px;
+    width: 6vw;
+    height: 6vw;
+}
+
+.card-title{
+    padding-top: 20px;
+    font-size: 3vw;
+    color:#e70000;
+    font-weight:bolder;
+}
+
+.btn.btn-primary{
+    padding-top: 20px;
+    padding-left: 5%;
+    padding-right: 5%;
+    background-color: #e70000;
+    border: none;
+    color: black;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+
+
+
+
+

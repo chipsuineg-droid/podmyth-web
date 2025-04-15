@@ -1,0 +1,28 @@
+{% extends "podtechDesign.html"%}
+{% block title %}PodTech{% endblock %}
+{% block page %}
+        <div class="row" style="margin-top: 5px; width:100%; border-radius: 10px; color: white;">
+            <div class="col-md-3" style="margin-top: 5px; width:60%; border-radius: 10px; line-height: 0.8;">
+                <p style="font-size: 5vw">Discover</p>
+                <p style="font-size: 5vw; color: #e70000">New Products</p>
+                <div class="row" style="margin-top: 5px; width:100%; border-radius: 10px;">
+                    <div class="col-md-4" style="margin-top: 5px; width:30%; border-radius: 10px;">
+                        <p style="Font-size:3vw; color:rgb(118, 118, 121);">Choose Our Store</p>
+                        <p style="Font-size:1.3vw; line-height: 1.5; color: rgb(202, 202, 202); ">We sell nothing but the best services</p>
+                    </div>
+                    <div style= "background-color: rgb(215, 0, 0); height: 10vw; width: 0.01vw"></div>
+                   <div class="col-md-4" style="margin-top: 5px; width:50%; border-radius: 10px; line-height: 1.5;">
+                        <p style="Font-size:3vw; color:rgb(118, 118, 121);">Visit Us</p>
+                        <p style="Font-size:1.3vw;  color: rgb(202, 202, 202);">Phone Number: 0000000000000 </br>Email: <a href="mailto:email@example.com">email@example.com</a></p>
+                        <img src="" alt="QR Code" style="width:10vw; height:10vw; border-radius: 10px;">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" style="margin-top: 5px; width:40%; border-radius: 10px; height: 35vw;">
+                <div class = "img-fluid" style="width:110%;  height: 100%; background-color:  rgb(202, 202, 202)">
+                    <img src="{{ url_for('static' , filename='img/label-img.png')}}" style="width:102%; height:100%;">
+                    <button class="btn btn-primary" style="position: absolute; top: 70%; right: 16.4%; z-index: 10; border-radius: 20px; font-size: 1.2vw; max-width: 146px;">Shop Now</button>
+                </div>
+            </div>
+        </div>
+{% endblock %}

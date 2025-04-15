@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{%block title%} {% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.style.css')}}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
+  </head>
+  <body>
+    <nav class="sidebar">
+      <a href="/auth/home" class="logo"> <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo"></a>
+
+      <div class="menu-content">
+        <ul class="menu-items">
+          <div class="menu-title">{%block page_name%}{% endblock%}</div>
+
+          <li class="item">
+            <a href="/auth/home">Home{% block activepage %}{% endblock %}</a>
+          </li>
+          {% block links %}{% endblock %}
+          <li class="item">
+            <a href="/logout">Sign Out</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <nav class="navbar">
+      <i class="fa-solid fa-bars" id="sidebar-close"></i>
+    </nav>
+
+    <main class="main">
+      {% block page%}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename="js/admin.script.js")}}"></script>
+  </body>
+</html>

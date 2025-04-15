@@ -1,0 +1,69 @@
+{% extends "main.base.html"%}
+{% block title%}Users{% endblock %}
+{% block page_name%}PodMyth-Users{% endblock %}
+{% block activepage %}/adduser{% endblock %}
+{% block links %}
+<li class="nav-item">
+    <a class="nav-link" href="/auth/profile">Profile</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="/auth/products">View Products</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="/auth/orders">View Orders</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="/auth/users">Back</a>
+</li>
+{% endblock %}
+{% block page %}
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/users.css')}}">  
+    <div class="container-fluid">
+        <div class="row" style="margin-top: 30px;">
+            <div class="col-md-6 offset-md-3">
+                <h2>Add User</h2>
+                
+                
+                <form method="POST" action="/auth/adduser" class = "upload form">
+                    <div class="mb-3">
+                        <label for="fullname" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullname" name="fullname" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="user_type" class="form-label">User Type</label>
+                        <select class="form-select" id="user_type" name="user_type" required>
+                            <option value="" disabled selected>Select user type</option>
+                            <option value="admin">Admin</option>
+                            <option value="user">User</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="text" class="form-control" id="phone" name="phone" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Profile Image</label>
+                    </div>
+                    <div class="input-group mb-3">
+                        <input type="file" class="form-control" id="inputGroupFile02">
+                        <label class="input-group-text" for="inputGroupFile02">Upload</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add User</button>
+                </form>
+                <div class="alert alert-success mt-3" id="success-message" style="display: none;">
+                    User added successfully!
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
