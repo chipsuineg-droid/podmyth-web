@@ -1,0 +1,78 @@
+from . import db
+from flask_login import UserMixin
+
+class Account(db.Model, UserMixin):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(150), unique=True)
+    email = db.Column(db.String(150), unique=True)
+    password = db.Column(db.String(150))
+    is_admin = db.Column(db.Boolean, default=False)
+    is_active = db.Column(db.Boolean, default=True)
+    date_logged_in = db.Column(db.DateTime(timezone=True), default=db.func.now())
+    date_created = db.Column(db.DateTime(timezone=True), default=db.func.now())
+    image = db.Column(db.String(150), default="default.jpg")
+    episodes = db.relationship("Episodes", backref="account", lazy=True)
+    # Define any additional fields or relationships as needed
+
+class Episodes(db.Model):
+    __tablename__ = "episodes"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    date_added = db.Column(db.DateTime, nullable=False)
+    link = db.Column(db.String(150), nullable=False)
+    image = db.Column(db.String(150), default="default.jpg")
+    is_active = db.Column(db.Boolean, default=True)
+    uploaded_by = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+    
+class Comments(db.Model):
+    __tablename__ = "comments"
+    id = db.Column(db.Integer, primary_key=True)
+    episode_id = db.Column(db.Integer, db.ForeignKey("episodes.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    date_added = db.Column(db.DateTime, nullable=False)
+
+class Podmerch(db.Model):
+    __tablename__ = "podmerch"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    price = db.Column(db.Float, nullable=False)
+    image = db.Column(db.String(150), default="default.jpg")
+    date_added = db.Column(db.DateTime, nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    uploaded_by = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+
+    # Define any additional fields or relationships as needed
+
+class Reviews(db.Model):
+    __tablename__ = "reviews"
+    id = db.Column(db.Integer, primary_key=True)
+    episode_id = db.Column(db.Integer, db.ForeignKey("episodes.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+    rating = db.Column(db.Float, nullable=False)
+    comment = db.Column(db.Text, nullable=True)
+    date_added = db.Column(db.DateTime, nullable=False)
+    # Define any additional fields or relationships as needed
+
+class Order(db.Model):
+    __tablename__ = "orders"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+    podmerch_id = db.Column(db.Integer, db.ForeignKey("podmerch.id"), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    total_price = db.Column(db.Float, nullable=False)
+    date_ordered = db.Column(db.DateTime, nullable=False)
+    status = db.Column(db.String(50), default="Pending")
+    # Define any additional fields or relationships as needed
+    
+class Notifications(db.Model):
+    __tablename__ = "notifications"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    date_added = db.Column(db.DateTime, nullable=False)
+    is_read = db.Column(db.Boolean, default=False)
+    # Define any additional fields or relationships as needed
+    

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website with Login & Signup Form | CodingNepal</title>
+    <title>PodMyth</title>
     <!-- Google Fonts Link For Icons -->
    
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css' ) }}">
@@ -69,13 +69,44 @@
             </div>
             <div class="form-content">
                 <h2>LOGIN</h2>
+                {% if message %} 
+
+                    {% if message["errors"] == true %}
+                        
+                        <div class="Flash Message bg-light" style="width: 100%; padding: 5px; text-align: center; margin-top: -10px;  border-radius:10px; color: #e70000; background-color:rgb(173, 187, 190); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);">
+                            {% if message["sign-up"] == true %}
+                                    Sign up failed</br>
+                            {% else %}
+                                    Sign in failed</br>
+                            {% endif %}    
+                            {% for type, msg in message.items() %}
+                                {% if not type in ["errors", "sign-up", "account"]  %}
+                                   {{ msg }}
+                                {% endif %}
+                            {% endfor %}
+
+                        </div>
+                        
+                    {% elif message["sign-up"] == true %}
+                        <div class="Flash Message" style="width: 100%; text-align: center; margin-top: -10px;  border-radius:10px; color:rgb(233, 233, 233); background-color:rgb(78, 202, 59);">
+                            Account created successfully!
+                        </div>
+                    {% endif %}
+
+                    {% if message["sign-out"] == true %}
+                            <div class="Flash Message bg-light" style="width: 100%; padding: 5px; text-align: center; margin-top: -10px;  border-radius:10px; color: #e70000; background-color:rgb(173, 187, 190); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);">
+                                You have Signed Out
+                            </div>
+                    {% endif %}
+                
+                {% endif %}
                 <form action="/login" method="POST">
                     <div class="input-field">
-                        <input type="text" required>
+                        <input type="text" name="email" required>
                         <label>Email</label>
                     </div>
                     <div class="input-field">
-                        <input type="password" required>
+                        <input type="password" name="password" required>
                         <label>Password</label>
                     </div>
                     <a href="#" class="forgot-pass-link">Forgot password?</a>
@@ -88,20 +119,29 @@
             </div>
         </div>
         <div class="form-box signup">
+            
             <div class="form-details">
                 <h2>Create Account</h2>
                 <p>To become a part of our community, please sign up using your personal information.</p>
             </div>
             <div class="form-content">
                 <h2>SIGNUP</h2>
-                <form action="#">
+                <form action="/auth/signup" method="POST">
                     <div class="input-field">
-                        <input type="text" required>
+                        <input type="text" name="username" required>
+                        <label>Enter a username</label>
+                    </div>
+                    <div class="input-field">
+                        <input type="text" name="email" required>
                         <label>Enter your email</label>
                     </div>
                     <div class="input-field">
-                        <input type="password" required>
+                        <input type="password" name="password" required>
                         <label>Create password</label>
+                    </div>
+                    <div class="input-field">
+                        <input type="password" name="confirm_password" required>
+                        <label>Confirm password</label>
                     </div>
                     <div class="policy-text">
                         <input type="checkbox" id="policy">
@@ -119,6 +159,8 @@
             </div>
         </div>
     </div>
+
+
     <div class="container home" style="margin-top: 10%; padding-top: 5%;">
         <p>PodWebsite</p>
     </div>
@@ -132,5 +174,9 @@
 <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-
+    {% if message %}    
+        <script>
+            document.body.classList.toggle("show-popup");
+        </script>
+    {% endif %}
 </html>

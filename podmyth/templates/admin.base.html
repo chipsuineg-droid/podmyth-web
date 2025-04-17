@@ -14,7 +14,7 @@
 
       <div class="menu-content">
         <ul class="menu-items">
-          <div class="menu-title">{%block page_name%}{% endblock%}</div>
+          <div class="menu-title">{%block page_name %}{% endblock%}</div>
 
           <li class="item">
             <a href="/auth/home">Home{% block activepage %}{% endblock %}</a>
@@ -32,7 +32,7 @@
     </nav>
 
     <main class="main">
-      {% block page%}{% endblock %}
+      {% block page %}{% endblock %}
     </main>
 
     <script src="{{ url_for('static', filename="js/admin.script.js")}}"></script>
