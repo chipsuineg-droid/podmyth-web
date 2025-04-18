@@ -325,3 +325,10 @@ def changeProfilePassword():
             db.session.commit()
             flash("Password updated successfully.", "success")
     return render_template("main.password.html", user=current_user)
+
+
+
+@auth.route("/auth/podcast/upload")
+@login_required
+def podcast():
+    render_template("main.podcast.upload")

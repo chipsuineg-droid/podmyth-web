@@ -1,0 +1,60 @@
+{% extends "admin.base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/Podcast/upload{% endblock %}
+{% block page %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename="css/admin.profile.css") }}">
+<style>
+    .profile-edit-form{
+        width: 800px;
+    }
+    @media (max-width: 5in) {
+
+        .profile-edit-form {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid" >
+            <form class="profile-edit-form" action="/auth/user/add/new" method="POST" enctype="multipart/form-data" > 
+                <div style="background-color:rgba(0, 127, 231, 0.61); color:white; width: 100%; margin-bottom: 10px; border-radius: 10px; text-align: center; font-size: 1.2rem;" >
+                    Add New User Profile
+                </div>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                {% if category in ["success","error"]%}
+                                <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; margin: 5px; border-radius: 2px; color: rgb(233, 233, 233); background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-right: 20px; margin-top: -10px;">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            
+                <div class="profile-picture">
+                    <span style="margin-top: 15px; margin-left: -10px">PodCast Thumbnail</span>
+                    <input type="file" id="file" name="file" placeholder="PodCast thumbnail"  required>
+                </div> 
+                <label for="title">title</label>
+                <input type="text" name="title" placeholder="Enter podcast title" required>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                <label for="status">Account Type</label>
+         
+                <input type="submit" value="Save Changes">
+            </form>
+
+</div>
+
+
+{% endblock %}
