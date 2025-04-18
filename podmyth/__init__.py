@@ -2,6 +2,7 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from os import path
 from flask_login import LoginManager
+from .controller.team import Team
 
 db = SQLAlchemy()
 DB_NAME = "Podmyth.db"
@@ -20,9 +21,10 @@ def create_app():
     app.register_blueprint(views, url_prefix="/")
     app.register_blueprint(auth, url_prefix="/")
     
-    from .models import Account, Episodes, Comments, Podmerch, Reviews, Order
+    from .models import Account, Episodes, Comments, Podmerch, Reviews, Order,TheTeam
     
     CreateDB(app)
+    
     
     
     # Initialize LoginManager
@@ -45,7 +47,27 @@ def CreateDB(app):
         
         with app.app_context():
             db.create_all()
-            db.session.commit()
+            createAdminDefaultAccount(db)
+        
     else:
         print("Database exists")
+
+def createAdminDefaultAccount(db):
+    from .models import Account, TheTeam
+    from werkzeug.security import generate_password_hash
+    
+    if path.exists("instance/" + DB_NAME):
+        username = "admin"
+        email = "admin@podmyth.co.zw"
+        password = "admin00"
+        hashed_password = generate_password_hash(password, method="pbkdf2:sha256", salt_length=16)
+        new_user = Account(username=username, email=email, password=hashed_password, is_admin = True)
+        team = Team()
+        for founder in team.getFounders():
+            db.session.add(TheTeam( name = founder["name"],
+                                    surname =  founder["surname"],
+                                    position = founder["position"],
+                                    biography = founder["bio"]))
+        db.session.add(new_user)
+        db.session.commit()
 

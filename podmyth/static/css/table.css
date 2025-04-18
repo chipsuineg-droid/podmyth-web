@@ -1,0 +1,148 @@
+@import url("https://fonts.googleapis.com/css?family=Lato:400,400i,700");
+
+main {
+
+  padding: 1em 2vw;
+  color: #000;
+  background-color: rgba(204, 204, 204, 0.7);
+  border: 0.07em solid rgba(0, 0, 0, 0.5);
+  border-radius: 0.5em;
+}
+
+table {
+  margin: 1em 0;
+  border-collapse: collapse;
+/*   width: 100%; */
+}
+
+caption {
+  text-align: left;
+  font-style: italic;
+  padding: 0.25em 0.5em 0.5em 0.5em;
+}
+
+table th,
+td {
+  padding: 0.25em 0.5em 0.25em 1em;
+  vertical-align: text-top;
+  text-align: left;
+  text-indent: -0.5em;
+}
+
+table th {
+  vertical-align: bottom;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-weight: bold;
+}
+
+table td::before {
+  display: none;
+}
+
+table tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.029);
+}
+
+table tr:nth-child(odd) {
+  background-color: rgba(255, 255, 255, 0.73);
+}
+
+/* table td:nth-of-type(2) {
+  font-style: italic;
+} */
+
+/* table th:nth-of-type(3),
+td:nth-of-type(3) {
+  text-align: right;
+} */
+
+.table.container {
+  overflow: auto;
+}
+
+@media screen and (max-width: 37em), print and (max-width: 5in) {
+ 
+  .table.container,
+  tr {
+    display: block;
+    min-width: 16rem;
+  }
+  /* .table.container tr {
+    padding: 0.7em 2vw;
+  } */
+  .table.container th,
+  tr:first-of-type {
+    display: none;
+  }
+  .table.container td::before {
+    display: inline;
+    font-weight: bold;
+  }
+  .table.container td {
+    display: grid;
+    grid-template-columns: 4em auto;
+    grid-gap: 1em 0.5em;
+  }
+  .table.container caption {
+    font-style: normal;
+    background-color: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-weight: bold;
+  }
+  /* .table.container td:nth-of-type(3) {
+    text-align: left;
+  }
+  .table.container td:nth-of-type(4), td:nth-of-type(5) {
+    text-align: right;
+  }
+  .table.container td:nth-of-type(4)::before, td:nth-of-type(5)::before {
+    text-align: left;
+  } */
+  .table.container td:nth-of-type(2)::before {
+    font-style: normal;
+  }
+  .table.container td {
+    min-width: 100% ; 
+    display: flex; 
+  }
+}
+
+@media print {
+
+  main {
+    margin-top: 30%;
+    padding: 0;
+    background-color: #fff;
+    border: none;
+  }
+  table {
+    page-break-inside: avoid;
+  }
+  div {
+    overflow: visible;
+  }
+  th {
+    color: #000;
+    background-color: #fff;
+    border-bottom: 1pt solid #000;
+  }
+  tr {
+    border-top: 1pt solid #000;
+  }
+}
+
+@media print and (max-width: 5in) {
+  caption {
+    color: #000;
+    background-color: #fff;
+    border-bottom: 1pt solid #000;
+  }
+  table {
+    page-break-inside: auto;
+  }
+  tr {
+    page-break-inside: avoid;
+  } 
+
+}

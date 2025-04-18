@@ -24,5 +24,6 @@ subMenuTitles.forEach((title) => {
   });
 });
 
+
 sidebar.classList.toggle("close")
 console.log(menuItems, subMenuTitles);

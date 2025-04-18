@@ -10,7 +10,8 @@ class Account(db.Model, UserMixin):
     is_active = db.Column(db.Boolean, default=True)
     date_logged_in = db.Column(db.DateTime(timezone=True), default=db.func.now())
     date_created = db.Column(db.DateTime(timezone=True), default=db.func.now())
-    image = db.Column(db.String(150), default="default.jpg")
+    image = db.Column(db.String(150), default= "default.png")
+    phone = db.Column(db.String(150), default= "0000000000")
     episodes = db.relationship("Episodes", backref="account", lazy=True)
     # Define any additional fields or relationships as needed
 
@@ -21,7 +22,7 @@ class Episodes(db.Model):
     description = db.Column(db.Text, nullable=False)
     date_added = db.Column(db.DateTime, nullable=False)
     link = db.Column(db.String(150), nullable=False)
-    image = db.Column(db.String(150), default="default.jpg")
+    image = db.Column(db.String(150), default="default.png")
     is_active = db.Column(db.Boolean, default=True)
     uploaded_by = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
     
@@ -39,7 +40,7 @@ class Podmerch(db.Model):
     name = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text, nullable=False)
     price = db.Column(db.Float, nullable=False)
-    image = db.Column(db.String(150), default="default.jpg")
+    image = db.Column(db.String(150), default="default.png")
     date_added = db.Column(db.DateTime, nullable=False)
     is_active = db.Column(db.Boolean, default=True)
     uploaded_by = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
@@ -75,4 +76,16 @@ class Notifications(db.Model):
     date_added = db.Column(db.DateTime, nullable=False)
     is_read = db.Column(db.Boolean, default=False)
     # Define any additional fields or relationships as needed
+    
+
+class TheTeam(db.Model):
+    __tablename__= "team"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150))
+    surname = db.Column(db.String(150))
+    position = db.Column(db.Text, nullable=False)
+    biography = db.Column(db.Text, nullable=True)
+    image = db.Column(db.String(150), default="default.png")
+    # user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+    
     

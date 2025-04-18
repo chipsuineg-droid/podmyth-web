@@ -1,35 +1,83 @@
 {% extends "admin.base.html" %}
 {% block title %}Profile{% endblock %}
-{% block page_name %}PodMyth-Profile{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
 {% block activepage %}/profile{% endblock %}
 {% block links %}
 
-    <li class="nav-item">
-        <a class="nav-link" href="/auth/users">View Users</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="/auth/products">View Products</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="/auth/orders">View Orders</a>
-    </li>
+
 
 {% endblock %}
 {% block page %}
        
-        
-        <div class="container-fluid">
-            <div class="row" style="margin-top: 30px;">
-                <div class="col-md-6 offset-md-3">
-                    <h2>Profile Information</h2>
-                    <div class="profile">
-                        <img src="profile-picture.jpg" alt="Profile Picture">
-                        <h2>Tanaka</h2>
-                        <p>Location: Harare, Zimbabwe</p>
-                        <p>Email: tanaka@example.com</p>
+        <link rel="stylesheet" href="{{ url_for('static', filename="css/admin.profile.css") }}">
+        <div class="container-fluid" >
+            <div class="Current Profile">
+                <div class="profile-details">
+                    <div class="profile-picture">
+                        <img src="{{ url_for('static', filename='profile.image/'+ user.image)}}" alt="Profile Picture">
+                    </div>
+                    <div class="profile-info">
+                        <p><span>Userame:</span> {{user.username}}</p>
+                        <p><span>Email:</span> {{user.email}}</p>
+                        <p><span>Phone:</span> {{user.phone}}</p>
+                        <p><span>Account Type:</span> {% if user.is_admin %}Admin{% else %} Client {% endif %}</p>
                     </div>
                 </div>
             </div>
+            <form class="profile-edit-form" action="/auth/profile/update/{{ user.id }}" method="POST" enctype="multipart/form-data"> 
+                <div style="background-color:rgba(0, 127, 231, 0.61); color:white; width: 100%; margin-bottom: 10px; border-radius: 10px; text-align: center; font-size: 1.2rem;" >
+                    Edit Profile
+                </div>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                {% if category in ["success","error"]%}
+                                <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; margin: 5px; border-radius: 2px; color: white; background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-right: 20px; margin-top: -10px;">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <div class="profile-picture">
+                    <img src="{{ url_for('static', filename='profile.image/'+ user.image)}}" alt="Profile Picture">
+                    <input type="file" id="file" name="file" placeholder="profile image">
+                </div> 
+                <label for="fullName">username</label>
+                <input type="text" id="fullName" name="username" placeholder="Enter your username" value="{{ user.username }}" required>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" value="{{ user.email }}" required>
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" value="{{ user.phone }}" required>
+                <label for="status">Account Type</label>
+                <select id="type" name="acccount_type" required>
+                    {%if user.is_admin %}
+                        <option value="Admin">Admin</option>
+                        <option value="Client">Client</option>
+                    {% else %}
+                        <option value="Client">Client</option>
+                        <option value="Admin">Admin</option>
+                    {% endif %}
+                    
+                </select>
+                <label for="status">Active Status</label>
+                <select id="type" name="active-status" required>
+                    {%if user.is_active %}
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    {% else %}
+                        <option value="Inactive">Inactive</option>
+                        <option value="Active">Active</option>
+                    {% endif %}
+                </select>
+                <input type="submit" value="Save Changes">
+            </form>
+        
         </div>
         
 
