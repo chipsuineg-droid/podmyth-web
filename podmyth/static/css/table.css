@@ -58,7 +58,7 @@ td:nth-of-type(3) {
 } */
 
 .table.container {
-  overflow: auto;
+  display: block;
 }
 
 @media screen and (max-width: 37em), print and (max-width: 5in) {
@@ -90,15 +90,7 @@ td:nth-of-type(3) {
     color: #fff;
     font-weight: bold;
   }
-  /* .table.container td:nth-of-type(3) {
-    text-align: left;
-  }
-  .table.container td:nth-of-type(4), td:nth-of-type(5) {
-    text-align: right;
-  }
-  .table.container td:nth-of-type(4)::before, td:nth-of-type(5)::before {
-    text-align: left;
-  } */
+
   .table.container td:nth-of-type(2)::before {
     font-style: normal;
   }

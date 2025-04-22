@@ -18,9 +18,9 @@
 </style>
 
 <div class="container-fluid" >
-            <form class="profile-edit-form" action="/auth/user/add/new" method="POST" enctype="multipart/form-data" > 
+            <form class="profile-edit-form" action="/auth/podcast/upload/new" method="POST" enctype="multipart/form-data" > 
                 <div style="background-color:rgba(0, 127, 231, 0.61); color:white; width: 100%; margin-bottom: 10px; border-radius: 10px; text-align: center; font-size: 1.2rem;" >
-                    Add New User Profile
+                    Upload New Podcast Episode
                 </div>
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
@@ -40,18 +40,17 @@
                 {% endwith %}
             
                 <div class="profile-picture">
-                    <span style="margin-top: 15px; margin-left: -10px">PodCast Thumbnail</span>
+                    <span >PodCast Thumbnail</span>
                     <input type="file" id="file" name="file" placeholder="PodCast thumbnail"  required>
                 </div> 
-                <label for="title">title</label>
+                <label for="title">Title</label>
                 <input type="text" name="title" placeholder="Enter podcast title" required>
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" placeholder="Enter your email" required>
-                <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
-                <label for="status">Account Type</label>
+                <label for="email">Link</label>
+                <input type="text"  name="link" placeholder="Paste podcast link here" required>
+                <label for="phone">Description</label>
+                <input type="text" name="description" placeholder="Enter episode description" required>
          
-                <input type="submit" value="Save Changes">
+                <input type="submit" value="Upload">
             </form>
 
 </div>

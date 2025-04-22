@@ -209,7 +209,7 @@ def profileEdit(id):
             phone = request.form.get("phone").strip()
             account_type = request.form.get("acccount_type").strip()
             active_status = request.form.get("active-status").strip()
-            print(active_status)
+            
 
             # Validate email and phone format using regex
             email_regex = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
@@ -331,4 +331,182 @@ def changeProfilePassword():
 @auth.route("/auth/podcast/upload")
 @login_required
 def podcast():
-    render_template("main.podcast.upload")
+    return render_template("main.podcast.upload.html", user = current_user)
+    
+
+@auth.route("/auth/podcast/upload/new", methods=["POST"])
+@login_required
+def uploadpodcast():
+    if request.method == "POST":
+        if "file" in request.files:
+            thumbnail = request.files["file"]
+            title = request.form.get("title").strip()
+            description = request.form.get("description").strip()
+            link = request.form.get("link").strip()
+            
+            
+        if thumbnail.filename != "":
+                    from .models import Episodes
+                    # # Secure the filename and generate a new unique name
+                    # episode_count = db.session.query(db.func.count(Episodes.id)).scalar()
+                    
+                    filename = secure_filename(thumbnail.filename)
+                    new_filename = f"{current_user.id}_{filename}"
+                    
+                    # Define the folder to save the image
+                    image_folder = os.path.join(os.getcwd(), "podmyth//static", "thumbnails")
+                    if not os.path.exists(image_folder):
+                        os.makedirs(image_folder)
+                    
+                    # Save the image to the folder
+                    image_path = os.path.join(image_folder, new_filename)
+                    thumbnail.save(image_path)
+                    
+                    db.session.add(Episodes(title=title, link=link, image = new_filename, description=description, uploaded_by =current_user.id))       
+                    db.session.commit()
+                    flash("Podcast was uploaded successfully.", "success")
+                    return redirect("/auth/podcast/upload")
+        else:
+            flash("Thumbnail field was left empty.", "error")
+            return redirect("/auth/podcast/upload")
+                    
+@auth.route("/auth/podcast/episodes")
+@login_required
+def episdesList():
+    from .models import Episodes
+    episodes = Episodes.query.all()
+    episodes_list = []
+    for episode in episodes:
+        uploader = Account.query.get(episode.uploaded_by)
+        episodes_list.append({
+            "id": episode.id,
+            "title": episode.title,
+            "link": episode.link,
+            "image": episode.image,
+            "description": episode.description,
+            "uploaded_by": {
+                "id": uploader.id,
+                "username": uploader.username,
+                "email": uploader.email
+            },
+            "date_uploaded": episode.date_added
+        })
+    return render_template("main.podcast.episodes.html", user=current_user, episodes=episodes_list)
+
+@auth.route("/auth/podcast/episode/edit/<id>")
+@login_required
+def editEpisode(id):
+    from .models import Episodes
+    episode = Episodes.query.filter_by(id = id).first()
+    if not episode:
+        flash("Updating failed.", "error")
+    return render_template("main.podcast.edit.html", user = current_user, episode=episode)
+
+@auth.route("/auth/podcast/episode/find", methods =["POST"])
+@login_required
+def findepisode():
+    if request.method == "POST":
+        title = request.form.get("search")
+        option = request.form.get("date-option")
+        date = request.form.get("date")
+        from .models import Episodes
+        from sqlalchemy import or_
+        value = True
+        if not option:
+            episodes = Episodes.query.filter(or_(
+                        Episodes.title.like(f"{title}%"),
+                        Episodes.description.like(f"{title}%")                
+                            )).all()
+            if episodes:
+                value = True
+        else:
+            episodes = Episodes.query.filter(or_(
+                        Episodes.title.like(f"{title}%"),
+                        Episodes.description.like(f"{title}%")
+                            ) & Episodes.date_added.like(f"{date}")).all()
+            if episodes:
+                value = True
+        if value == True:
+            from .models import Account
+            episodes_list = []
+            for episode in episodes:
+                uploader = Account.query.get(episode.uploaded_by)
+                episodes_list.append({
+                    "id": episode.id,
+                    "title": episode.title,
+                    "link": episode.link,
+                    "image": episode.image,
+                    "description": episode.description,
+                    "uploaded_by": {
+                        "id": uploader.id,
+                        "username": uploader.username,
+                        "email": uploader.email
+                    },
+                    "date_uploaded": episode.date_added
+                })
+            return render_template("main.podcast.episodes.html", user=current_user, episodes=episodes_list)
+        
+        flash("Episode was not found", "error")
+        return redirect("/auth/podcast/episodes")
+        
+        
+        
+
+
+@auth.route("/auth/podcast/episode/update/<id>", methods=["POST"])
+@login_required
+def updatePodcastEpisode(id):
+    if request.method == "POST":
+        title = request.form.get("title").strip()
+        description = request.form.get("description").strip()
+        link = request.form.get("link").strip()
+        
+        
+        from .models import Episodes
+        episode = Episodes.query.filter_by(id = id).first()
+        image = ""
+        
+        if "file" in request.files:
+            image = request.files["file"]
+             # Secure the filename and generate a new unique name
+            filename = secure_filename(image.filename)
+            new_filename = f"{episode.image}_1"
+                    
+            # Define the folder to save the image
+            image_folder = os.path.join(os.getcwd(), "podmyth//static", "thumbnails")
+            if not os.path.exists(image_folder):
+                os.makedirs(image_folder)
+                    
+            # Save the image to the folder
+            image_path = os.path.join(image_folder, new_filename)
+            image.save(image_path)
+            image = new_filename
+                   
+
+        
+        if not image == "":
+            episode.image = image
+            
+        episode.title = title
+        episode.description = description
+        episode.link = link   
+        db.session.commit()
+        flash("Episode succefully updated.","success")
+        return redirect(f"/auth/podcast/episode/edit/{episode.id}")
+    
+    flash("Failed to update!", "error")
+    return redirect(f"/auth/podcast/episode/edit/{episode.id}")
+
+
+
+@auth.route("/auth/podcast/episode/delete/<id>")
+@login_required
+def deleteEpisode(id):
+    from .models import Episodes
+    episode = Episodes.query.get(id)
+    if episode:
+        db.session.delete(episode)
+        db.session.commit()
+        flash("Episode deleted successfully.", "success")
+    return redirect("/auth/podcast/episodes")
+    

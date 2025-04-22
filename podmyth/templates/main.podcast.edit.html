@@ -1,0 +1,54 @@
+{% extends "admin.base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/Podcast/Episode/edit{% endblock %}
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename="css/admin.profile.css") }}">
+<div class="container-fluid" >
+    <div class="Current Profile">
+        <div class="profile-details">
+            <div class="profile-picture">
+                <img src="{{ url_for('static', filename='thumbnails/'+ episode.image )}}" alt="Thumbnail" style="border-radius:10%;">
+            </div>
+            <div class="profile-info">
+                <p><span>Title:</span> {{episode.title}}</p>
+                <p><span>Description:</span> {{episode.description}}</p>
+                <p><span>Link</span> <a href="{{episode.link}}">{{ episode.link }} </a></p>
+            </div>
+        </div>
+    </div>
+    <form class="profile-edit-form" action="/auth/podcast/episode/update/{{ episode.id }}" method="POST" enctype="multipart/form-data"> 
+        <div style="background-color:rgba(0, 127, 231, 0.61); color:white; width: 100%; margin-bottom: 10px; border-radius: 10px; text-align: center; font-size: 1.2rem;" >
+            Edit Podcast Episode
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        {% if category in ["success","error"]%}
+                        <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; margin: 5px; border-radius: 2px; color: white; background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-right: 20px; margin-top: -10px;">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <div class="profile-picture">
+            <img src="{{ url_for('static', filename='thumbnails/'+ episode.image)}}" alt="Thumbnail">
+            <input type="file" id="file" name="file" placeholder="profile image">
+        </div> 
+        <label for="fullName">Title</label>
+        <input type="text" name="title" placeholder="Enter episode title" value="{{ episode.title }}" required>
+        <label for="email">Description</label>
+        <input type="text"  name="description" placeholder="Enter description here" value="{{ episode.description }}" required>
+        <label for="phone">link</label>
+        <input type="text" name="link" placeholder="Paste Link here" value="{{ episode.link }}" required>
+        <input type="submit" value="Save Changes">
+    </form>
+
+</div>
+{% endblock %}

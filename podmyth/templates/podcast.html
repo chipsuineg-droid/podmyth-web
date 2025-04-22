@@ -5,9 +5,9 @@
 <div class="container text-center" style="padding: 20px; margin-top: 30px; width:100%;">
     <div class="row">
         <div class="col-md h" style="background-color:rgb(208, 208, 208); max-height: 70vh; padding: 20px; border-top-right-radius: 40px; border-bottom-right-radius: 40px; margin-bottom: 20px; margin-top: 20px;">
-            <div>
-                
-                <img src="{{ url_for('static', filename='img/' + latest[2]) }}" alt="Podcast Image" style="width: 90%; height: 40%; border-radius: 20px;">
+            
+            <div>    
+                <img src="{{ url_for('static', filename='thumbnails/' + latest[2]) }}" alt="Podcast Image" style="width: 40vw; height: 40vh; border-radius: 20px;">
             </div>
             <div style="margin: 10px 35px;" align="left">
                 <p style="color: #e70000">LATEST EPISODE</p>
@@ -18,19 +18,19 @@
                 </div>
                 <p><a href="{{ latest[3] }}" class="read more">Watch Now</a></p>
             </div>
-        
+           
         </div>
         <div class="col-md" style=" margin-left: 10px; max-width: 115%; margin-top: -30px; ">
 
             {% for episode, data in episodes.items() %}
 
-                {% if episode != "latest" %}
+                {% if not "latest" in episode %}
                     <div>
                         <div class="episode">
-                            <img class="episodeimage" src="{{ url_for('static', filename='img/' + data[2] )}}" alt="Description of image">
+                            <img class="episodeimage" src="{{ url_for('static', filename='thumbnails/' + data[2] )}}" alt="Description of image" style="height: 25vh;">
                             <div class="text">
                                 <h2 class="title"> {{ data[0] }}</h2>
-                                <p class="description" > {{ data[1] }} </p>
+                                <p class="" style = "color: white;"> {{ data[1] }} </p>
                                 <p><a href= "{{ data[3] }}" class="read more">Watch Now</a></p>
                             </div>        
                         </div>

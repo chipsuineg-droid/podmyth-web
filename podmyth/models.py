@@ -20,10 +20,9 @@ class Episodes(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text, nullable=False)
-    date_added = db.Column(db.DateTime, nullable=False)
+    date_added = db.Column(db.DateTime, default=db.func.now())
     link = db.Column(db.String(150), nullable=False)
     image = db.Column(db.String(150), default="default.png")
-    is_active = db.Column(db.Boolean, default=True)
     uploaded_by = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
     
 class Comments(db.Model):

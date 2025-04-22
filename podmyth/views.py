@@ -51,15 +51,48 @@ def about():
 
 @views.route("/podcast")
 def podcast():
-    episodes = {'latest': ['title', 'description', 'team.jpg', 'link'],
-                'episode 1': ['title', 'description', 'image', 'link'],
-                'episode 2': ['title', 'description', 'image', 'link'],
-                'episode 3': ['title', 'description', 'image', 'link']
-                }
+    # Fetch the latest 4 episodes from a hypothetical database or API
+    from .models import Episodes  # Assuming you have an Episode model
+    latest_episodes = Episodes.query.order_by(Episodes.date_added.desc()).limit(4).all()
+    i = 1
+    episodes = {}
+    for episode in latest_episodes:
+        if i == 1:
+            episodes['latest']= [episode.title, episode.description, episode.image, episode.link]
+        elif i > 1:
+            episodes[f'episode {i-1}'] = [episode.title, episode.description, episode.image, episode.link]
+        i += 1
     return render_template("podcast.html", episodes=episodes, latest=episodes['latest'])
+
+
+@views.route("/podcast/episodes")
+def viewAll():
+    from .models import Episodes
+    episodes = Episodes.query.all()
+    return render_template("podcast.episodes.html", episodes=episodes)
+
+
+@views.route("/podcast/episodes/find", methods=["POST"])
+def findEpisode():
+    if request.method == "POST":
+        title = request.form.get("title").strip()
+        
+        from .models import Episodes
+        from sqlalchemy import or_
+        episodes = Episodes.query.filter(or_(
+                        Episodes.title.like(f"%{title}%"),
+                        Episodes.description.like(f"%{title}%")                
+                            )).all()
+        if episodes:
+            return render_template("podcast.episodes.html", episodes=episodes)
+        else:
+            flash("Episode with title or description was not found","error")
+            return render_template("podcast.episodes.html")
+    
 
 @views.route("/podmerch")
 def podmerch():
+    
     products = [{'name': 't-shirt', 'price': 20.00, 'image': 'team.jpg', 'link':'address'},
                 {'name': 'mug', 'price': 10.00, 'image': 'mug.jpg', 'link':'address'},
                 {'name': 'cap', 'price': 15.00, 'image': 'cap.jpg', 'link':'address'},

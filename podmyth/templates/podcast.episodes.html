@@ -1,0 +1,54 @@
+{% extends "podcastDesign.html" %}
+{% block title %}PodCast{% endblock %}
+{% block page %}
+
+<div class="container" style="padding: 30px;">
+    <div class="row" style="gap:10px;">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if category == "error" %}
+                        <div class="card text-center">
+                            <div class="card-header">
+                                Podcast Note
+                            </div>
+                            <div class="card-body">
+                            <h5 class="card-title">Results</h5>
+                            <p class="card-text"> 
+                                {{ message }}
+                            </p>
+                            <a href="/podcast/episodes" class="read more">Back to All Episodes</a>
+                            </div>
+                            <div class="card-footer text-muted">
+                                Podcast
+                            </div>
+                        </div>
+                    {% endif %}    
+                {% endfor %}
+            {% else %}
+
+                {% if episodes%}
+                    {% for episode in episodes%}
+
+                        <div class="card w-18" style="width: 18rem; background-color: transparent;">
+                            <img class="card-img-top" src="{{url_for('static', filename='thumbnails/' + episode.image )}}" alt="Card image cap">
+                            <div class="card-body">
+                            <h5 class="card-title" style="color: white;">{{ episode.title}} </h5>
+                            <p class="card-text" style="color: white;">{{ episode.description }}</p>
+                            <p><a href="{{ episode.link }}" class="read more">Watch Now</a></p>
+                            </div>
+                            <div style="border: 2px solid #900101; margin-bottom: 20px; width: 100%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.3);"></div>
+                        </div>
+                    {% endfor %}
+                
+                {% endif %}
+            {% endif %}
+        {% endwith %}
+
+
+       
+
+    </div> 
+</div>
+{% endblock %}
