@@ -1,12 +1,15 @@
 @import url("https://fonts.googleapis.com/css?family=Lato:400,400i,700");
 
-main {
-
-  padding: 1em 2vw;
+.main.container .container.table.div{
+  margin-top: 8%;
+  padding: 1rem 0;
   color: #000;
   background-color: rgba(204, 204, 204, 0.7);
   border: 0.07em solid rgba(0, 0, 0, 0.5);
   border-radius: 0.5em;
+}
+.container.table.div main{
+  padding: 10px;
 }
 
 table {
@@ -80,6 +83,7 @@ td:nth-of-type(3) {
     font-weight: bold;
   }
   .table.container td {
+  
     display: grid;
     grid-template-columns: 4em auto;
     grid-gap: 1em 0.5em;
@@ -135,6 +139,9 @@ td:nth-of-type(3) {
   }
   tr {
     page-break-inside: avoid;
-  } 
+  }
+  td {
+    padding-left: 10px;
+  }
 
 }

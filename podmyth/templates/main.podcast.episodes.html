@@ -5,17 +5,18 @@
 {% block page %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename="css/table.css") }}">
-<div class=""  >
-
+<div class="container table div" id = "table-container" styleb= "padding-top:">
+    <main>
         <h1><u>PodCasts</u></h1>
         <p>
             <form method="Post" action="/auth/podcast/episode/find" style="text-align: right; margin-bottom: 20px;">
                 <input type="text" name="search" id="searchInput" placeholder="Search for episodes..." style="padding: 5px; width: 250px; border-radius: 5px; border: 1px solid #ccc;">
-                <label style = " margin-bottom: 10px;">
+                <label style = " margin-bottom: 10px;  display: block;">
                     <input type="checkbox" name="date-option" value="yes">
                     Search by date
                 </label>
                 <input type="date" id="date" name="date" style="padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 20px; max-width:200px;">
+
                 <button type="submit" style="background-color: #4caf50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;" > search</button>
             </form>
         </p>
@@ -66,7 +67,7 @@
             {% endfor %}
           </table>
         </div>
-      
+      </main>
 </div>
 
 

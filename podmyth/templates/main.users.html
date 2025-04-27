@@ -8,8 +8,8 @@
 {% block page %}
         
         <link rel="stylesheet" href="{{ url_for('static', filename="css/table.css") }}">
-        <div class="container table" id = "table-container">
-
+        <div class="container table div" id = "table-container">
+            <main>
                 <h1><u>User-Accounts</u></h1>
                 <p>
                     <form method="Post" action="/auth/user/find/" style="text-align: right; margin-bottom: 20px;">
@@ -84,7 +84,7 @@
                         
                   </table>
                 </div>
-             
+              </main>
         </div>
 
 

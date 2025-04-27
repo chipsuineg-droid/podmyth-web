@@ -1,0 +1,67 @@
+{% extends "admin.base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/Podmerch/Upload{% endblock %}
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/podmerch.css' ) }}">
+<div>
+    <form class="podmerch" action="/auth/podmerch/upload/new" method="POST" enctype="multipart/form-data">
+        <div> Upload New PodMerch</div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        {% if category in ["success","error"]%}
+                        <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; margin: 5px; border-radius: 2px; color: rgb(233, 233, 233); background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-right: 20px; margin-top: -10px;">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+
+        <div class="Details">
+            <div class="inputs">
+                Description
+                <input type="text" name="name" placeholder="Enter merch name here." required>
+                <input type="text" name="price" placeholder="Enter merch price here." required>
+                <button type="button" class="add image btn" onclick="addInputTags()">
+                    <img src="{{ url_for('static', filename = 'img/add.png')}}"> <i>add size fields</i>
+                </button>
+                <div id = "Sizes"><input type="text" name="size" placeholder="Size" required></div>
+                <textarea rows="2" cols="25" name="description" placeholder="Enter merch decription here" required></textarea>
+                <textarea rows="2" cols="25" name="care_label"  placeholder="Enter merch care label details here" required></textarea>
+            </div>
+            <div class="images">
+                <div id="images">
+                    Images
+                    <input type="file" id="file" name="file" required>
+                </div>
+      
+                <button type="button" class="add image btn" onclick="addfiletags()">
+                        <img src="{{ url_for('static', filename = 'img/add.png')}}"> <i>add images fields</i>
+                </button>
+            </div>
+        </div>
+        <div class="Upload btn" align="Center">
+            <input type="Submit" value="Upload">
+        </div>
+    </form>
+</div>
+<script>
+    function addfiletags(){
+        document.getElementById("images").innerHTML += '<input type="file" name="file" placeholder="Primary image" required>'
+    }
+
+    function addInputTags(){
+        document.getElementById("Sizes").innerHTML += '<input type="text" name="size" placeholder="Size" required>'
+    }
+
+</script>
+{% endblock %}

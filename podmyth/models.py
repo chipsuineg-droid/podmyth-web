@@ -3,7 +3,7 @@ from flask_login import UserMixin
 
 class Account(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(150), unique=True)
+    username = db.Column(db.String(150), unique=False)
     email = db.Column(db.String(150), unique=True)
     password = db.Column(db.String(150))
     is_admin = db.Column(db.Boolean, default=False)
@@ -22,6 +22,7 @@ class Episodes(db.Model):
     description = db.Column(db.Text, nullable=False)
     date_added = db.Column(db.DateTime, default=db.func.now())
     link = db.Column(db.String(150), nullable=False)
+    embed_link = db.Column(db.String(150), nullable=False)
     image = db.Column(db.String(150), default="default.png")
     uploaded_by = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
     
@@ -31,22 +32,33 @@ class Comments(db.Model):
     episode_id = db.Column(db.Integer, db.ForeignKey("episodes.id"), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
     content = db.Column(db.Text, nullable=False)
-    date_added = db.Column(db.DateTime, nullable=False)
+    date_added = db.Column(db.DateTime, nullable=False,default=db.func.now())
 
 class Podmerch(db.Model):
     __tablename__ = "podmerch"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text, nullable=False)
+    sizes = db.Column(db.Text, nullable=False)
+    care_label = db.Column(db.Text, nullable=False)
     price = db.Column(db.Float, nullable=False)
-    image = db.Column(db.String(150), default="default.png")
-    date_added = db.Column(db.DateTime, nullable=False)
+    date_added = db.Column(db.DateTime, nullable=False,default=db.func.now())
     is_active = db.Column(db.Boolean, default=True)
     uploaded_by = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
 
     # Define any additional fields or relationships as needed
 
+class image(db.Model):
+    __tablename__ = "images"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    foldername = db.Column(db.Text, nullable=False)
+    podmerch_Id = db.Column(db.Integer, db.ForeignKey("podmerch.id"), nullable=False)
+    
+
+
 class Reviews(db.Model):
+    
     __tablename__ = "reviews"
     id = db.Column(db.Integer, primary_key=True)
     episode_id = db.Column(db.Integer, db.ForeignKey("episodes.id"), nullable=False)
@@ -76,7 +88,6 @@ class Notifications(db.Model):
     is_read = db.Column(db.Boolean, default=False)
     # Define any additional fields or relationships as needed
     
-
 class TheTeam(db.Model):
     __tablename__= "team"
     id = db.Column(db.Integer, primary_key=True)

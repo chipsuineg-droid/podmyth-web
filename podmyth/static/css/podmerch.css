@@ -1,0 +1,74 @@
+.podmerch {
+    margin-top: 4%;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.podmerch input[type="text"],textarea, input[type="file"]{
+    width: 100%;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    padding:10px;
+}
+
+.inputs, .images {
+    width: 50%;
+    padding: 10px;
+}
+
+.add.image.btn {
+    background: transparent; 
+    border: None;
+}
+
+ .add.image.btn img {
+    background: transparent;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    border: None;
+}
+
+.Details {
+    display: flex;
+}
+
+.Upload.btn {
+    width: 100%;
+}
+
+.Upload.btn input{
+    height: 40px;
+    width: 30%;
+    border-radius:10px;
+    background-color: #029cb4;
+    color: white;
+    border: 1px solid #ccccccc7;
+}
+
+.Upload.btn input:hover{
+    background-color: rgb(0, 255, 174);
+    transition: 0.3s;
+    color: white;
+}
+
+
+@media (max-width:6in) {
+    .Details {
+        flex-direction: column;
+    }
+
+    .inputs, .images {
+        width: 100%;
+    }
+    
+}
+

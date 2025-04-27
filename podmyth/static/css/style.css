@@ -1,3 +1,17 @@
+html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow-x: hidden; /* Prevent horizontal scrolling */
+    overflow-y: auto; /* Allow vertical scrolling */
+    position: relative;
+    scrollbar-width: none; /* For Firefox */
+    -ms-overflow-style: none; /* For Internet Explorer and Edge */
+    }
+
+    html::-webkit-scrollbar, body::-webkit-scrollbar {
+        display: none; /* For Chrome, Safari, and Opera */
+}
+
 header {
     margin: 0px,0px;
     padding: 5px,5px;
@@ -34,47 +48,38 @@ body {
 
 .tile {
     position: absolute;
-    width: 25%;
-    height:25%;
     border-radius: 30px;
     background-color: red;
     opacity: 0.8;
     transform: rotate(45deg); /* Makes it a diamond shape */
-    animation: oscillate 2s infinite;
+    z-index: -1;
 }
 
 .tile.one {
     background-color:#e70000;
-    width: 25%;
-    height:40%;
-    top: 25%;
-    left: 2%;
+    width: 500px;
+    height:500px;
+    margin-top: -34%;
+    margin-left: -10%;
     animation-delay: 0s;
 }
 
 .tile.two {
     background-color:grey;
-    width: 25%;
-    height: 40%;
-    top: 25%;
-    left: 37%;
-    animation-delay: 0.5s;
+    width: 500px;
+    height:500px;
+    margin-top: -34%;
+    margin-left: 26%;
 }
 
 .tile.three {
     background-color: #e70000    ;
-    width:10;
-    height: 40%;
-    top: 25%;
-    left: 71%;
-    animation-delay: 1s;
+    width: 500px;
+    height:500px;
+    margin-top: -34%;
+    margin-left: 70%;
 }
 
-@keyframes oscillate {
-    0% { transform: rotate(45deg) translateX(0); }
-    50% { transform: rotate(45deg) translateX(0px); }
-    100% { transform: rotate(45deg) translateX(0); }
-}
 
 @media (max-width: 740px) {
     .tile.three {
@@ -104,18 +109,20 @@ body {
 
 .container.home {
     margin-left: 5%; 
-    position: absolute; 
+    
+    /* position: fixed;  */
     border-radius: 20px; 
     background: url('../img/team.jpg') center/cover no-repeat;
     padding: 20px; 
     margin-top: 15%;
-    z-index: 1;
+    z-index: 3;
     width: 90%;
-    height: 70vh;
+    height: 75vh;
     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
     font-size: 14vw;
     color:#e70000  ;
     background-color: #302e2e;
+
     
 }
 .member{

@@ -29,20 +29,33 @@
             {% else %}
 
                 {% if episodes%}
-                    {% for episode in episodes%}
+                    {% for episode in episodes.items%}
 
                         <div class="card w-18" style="width: 18rem; background-color: transparent;">
                             <img class="card-img-top" src="{{url_for('static', filename='thumbnails/' + episode.image )}}" alt="Card image cap">
                             <div class="card-body">
                             <h5 class="card-title" style="color: white;">{{ episode.title}} </h5>
                             <p class="card-text" style="color: white;">{{ episode.description }}</p>
-                            <p><a href="{{ episode.link }}" class="read more">Watch Now</a></p>
+                            <p><a href="{{ episode.link }}" class="read more">Watch Now</a><a href="/review/addcomment/{{ episode.id }}" class="read more" style="margin-left: 15px;">Add Comment</a></p>
                             </div>
-                            <div style="border: 2px solid #900101; margin-bottom: 20px; width: 100%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.3);"></div>
+                            <div style="border: 2px solid #900101; margin-bottom: 20px;  width: 100%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.3);"></div>
                         </div>
                     {% endfor %}
                 
                 {% endif %}
+                <div>
+                    
+                    {% if episodes.has_prev %}
+                        <a href="{{ url_for(wherefrom , page=episodes.prev_num) }}{% if wherefrom == "views.findEpisode" %}?title={{ title }} {% endif %}">Previous</a>
+                    {% endif %}
+                    
+                    <span>Page {{ episodes.page }} of {{ episodes.pages }}</span>
+                    
+                    {% if episodes.has_next %}
+                    
+                        <a href="{{ url_for(wherefrom , page=episodes.next_num) }} {% if wherefrom == "views.findEpisode" %}?title={{ title }} {% endif %}">Next</a>
+                    {% endif %}
+                </div>
             {% endif %}
         {% endwith %}
 

@@ -1,0 +1,72 @@
+{% extends "admin.base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/Podmerch{% endblock %}
+{% block page %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename="css/table.css") }}">
+<div class="container table div" id = "table-container" style= "width:100%;">
+    <main>
+        <h1><u>PodCasts</u></h1>
+        <p>
+            <form method="Post" action="/auth/podcast/episode/find" style="text-align: right; margin-bottom: 20px;">
+                <input type="text" name="search" id="searchInput" placeholder="Search for Product name..." style="padding: 5px; width: 250px; border-radius: 5px; border: 1px solid #ccc;">
+                <button type="submit" style="background-color: #4caf50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;" > search</button>
+            </form>
+        </p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        {% if category in ["success","error"]%}
+                        <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; margin-top: -10px; border-radius: 10px; color: rgb(233, 233, 233); background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-right: 30px; margin-top: -10px;">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="table container" role="region" aria-labelledby="Cap1" tabindex="0" align="center" style= "width:100%;">
+          <table id="Books" style= "width:100%;">
+            <caption id="Cap1">Uploaded PodCast Episodes</caption>
+            <tr>
+                <th></th>
+                <th>Product Name</th>
+                <th>Price</th>
+                <th>Description</th>
+                <th>Sizes</th>
+                <th></th>
+            </tr>
+            
+            <tr>
+                {% if products%}
+                    {% for merch in products %}
+                        <td style="padding-top:10px;"><img class= "image" style ="width: 40px; height: 40px; border-radius: 20%; background-color: black;" src = "{{ url_for('static', filename='podmerch/'+merch.foldername + '/' + merch.primaryImage )}}"></td>                    
+                        <td>{{ merch.name }}</td>                       
+                        <td>{{ merch.price }}</td>
+                        <td >{{ merch.description }}</td>
+                        <td>{% for size in merch.sizes %}{{ size }} {{ " " }} {% endfor %}  </td>
+
+                        <td style="display: flex; gap: 5px; width: 100px;" >
+                            <a href="/auth/podcast/episode/edit/{{ merch.id }}" class="btn btn-success" style="text-decoration: none; padding: 5px 10px; padding-left: 20px; border-radius: 5px; border: 1px solid #ccc; background-color:rgb(1, 124, 5); color: white;">Edit</a>
+                            <a href="/auth/podmerch/delete/{{ merch.id }}" class="btn btn-danger" style="text-decoration: none; padding: 5px 10px; padding-left: 20px; border-radius: 5px; border: 1px solid #ccc; background-color:rgb(200, 0, 0); color: white;">Delete</a>
+                        </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+
+          </table>
+        </div>
+      </main>
+</div>
+
+
+<script src="{{ url_for('static', filename='js/table.script.js"')}}"></script>        
+
+
+{% endblock %}

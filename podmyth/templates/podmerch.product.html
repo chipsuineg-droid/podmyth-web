@@ -1,0 +1,78 @@
+{% extends "podmerchDesign.html"%}
+{% block title%}PodMech{% endblock %}
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename="css/merch.css") }}">
+<div class="product container">
+    <div class="left">
+        <div class="main image">
+            <img class="mainImage" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + merchandise.primaryImage )}}" >
+        </div>
+        <div class="sample images row" align="center" style="font-size: 30px; color: white;">
+            Samples
+            <p>
+                {% for image in merchandise.images %}
+                    <img class="sample image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + image)}}" >
+                {% endfor %}    
+            <p>
+        </div>
+        
+    </div>
+    <div class="right">
+        <div>
+            <h2>Product</h2>
+            <p style="padding-left: 40px;">{{ merchandise.name }}</p>
+            <h2>Description</h2></br>
+            <p style="padding-left: 40px;">
+                {{merchandise.description}}
+            </p>
+            <h2>Care Label</h2></br>
+            <p style="padding-left: 40px;">
+                {{merchandise.carelabel}}
+            </p>
+            <h2>Available Sizes</h2>
+            <p>
+                <b>{% for size in merchandise.sizes %}
+                            {{ size }} {{ " " }}
+                        {% endfor %}
+                </b>
+            </p>  
+            <h2>Price</h2>
+            <p class="price">
+                <b>${{merchandise.price}}</b>
+            </p>
+        </div>
+        <div class = "order">
+            <span >
+                <form action="/{{ merchandise.id }}" style="float: right; padding-right: 70px; height: 100px;">
+                    <input class="btn" type="Submit" value="Order Now">
+                </form>
+            </span>
+        </div>
+    </div>
+</div>
+<div class="label">
+    Similar Products
+</div>
+<div class="row" style="margin-top: 30px; padding: 10px 30px; width: 115%; ">
+    {% if products|length > 0%}
+    {% for product in products %}
+        
+            <div class="card text-center mb-3" style="width: 18rem; margin-right: 40px; border: solid 5px rgb(255, 255, 255); border-radius: 20px; background: url( ' {{ url_for('static', filename= 'podmerch/'+ product['folder'] + product['image']) }}'); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; " >
+                <a href="/podmerch/product/{{ product['link'] }}" style="text-decoration: none; color: white;">
+                    <div class="card-body" style=" max-width: 16rem;" align="left">
+                        <div style="width: 100%; height:240px; border-radius: 20px; margin-top: -10px; background:transparent;"></div>
+                        <p><b style = "max-width: 45%; text-shadow: 2px 2px 4px rgb(8, 8, 8);">{{ product['name'] }}</b><b style="margin-left: 45%; text-shadow: 2px 2px 4px rgb(8, 8, 8);" >Price</b></p>
+                        <div style="border: 2px solid rgb(255, 255, 255); margin-top: -15px; width: 100%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.5);"></div>
+                        <p><b style="margin-left: 65%; text-shadow: 5px 5px 8px rgb(8, 8, 8);" > ${{ product['price'] }} </b></p>
+                    </div>
+                </a>
+            </div>
+        
+    {% endfor %}
+    {% endif %}
+    
+</div>
+<div style="margin-bottom:20px; width: 80%; min-height: 140px; flex: wrap; border-radius: 20px; color: rgb(218, 218, 218); background-color:rgb(95, 93, 93); border-radius: 20px; font-size: 4vh; padding: 25px">
+    Explore Our New Collection of Pod<span style="color: #e70000;">Merch...</span>
+</div>
+{% endblock %}

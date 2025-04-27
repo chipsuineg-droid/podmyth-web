@@ -8,6 +8,7 @@
     <!-- Google Fonts Link For Icons -->
    
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css' ) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css' ) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css' ) }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
@@ -28,7 +29,7 @@
                     <a href="/podcast"><b>PodCast</b></a>
                 </li>
                 <li>
-                    <a href="/subsi"><b>Subsidiaries</b></a>
+                    <a href="/podmerch"><b>PodMerch</b></a>
                 </li>
                 <li>
                     <a href="/team"><b>The Team</b></a>
@@ -43,7 +44,7 @@
                 <li class="dropdown">
                     <a href="#" class="dropdown-toggle" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><b>More</b></a>
                     <ul class="dropdown-menu" style="background-color: #000000; color: white;" aria-labelledby="navbarDropdown">
-                        <li><a class="dropdown-item" href="/podmerch">PodMerch</a></li>
+                        <li><a class="dropdown-item" href="/subsi"><b>Subsidiaries</b></a></li>
                         <li><a class="dropdown-item" href="/podai">PodAI</a></li>
                         <li><a class="dropdown-item" href="/podtech">PodTech</a></li>
                         <li><a class="dropdown-item" href="/reviews">Reviews</a></li>
@@ -166,11 +167,72 @@
 
 
     <div class="container home" style="margin-top: 10%; padding-top: 5%; max-width: 100%;">
-        <p>PodWebsite</p>
+        <p align="center">Pod<span id="words" style="color: white; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9); transition:0.5s">Website</span></p>
     </div>
-    <div class="tile one"></div>
-    <div class="tile two"></div>
-    <div class="tile three"></div>
+    <div class="tile one" id="tile1"></div>
+    <div class="tile two" id="tile2"></div>
+    <div class="tile three" id="tile3" ></div>
+
+    <footer>
+        <div class="main-content">
+          <div class="left box">
+            <h2>About us</h2>
+            <div class="content">
+              <p>CodinNepal is a YouTube channel where you can learn web designing, web development, ui/ux designing, html css tutorial, hover animation and effects, javascript and jquery tutorial and related so on.</p>
+              <div class="social">
+                <a href="https://facebook.com/coding.np"><span class="fab fa-facebook-f"></span></a>
+                <a href="#"><span class="fab fa-twitter"></span></a>
+                <a href="https://instagram.com/coding.np"><span class="fab fa-instagram"></span></a>
+                <a href="https://youtube.com/c/codingnepal"><span class="fab fa-youtube"></span></a>
+              </div>
+            </div>
+          </div>
+  
+          <div class="center box">
+            <h2>Address</h2>
+            <div class="content">
+              <div class="place">
+                <span class="fas fa-map-marker-alt"></span>
+                <span class="text">Birendranagar, Surkhet</span>
+              </div>
+              <div class="phone">
+                <span class="fas fa-phone-alt"></span>
+                <span class="text">+089-765432100</span>
+              </div>
+              <div class="email">
+                <span class="fas fa-envelope"></span>
+                <span class="text">abc@example.com</span>
+              </div>
+            </div>
+          </div>
+  
+          <div class="right box">
+            <h2>Contact us</h2>
+            <div class="content">
+              <form action="#">
+                <div class="email">
+                  <div class="text">Email *</div>
+                  <input type="email" required>
+                </div>
+                <div class="msg">
+                  <div class="text">Message *</div>
+                  <textarea rows="2" cols="25" required></textarea>
+                </div>
+                <div class="btn">
+                  <button type="submit" style="padding: 0px">Send</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="bottom">
+          <center>
+            <span class="credit">Created By <a href="https://youtube.com/c/codingnepal">CodingNepal</a> | </span>
+            <span class="far fa-copyright"></span><span> 2020 All rights reserved.</span>
+          </center>
+        </div>
+      </footer>
+  
 
 </body>
 
@@ -180,7 +242,100 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
     {% if message %}    
         <script>
+
             document.body.classList.toggle("show-popup");
         </script>
     {% endif %}
+    <script>
+          if (window.Worker) {
+            const blob = new Blob([`
+                let position = 0;
+                let direction = 1;
+                const maxDistance = 200;
+                let size1 = 600, size2 = 400, size3 = 600;
+                const maxSize = 600, minSize = 400;
+
+                function moveTiles() {
+                    position += direction * 5;
+
+                    if (position >= maxDistance || position <= 0) {
+                        direction *= -1;
+                    }
+
+                    // Change size based on movement direction
+                    if (direction === 1) {
+                        size1 = Math.min(size1 + 5, maxSize);
+                        size3 = Math.min(size3 + 5, maxSize);
+                        size2 = Math.max(size2 - 5, minSize);
+                    } else {
+                        size1 = Math.max(size1 - 5, minSize);
+                        size3 = Math.max(size3 - 5, minSize);
+                        size2 = Math.min(size2 + 5, maxSize);
+                    }
+
+                    postMessage({ position, size1, size2, size3 });
+                    setTimeout(moveTiles, 50);
+                }
+
+                moveTiles();
+            `], { type: 'application/javascript' });
+
+            const worker = new Worker(URL.createObjectURL(blob));
+
+            worker.onmessage = function(event) {
+                document.getElementById("tile1").style.left = event.data.position + 'px';
+                document.getElementById("tile2").style.left = event.data.position + 'px';
+                document.getElementById("tile3").style.left = event.data.position + 'px';
+                document.getElementById("tile1").style.width = event.data.size1 + 'px';
+                document.getElementById("tile1").style.height = event.data.size1 + 'px';
+                document.getElementById("tile2").style.width = event.data.size2 + 'px';
+                document.getElementById("tile2").style.height = event.data.size2 + 'px';
+                document.getElementById("tile3").style.width = event.data.size3 + 'px';
+                document.getElementById("tile3").style.height = event.data.size3 + 'px';
+            };
+        } else {
+            alert("Your browser doesn't support Web Workers.");
+        }
+        if (window.Worker) {
+            const words = ["Website", "Cast", "Merch", "Tech", "AI","Articles"];
+
+            const blob = new Blob([`
+                let words = ${JSON.stringify(words)};
+                let index = 0;
+
+                function updateWord() {
+                    let word = words[index];
+                    let displayWord = "";
+                    let letterIndex = 0;
+
+                    function revealLetters() {
+                        if (letterIndex < word.length) {
+                            displayWord += word[letterIndex];
+                            postMessage(displayWord);
+                            letterIndex++;
+                            setTimeout(revealLetters, 300);
+                        } else {
+                            setTimeout(updateWord, 5000);
+                        }
+                    }
+
+                    revealLetters();
+                    index = (index + 1) % words.length;
+                }
+
+                updateWord();
+            `], { type: 'application/javascript' });
+
+            const worker = new Worker(URL.createObjectURL(blob));
+
+            worker.onmessage = function(event) {
+                document.getElementById("words").textContent = event.data;
+            };
+        } else {
+            alert("Your browser doesn't support Web Workers.");
+        }
+
+
+
+    </script>
 </html>
