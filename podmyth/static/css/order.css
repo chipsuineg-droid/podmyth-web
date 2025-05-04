@@ -70,10 +70,13 @@ body {
         display: block;
         width: 100%;
     }
-
+    .table-responsive{
+        width: 60%;
+        margin: 0px;
+    }
 
     .table.table-striped.table-bordered{
-        width: 100%;
+        font-size: 12px;
     }
 
     body {

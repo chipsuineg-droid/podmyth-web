@@ -75,13 +75,13 @@
             <div class="form-details">
                 <h2>Create Account</h2>
                 <p>To become a part of our community, please sign up using your personal information.</p>
-                <div class="bottom-link" style="color: white; font-size: 20px;">
-                    Already have an account? 
-                    <a href="#" id="login-link">Order Now</a>
-                </div>
             </div>
             <div class="form-content">
                 <h2 style="color: white;">SIGNUP</h2>
+                <div class="bottom-link" style="color: white; font-size: 20px;">
+                    Already have an account?</br>
+                    <a href="#" id="login-link">Order Now</a>
+                </div>
                 <form action="/podmerch/signup" method="POST">
                     <div class="input-field">
                         <input type="text" name="username" required>
@@ -132,12 +132,10 @@
         
         <div class="button-container">
             {% if not whatsapp_link %}
-            <button type="submit">Submit</button>
+                <button type="submit">Submit</button>
             {% else %}
                 <div>Click here to complete the order.</div>
-                <button onclick="openNewTab()" class="WhatsApp" style="background: transparent;"><img src="{{ url_for('static', filename='icons/whatsapp.png')}}">Contact via WhatsApp</button>
-                
-                <a href="{{ whatsapp_link }}" target="_blank" class="WhatsApp"><img src="{{ url_for('static', filename='icons/whatsapp.png')}}">Contact via WhatsApp</a>
+                <button onclick="openNewTab()" class="WhatsApp" style="background: transparent; align-items:center;"><img src="{{ url_for('static', filename='icons/whatsapp.png')}}">Contact via WhatsApp</button>
             {% endif %}
         </div>
     </form>

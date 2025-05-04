@@ -345,3 +345,8 @@ def completeOrder():
     session.pop("cart", None)
     session.pop("link", None)
     return redirect("/podmerch")
+
+
+@views.route("/podarticles")
+def podarticles():
+    return render_template("podarticles.html")
