@@ -1,5 +1,5 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for
-from flask_login import login_user, logout_user, login_required, current_user
+from flask import Blueprint, render_template, request, flash, redirect, url_for, session
+from flask_login import current_user
 from . import db
 
 views = Blueprint("views", __name__)
@@ -64,7 +64,6 @@ def podcast():
         i += 1
     return render_template("podcast.html", episodes=episodes, latest=episodes['latest'])
 
-
 @views.route("/podcast/episodes")
 def viewAll():
     from .models import Episodes
@@ -74,7 +73,6 @@ def viewAll():
     wherefrom = "views.viewAll"
 
     return render_template("podcast.episodes.html", episodes=episodes, wherefrom=wherefrom)
-
 
 @views.route("/podcast/episodes/find", methods=["GET","POST"])
 def findEpisode():
@@ -96,7 +94,6 @@ def findEpisode():
             flash("Episode with title or description was not found", "error")
             return render_template("podcast.episodes.html")
     
-
 @views.route("/review/addcomment/<id>")
 def commentMenu(id):
     from .models import Episodes, Comments, Account
@@ -118,7 +115,6 @@ def commentMenu(id):
     episode = Episodes.query.filter_by(id=id).first()
     return render_template("review.comment.html", episode=episode, comments=comments, pages = Pages)
 
-
 @views.route("/review/addcomment/new/<id>", methods=["GET","POST"])
 def addcomment(id):
     if request.method == "POST" or request.method == "GET":
@@ -137,8 +133,7 @@ def addcomment(id):
         if not comment_message:
             flash("Comment cannot be empty.", "error")
             return redirect(f"/review/addcomment/{id}")
-
-       
+        
         from .models import Account, Comments
         account = Account.query.filter_by(email=email).first()
 
@@ -151,7 +146,6 @@ def addcomment(id):
         # Save the comment in a database or process it here
         flash("Comment submitted successfully!", "success")
         return redirect(f"/review/addcomment/{id}")
-
 
 @views.route("/podmerch")
 def podmerch():
@@ -179,7 +173,6 @@ def podmerch():
         products.append({'name': merch.name, 'price': merch.price, 'image': imglist[0], 'link':merch.id, 'folder':foldername + "/"})
         
     return render_template("podmerch.html", products=products)
-
 
 @views.route("/podmerch/product/<id>")
 def podmerchProduct(id):
@@ -229,8 +222,126 @@ def podmerchProduct(id):
 
     return render_template("podmerch.product.html",merchandise = prod, products=products)
     
-
-
 @views.route("/podtech")
 def podtech():
     return render_template("podtech.html")
+
+@views.route('/podmerch/add_to_cart/<id>', methods=['POST'])
+def add_to_cart(id):
+    if request.method == "POST":
+        sizes = request.form.get("size").strip()
+        quantity = request.form.get("quantity").strip()
+        from .models import Podmerch
+        merch = Podmerch.query.get(id)
+        total = 0
+        if merch:
+            product= {}
+            products = []
+            if "cart" not in session:
+                session["cart"] = {"Products":[]}
+                session["cart"] = {"total":0}
+            else:
+                products = session["cart"]["Products"]
+                
+            product["id"] = id
+            product["name"] = merch.name
+            product["sizes"] = sizes
+            product["qnty"] = quantity
+            product["price"] = merch.price
+            total = int(quantity) * merch.price
+            
+            products.append(product)
+            
+            session["cart"]["total"] += total
+            session["cart"]["Products"]= products
+            session.modified = True  # Ensure session updates
+    
+    return redirect(f"/podmerch/product/{id}")
+
+@views.route("/podmerch/clear_cart")
+def clearPodmerchCart():
+    session.pop("cart", None)
+    return redirect("/podmerch")
+
+@views.route("/podmerch/order")
+def podmerchOrder():
+    return render_template("podmerch.order.html")
+
+@views.route("/podmerch/order/submit", methods=["POST"])
+def customer_info():
+    if request.method == "POST":
+        name = request.form.get("name").strip()
+        email = request.form.get("email").strip()
+        phone = request.form.get("phone").strip()
+
+        from .models import Account, Order, Cart_item, Notifications
+        user = Account.query.filter((Account.email == email)).first()
+        if user:
+            message = ""
+            # Create the order and commit it first to get the order ID
+            newOrder = Order(user_id=user.id, total_price=session["cart"]["total"])
+            db.session.add(newOrder)
+            db.session.commit()  # Commit now so newOrder.id is assigned
+
+            for product in session["cart"]["Products"]:
+                message += f"Name: {product['name']} Quantity: {product['qnty']} Sizes: {product['sizes']}\n"
+                newitem = Cart_item(order_id=newOrder.id, product_id=product["id"], quantity=product["qnty"], size=product["sizes"]) 
+                db.session.add(newitem)
+
+            db.session.commit()  # Commit cart items after adding them
+
+            whatsapp_message = f"Hello, my name is {name}. I ordered: {message.strip()}."
+            whatsapp_link = f"https://wa.me/+263716367279?text={whatsapp_message}"
+            session["link"] = whatsapp_link
+            return render_template("podmerch.order.html", whatsapp_link=whatsapp_link) 
+        else:
+            flash("Email is not registered. Please sign up before placing an order.", "user-not-found")
+            return render_template("podmerch.order.html", whatsapp_link=None) 
+
+    return render_template("podmerch.order.html", whatsapp_link=None)
+
+@views.route("/podmerch/signup", methods=["GET", "POST"])
+def signup():
+    if request.method == "POST":
+        from .models import Account
+        import re
+        from werkzeug.security import generate_password_hash, check_password_hash
+        username = request.form.get("username").strip()
+        email = request.form.get("email").strip()
+        phone = request.form.get("phone").strip()
+        password = request.form.get("password").strip()
+        confirm_password = request.form.get("confirm_password").strip()
+
+        # Validate email and phone format using regex
+        email_regex = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+        phone_regex = r"^0\d{9}$"
+        pattern = r"^\+?\d{1,3}\d{9}$"
+        if not re.match(email_regex, email):
+            flash("Invalid email address.","error")
+        elif len(password) < 6:
+            flash("Password must be at least 8 characters long.", "error")
+        elif password != confirm_password:
+            flash("Passwords do not match.", "error")
+        elif not re.match(phone_regex, phone) and not re.match(pattern, phone) :
+           flash("Invalid phone.", "error")
+        else:
+            # Check if username or email already exists in the database
+            existing_user = Account.query.filter((Account.email == email)).first()
+            if existing_user:
+                flash("email already exists.", "error")
+            else:
+                # Hash the password and create a new user
+                hashed_password = generate_password_hash(password, method="pbkdf2:sha256", salt_length=16)
+                new_user = Account(username=username, email=email, password=hashed_password, phone=phone)
+                db.session.add(new_user)
+                db.session.commit()
+                flash("User account created. To view Order status after completing ordering sign in using these details.", "success")
+            
+        # Here you would typically save the user to the database
+    return render_template("podmerch.order.html", whatsapp_link=None)
+
+@views.route("/podmerch/order/complete")
+def completeOrder():
+    session.pop("cart", None)
+    session.pop("link", None)
+    return redirect("/podmerch")

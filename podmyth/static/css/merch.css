@@ -9,15 +9,31 @@
     border-top-right-radius: 30px;
     
 }
+
+
+.form {
+    margin-top: 10px;
+    padding: 15px;
+    background-color:rgb(95, 93, 93);
+    display: None; 
+    float: right; 
+    padding-right: 70px;
+    color: white;
+}
+.form i i {
+    color: greenyellow;
+    font-size: 15px;
+    padding-right: 5px;
+
+}
+
 .left {
     width: 50%;
-    height: 100%;
     padding: 10px;
     
 }
 .right{
     width: 50%;
-    height: 100%;
     padding: 10px;
 
 }
@@ -70,11 +86,19 @@
     color: rgb(218, 218, 218);;
 }
 
+input[type="text"],textarea, input[type="file"]{
+    width: 100%;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    padding:10px;
+}
 
 @media (max-width: 950px) {
     .product.container {
         display: block;
-        height: 100%;
     }
     .left {
         width: 100%;

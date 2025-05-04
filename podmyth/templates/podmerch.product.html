@@ -11,11 +11,10 @@
             Samples
             <p>
                 {% for image in merchandise.images %}
-                    <img class="sample image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + image)}}" >
+                    <img class="sample image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + image)}}" style=" margin: 4px;" >
                 {% endfor %}    
             <p>
         </div>
-        
     </div>
     <div class="right">
         <div>
@@ -43,8 +42,12 @@
         </div>
         <div class = "order">
             <span >
-                <form action="/{{ merchandise.id }}" style="float: right; padding-right: 70px; height: 100px;">
-                    <input class="btn" type="Submit" value="Order Now">
+                <input type="Button" id ="btn" class="btn" value="Select Product" onclick="openForm()">
+                <form class="form" id="form" action="/podmerch/add_to_cart/{{ merchandise.id }}" method="POST">
+                    <i><i>Info:</i>You can enter multiple sizes specifying how many you want. e.g 3 XL</i>
+                    <input type="Text" name="quantity" placeholder="Enter number of items here." required>
+                    <input type="Text" name="size" placeholder="Enter the size here" required>
+                    <input class="btn" type="Submit" value="Add to Cart">
                 </form>
             </span>
         </div>
@@ -75,4 +78,12 @@
 <div style="margin-bottom:20px; width: 80%; min-height: 140px; flex: wrap; border-radius: 20px; color: rgb(218, 218, 218); background-color:rgb(95, 93, 93); border-radius: 20px; font-size: 4vh; padding: 25px">
     Explore Our New Collection of Pod<span style="color: #e70000;">Merch...</span>
 </div>
+
+
+<Script>
+    function openForm(){
+        document.getElementById("form").style.display = "block";
+        document.getElementById("btn").style.display = "none";
+    }
+</script>
 {% endblock %}

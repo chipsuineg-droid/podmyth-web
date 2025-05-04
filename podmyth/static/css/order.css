@@ -1,0 +1,91 @@
+body {
+    padding-top: 6%;
+    color: white;
+}
+.container{
+    display: flex;
+    margin-top: 5%;
+    width: 1000px;
+}
+
+.table-responsive {
+    width: 100%;
+}
+.offcanvas-body{
+    margin: 20px;
+    min-width: 500px;
+}
+.WhatsApp {
+    margin: 20px;
+    text-decoration: None;
+    display: flex;
+    text-align: center;
+    font-size: 25px;
+    line-height: 1;
+}
+.WhatsApp img{
+    margin: 10px;
+    width: 60px;
+    height: 60px;
+}
+
+.container.info {
+    display: block;
+    background: rgb(185, 60, 29);
+    padding: 20px;
+    color: black;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 100px;
+}
+.container.info label {
+    display: block;
+    margin-top: 10px;
+}
+.container.info input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.container.info button {
+    width: 100%;
+    padding: 10px;
+    background-color: #25D366;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+.container.info button:hover {
+    background-color: #1da851;
+}
+
+@media (max-width: 8in) {
+    .container{
+        display: block;
+        width: 100%;
+    }
+
+
+    .table.table-striped.table-bordered{
+        width: 100%;
+    }
+
+    body {
+        padding-top: 20%;
+        padding: auto;
+    }
+    .WhatsApp img{
+        margin: 0px;
+    }
+    .offcanvas-body{
+        margin: 0px 0px;
+    }
+    
+    
+}

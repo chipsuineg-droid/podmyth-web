@@ -72,12 +72,19 @@ class Order(db.Model):
     __tablename__ = "orders"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
-    podmerch_id = db.Column(db.Integer, db.ForeignKey("podmerch.id"), nullable=False)
-    quantity = db.Column(db.Integer, nullable=False)
     total_price = db.Column(db.Float, nullable=False)
-    date_ordered = db.Column(db.DateTime, nullable=False)
+    date_ordered = db.Column(db.DateTime, nullable=False,default=db.func.now())
     status = db.Column(db.String(50), default="Pending")
     # Define any additional fields or relationships as needed
+    
+class Cart_item(db.Model):
+    __tablename__ = "cart"
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey("orders.id"), nullable=False)
+    product_type = db.Column(db.Text, nullable=False, default="podmerch")
+    product_id = db.Column(db.Integer, nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    size = db.Column(db.Text, nullable=True)
     
 class Notifications(db.Model):
     __tablename__ = "notifications"
