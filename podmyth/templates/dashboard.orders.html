@@ -4,6 +4,7 @@
 {% block name%} {{ user.username }} {% endblock %}
 {% block page %}
 <link href="{{ url_for('static', filename='css/client.css')}}" rel="stylesheet">
+<div class="notification-message" id="message"></div>
 <div class="container" style="display:block; width:95%;">
     <div class="orders-container">
             <h2>Your Pending Orders</h2>
@@ -13,8 +14,7 @@
     </div>
     <div class="orders-container" style="margin-top: 10px;">
             <h2>Orders History</h2>
-            <div>
-                no History
+            <div id="orderHistoryList">
                 <!-- Cards will be added here dynamically -->
             </div>
     </div>

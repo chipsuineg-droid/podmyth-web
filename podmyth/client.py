@@ -24,6 +24,19 @@ def profile():
 def orders():
     return render_template("dashboard.orders.html", user=current_user)
 
+@client.route("/client/cancel-order/<order_id>", methods=["POST"])
+@login_required
+def cancel_order(order_id):
+    from .models import Order
+    from . import db
+    from flask import jsonify
+    order = Order.query.filter_by(id=order_id).first()
+    if order:
+        order.status = "cancelled"
+        db.session.commit()
+    return jsonify({"status": "success", "message": "Order cancelled successfully."})
+
+
 @client.route('/page/content', methods=["Post", "Get"])
 def getpageContent():
     from flask import jsonify
@@ -40,6 +53,16 @@ def getpageContent():
                                "status":order.status,
                                "total":order.total_cost
                                })
+    if "ordersHistory" not in data:
+        data["ordersHistory"] = []
+        for order in pageContent.ordersHistory:
+            data["ordersHistory"].append({"id":order.id,
+                                          "items":order.items,
+                                          "date":order.date,
+                                          "status":order.status,
+                                          "total":order.total_cost
+                                          })
+    
     if "updates" not in data:
         data["updates"] = []
         for notification in pageContent.notification:

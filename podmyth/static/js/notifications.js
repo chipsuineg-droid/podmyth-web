@@ -28,18 +28,21 @@ function updateNotifications(storedData) {
             `You have ${storedData.orders.length} pending orders. 
             <a href="/client/orders" style="text-decoration: none;">Check them out.</a>`
         );
-    }
-
+            
     console.log("Notifications:", notifications);
     const notificationList = document.getElementById("notificationList");
     notificationList.innerHTML = notifications.map(
         (notification) => `<li>${notification}</li>`
     ).join('');
+    
+    }
+
+
 }
 
 function updateUpdates(storedData) {
     if (!storedData || !Array.isArray(storedData.updates)) return;
-
+    if (storedData.updates.length === 0) return;
     let updates = storedData.updates.map(update => `<li>${update.message}</li>`);
 
     console.log("Updates:", updates);

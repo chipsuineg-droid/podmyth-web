@@ -53,6 +53,7 @@ ul {
     background: white;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
     padding: 20px;
+    margin-top: 10px;
     border-radius: 10px;
     text-align: center;
 }
@@ -193,4 +194,16 @@ body {
     .order-card {
         flex-direction: column;
     }
+}
+
+.notification-message {
+    display: none;
+    background-color: #ffffff;
+    color: #10be00;
+    padding: 20px;
+    border-radius: 5px;
+    margin: 10px 0;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    text-align: center;
 }
