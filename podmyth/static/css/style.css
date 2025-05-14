@@ -112,7 +112,10 @@ body {
     
     /* position: fixed;  */
     border-radius: 20px; 
-    background: url('../img/team.jpg') center/cover no-repeat;
+    background: url('../img/team.jpg') no-repeat;
+    background-size:100% 150%;
+    /* background-position:100px 100px; */
+    
     padding: 20px; 
     margin-top: 15%;
     z-index: 3;

@@ -1,5 +1,5 @@
 .container-fluid {
-    max-width: 100%;
+    max-width: 90%;
     margin-top: 100px;
     display: flex;
     flex-direction: row; /* Default: items appear in a row */
@@ -68,7 +68,8 @@ input[type="text"],
 input[type="email"],
 input[type="tel"],
 input[type="password"],
-input[type="submit"] {
+input[type="submit"], 
+textarea {
     width: 95%;
     padding: 10px;
     margin-bottom: 15px;

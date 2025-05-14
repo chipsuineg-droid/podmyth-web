@@ -350,3 +350,86 @@ def completeOrder():
 @views.route("/podarticles")
 def podarticles():
     return render_template("podarticles.html")
+
+@views.route("/podarticles/<category>")
+def podarticles_category(category):
+    from .models import Article
+    page = request.args.get('page', 1, type=int)  # Get current page from request
+    per_page = 8  # Number of articles per page
+    # Fetch articles based on the category
+    articles_prev = Article.query.filter(Article.category.like(f"{category}%")).paginate(page=page, per_page=per_page)
+    articles_prev.items.sort(key=lambda x: x.date_published, reverse=True)
+    wherefrom = "views.podarticles_category"   
+    articles = []
+    for article in articles_prev:
+        from .controller.article import ArticlePatch
+        # Patch the article data so that it can be used in the template
+        print(article.id)
+        articles.append(ArticlePatch(article.id, article.title, article.content, article.image, article.date_published, category))
+   
+    return render_template("podarticles.category.html", articles=articles, wherefrom=wherefrom, pages=articles_prev, category=category)
+
+@views.route("/podarticles/<category>/<id>")
+def podarticles_article(category, id):
+    from .models import Article, ArticleComments
+    article = Article.query.filter_by(id=id).first()
+    comments_prev = ArticleComments.query.filter_by(article_id=id).all()
+    from .controller.comment import Comment
+    comments = []
+    for comment in comments_prev:
+        from .models import Account
+        account = Account.query.filter_by(id=comment.user_id).first()
+        image = "default.png"
+        name = "Unknown"
+        if account:
+            image = account.image
+            name = account.username
+        comments.append(Comment(image=image, name=name, comment=comment.content, date=comment.date_added))
+    comments = sorted(comments, key=lambda x: x.date, reverse=True)
+    return render_template("podarticles.article.html", article=article, comments=comments, category=category)
+
+@views.route("/podarticles/<category>/<id>/addcomment", methods=["POST"])
+def podarticles_addcomment(category, id):
+    
+    if request.method == "POST":
+        from .models import ArticleComments
+        email = request.form.get("email").strip()
+       
+        comment = request.form.get("comment").strip()
+        if not comment:
+            flash("Comment cannot be empty.", "error")
+            return redirect(f"/podarticles/{category}/{id}")
+        elif not email:
+            flash("Please provide your email.", "error")
+            return redirect(f"/podarticles/{category}/{id}")
+        import re
+        email_regex = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+        if not re.match(email_regex, email):
+            flash("Invalid email", "error")
+            return redirect(f"/podarticles/{category}/{id}")
+        # Check if the user is authenticated
+        # and get their user ID
+        from .models import Account
+        user = Account.query.filter_by(email=email).first()
+        if user:
+            user_id = user.id
+        else:
+            user_id = 0
+        
+        new_comment = ArticleComments(article_id=id, user_id=user_id, content=comment)
+        db.session.add(new_comment)
+        db.session.commit()
+        flash("Thank you for the comment!", "success")
+    
+    return redirect(f"/podarticles/{category}/{id}")
+
+
+@views.route('/like', methods=['POST'])
+def like_post():
+    from .models import ArticleLikes
+    from flask import jsonify
+    data = request.json
+    post_id = data.get('post_id')
+    likes={}
+
+    return jsonify(success=True, likes=likes[post_id])

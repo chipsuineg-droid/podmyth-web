@@ -1,0 +1,45 @@
+{% extends "dashboard.base.html"%}
+{% block title%}Client{% endblock %}
+{% block activePage%}Home{% endblock %}
+{% block name%} {{ user.username }} {% endblock %}
+{% block page %}
+<link href="{{ url_for('static', filename='css/client.css')}}" rel="stylesheet">
+<div class="main-container" >
+<div class = 'container'>
+    <div class="updates-card">
+        <h2>Latest Updates</h2>
+        <ul id="updatesList">
+            <li>No updates available</li>
+        </ul>
+    </div>
+    <div class="notification-card">
+        <h2>Notifications</h2>
+        <ul id="notificationList">
+            <li>No new notifications</li>
+        </ul>
+    </div>
+</div>
+
+    <div class="messages-card">
+
+            <div class="messages-container">
+                <h2>Messages</h2>
+                <table class="messages-table">
+                    <thead>
+                        <tr>
+                            <th>Sender</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messagesList">
+                        <tr>
+                            <td colspan="3">No messages available</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+    </div>
+</div>
+<script src="{{ url_for('static',filename='js/notifications.js')}}"></script>
+{% endblock%}

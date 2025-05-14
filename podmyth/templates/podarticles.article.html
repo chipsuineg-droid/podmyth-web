@@ -1,0 +1,63 @@
+{% extends "podArticles.Design.html" %}
+{% block title %}Articles{% endblock %}
+{% block page %}
+<div class="article-Category">{{Category}}</div>
+<div class="article-container">
+        <div class="article">
+            <div  class = "image-container" >
+                <img class = "article-image" src = "{{ url_for('static', filename="thumbnails/articles/" + article.image ) }}">
+            </div>
+            <h2>{{ article.title }}</h2>
+            <h3>{{ article.sub_title }}</h3>
+            <p>
+                {{ article.content | safe }}
+            </p>
+            <p>
+                <form method="POST" class="comment-form" action="/podarticles/{{category}}/{{article.id}}/addcomment">
+                    <h3>Leave a comment</h3>
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                <div class="flash-messages">
+                                    {% for category, message in messages %}
+                                        {% if category in ["success","error"]%}
+                                        <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; border-radius: 2px; color: rgb(255, 255, 255); background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
+                                            {{ message }}
+                                            <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-top: -23px;">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                    {% endwith %}
+                    <input type="email" name="email" placeholder="Enter your email here">
+                    <textarea name="comment" placeholder="Write your comment here..."></textarea>
+                    <button type="submit">Submit</button>
+                </form>
+            </p>
+        </div>
+{% if comments %}
+        <div class="comments">
+            <h2>Comments</h2>
+
+                {% for comment in comments%}
+                    <div class="comment-card">
+                            <div class="comment-header">
+                                <img src="{{ url_for('static', filename='profile.image/'+comment.image)}}" alt="User Avatar" class="avatar">
+                                <div>
+                                    <div class="username">{{ comment.name }}</div>
+                                    <div class="date">{{comment.date}}</div>
+                                </div>
+                            </div>
+                        <p class="comment-text">{{comment.comment}}</p>
+                    </div>
+                {% endfor %}
+
+            
+                
+        </div>
+{% endif %}
+</div>
+
+{% endblock %}

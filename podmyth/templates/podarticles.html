@@ -20,7 +20,7 @@
    </div>
     <div class="row">
     
-        <div class="card" style="background: linear-gradient(to right, rgba(255, 0, 0, 0.9) 0%, rgba(255, 0, 0, 0.9) 20%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0) 100%), url('{{ url_for('static', filename='img/default.png')}}');">
+        <div class="card" onclick="tech()" style="background: linear-gradient(to right, rgba(255, 0, 0, 0.9) 0%, rgba(255, 0, 0, 0.9) 20%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0) 100%), url('{{ url_for('static', filename='img/default.png')}}');">
             <div class="number">01</div>
             <div class="card-content">
                 
@@ -30,47 +30,44 @@
                         <p>Note</p>
                     </div>
                     <div class="button">
-                        <button></button>
+                        <button onclick="tech()"></button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="card" style="background: linear-gradient(to right, rgba(255, 0, 0, 0.9) 0%, rgba(255, 0, 0, 0.9) 20%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0) 100%), url('{{ url_for('static', filename='img/default.png')}}');">
+        <div class="card" onclick="health()" style="background: linear-gradient(to right, rgba(255, 0, 0, 0.9) 0%, rgba(255, 0, 0, 0.9) 20%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0) 100%), url('{{ url_for('static', filename='img/default.png')}}');">
             <div class="number">01</div>
             <div class="card-content">
                 
                 <div class="content-div">
                     <div class ="info">
-                        <h2>Tech</h2>
+                        <h2>Health</h2>
                         <p>Note</p>
                     </div>
                     <div class="button">
-                        <button></button>
+                        <button onclick="health()"></button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="card" style="background: linear-gradient(to right, rgba(255, 0, 0, 0.9) 0%, rgba(255, 0, 0, 0.9) 20%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0) 100%), url('{{ url_for('static', filename='img/default.png')}}');">
+        <div class="card" onclick="lifestyle()" style="background: linear-gradient(to right, rgba(255, 0, 0, 0.9) 0%, rgba(255, 0, 0, 0.9) 20%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0) 100%), url('{{ url_for('static', filename='img/default.png')}}');">
             <div class="number">01</div>
             <div class="card-content">
                 
                 <div class="content-div">
                     <div class ="info">
-                        <h2>Tech</h2>
+                        <h2>Life Style</h2>
                         <p>Note</p>
                     </div>
                     <div class="button">
-                        <button></button>
+                        <button onclick="lifestyle()"></button>
                     </div>
                 </div>
             </div>
         </div>
-
-
     </div>
-
-
 </div>
+<script src="{{ url_for('static', filename="js/redirects.js")}}"></script>
 {% endblock %}

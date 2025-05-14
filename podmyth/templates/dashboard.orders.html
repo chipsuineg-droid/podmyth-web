@@ -1,0 +1,23 @@
+{% extends "dashboard.base.html"%}
+{% block title%}Orders{% endblock %}
+{% block activePage%}Home/Orders{% endblock %}
+{% block name%} {{ user.username }} {% endblock %}
+{% block page %}
+<link href="{{ url_for('static', filename='css/client.css')}}" rel="stylesheet">
+<div class="container" style="display:block; width:95%;">
+    <div class="orders-container">
+            <h2>Your Pending Orders</h2>
+            <div id="ordersList">
+                <!-- Cards will be added here dynamically -->
+            </div>
+    </div>
+    <div class="orders-container" style="margin-top: 10px;">
+            <h2>Orders History</h2>
+            <div>
+                no History
+                <!-- Cards will be added here dynamically -->
+            </div>
+    </div>
+<div>
+<script src="{{ url_for('static', filename='js/orders.js')}}"></script>
+{% endblock %}

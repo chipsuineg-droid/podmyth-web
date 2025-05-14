@@ -1,3 +1,4 @@
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 import re
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -31,8 +32,12 @@ def login():
                 db.session.commit()
                 login_user(user, remember=True)
                 return redirect("/auth/home")
-            else:
-                render_template("<html><h1>This Page is coming Soon</h1></html>")
+            elif user and not user.is_admin:
+                # Check if the user is not an admin
+                user.date_logged_in = db.func.now()
+                db.session.commit()
+                login_user(user, remember=True)
+                return redirect("/client")
                 
     message["errors"] = True
     message["log-in"] = "You have logged out."
@@ -191,7 +196,7 @@ def newUser():
 @login_required
 def profile(id):
     user = Account.query.get(id)
-    return render_template("main.profile.html", user=user)
+    return render_template("main.profile.html", user=user, mainUser = current_user)
 
 
 @auth.route("/auth/profile/update/<id>", methods= ["POST"])
@@ -204,8 +209,9 @@ def profileEdit(id):
             username = request.form.get("username").strip()
             email = request.form.get("email").strip()
             phone = request.form.get("phone").strip()
-            account_type = request.form.get("acccount_type").strip()
-            active_status = request.form.get("active-status").strip()
+            if current_user.is_admin:
+                account_type = request.form.get("acccount_type").strip()
+                active_status = request.form.get("active-status").strip()
             
 
             # Validate email and phone format using regex
@@ -241,19 +247,21 @@ def profileEdit(id):
                 user.username = username
                 user.email = email
                 user.phone = phone
-                if account_type == "Admin":
-                    user.is_admin = True
-                else:
-                    user.is_admin = False
-                        
-                if active_status == "Active":
-                    user.is_active = True
-                else:
-                    user.is_active = False        
+                if current_user.is_admin:
+                # Check if the user is an admin
+                    if account_type == "Admin":
+                        user.is_admin = True
+                    else:
+                        user.is_admin = False
+                            
+                    if active_status == "Active":
+                        user.is_active = True
+                    else:
+                        user.is_active = False        
                 db.session.commit()
                 flash("User profile updated successfully.", "success")
     
-    return render_template("main.profile.html", user=user)
+    return render_template("main.profile.html", user=user, mainUser = current_user)
 
 
 @auth.route("/auth/user/delete/<account_id>")
@@ -320,7 +328,10 @@ def changeProfilePassword():
             current_user.password = generate_password_hash(new_password, method="pbkdf2:sha256", salt_length=16)
             db.session.commit()
             flash("Password updated successfully.", "success")
-    return render_template("main.password.html", user=current_user)
+    if current_user.is_admin:
+        return redirect("/auth/changepassword")
+    else:
+        return redirect("/client/changepassword")
 
 
 @auth.route("/auth/podcast/upload")
@@ -341,7 +352,8 @@ def uploadpodcast():
             embedlink = request.form.get("embedlink").strip()
             
         if thumbnail.filename != "":
-                    from .models import Episodes
+                    from .models import Episodes, Notifications, Account
+                    from datetime import datetime
                     # # Secure the filename and generate a new unique name
                     # episode_count = db.session.query(db.func.count(Episodes.id)).scalar()
                     
@@ -359,6 +371,18 @@ def uploadpodcast():
                     
                     db.session.add(Episodes(title=title, link=link, image = new_filename, description=description, embed_link=embedlink,uploaded_by =current_user.id))       
                     db.session.commit()
+                    # Notify the user about the new podcast episode
+                    # Notify all client users about the new podcast episode
+                    client_users = Account.query.filter_by(is_admin=False).all()
+                    for client in client_users:
+                        notification = Notifications(
+                            message=f"New podcast episode '{title}' uploaded on {datetime.now()}.",
+                            type="podcast",
+                            user_id=client.id
+                        )
+                        db.session.add(notification)
+                    db.session.commit()
+                    
                     flash("Podcast was uploaded successfully.", "success")
                     return redirect("/auth/podcast/upload")
         else:
@@ -617,4 +641,139 @@ def deletePodmerch(id):
        flash("Failed to delete product.", "error") 
     
     return redirect("/auth/podmerch")
+
+@auth.route("/auth/podmerch/edit/<id>")
+@login_required
+def editPodmerch(id):
+    from .models import Podmerch, image
+    podmerch = Podmerch.query.get(id)
+    images = image.query.filter_by(podmerch_Id = id).all()
+    foldername = ""
+    imglist = ["default.png"]
+    i = 1
+    for img in images:
+        if i == 1:
+            i += 1
+            foldername = img.foldername
+            imglist[0] = img.name
+        else:
+            imglist.append(img.name)
     
+    return render_template("main.podmerch.edit.html", user=current_user, podmerch=podmerch, images=imglist, foldername=foldername)
+
+@auth.route("/auth/podmerch/edit/update/<id>", methods=["POST"])
+@login_required
+def updatePodmerch(id):
+    if request.method == "POST":
+        name = request.form.get("name").strip()
+        price = request.form.get("price").strip()
+        price = round(float(price), 2)
+        description = request.form.get("description").strip()
+        carelabel = request.form.get("care_label").strip()
+        sizes = request.form.getlist("size")
+        size = ','.join(sizes)
+        
+        from .models import Podmerch
+        podmerch = Podmerch.query.filter_by(id = id).first()
+        
+        if "file" in request.files:
+            images = request.files.getlist("file")
+            image_folder = os.path.join(os.getcwd(), "podmyth//static//podmerch", str(podmerch.id))
+            if not os.path.exists(image_folder):
+                os.makedirs(image_folder)
+            
+            saved_images = []
+            for image in images:
+                if image.filename != "":
+                    filename = secure_filename(image.filename)
+                    new_filename = f"{current_user.id}_{filename}"
+                    image_path = os.path.join(image_folder, new_filename)
+                    image.save(image_path)
+                    saved_images.append(new_filename)
+        
+        if not len(sizes) > 0:
+            flash("Please select at least one size.", "error")
+            return redirect("/auth/podmerch/upload")
+        
+        if not images == "":
+            from .models import image
+            for img in saved_images:
+                new_image = image(name=img, podmerch_Id=id, foldername=podmerch.id)
+                db.session.add(new_image)
+                
+        podmerch.name = name
+        podmerch.price = price
+        podmerch.description = description
+        podmerch.care_label = carelabel
+        podmerch.sizes = size
+        db.session.commit()
+        
+    return redirect(f"/auth/podmerch/edit/{id}")
+
+@auth.route("/auth/podmerch/find", methods=["POST"])
+@login_required
+def findPodmerch():
+    if request.method == "POST":
+        searchValue = request.form.get("search")
+        from .models import Podmerch, image
+        from .controller.podmerch import Product
+        merchandise = Podmerch.query.filter(Podmerch.name.like(f"{searchValue}%")).all()
+        products=  []
+        for merch in merchandise:
+            images = image.query.filter_by(podmerch_Id=merch.id).all()
+            foldername = ""
+            imglist = ["default.png"]
+            i = 1
+            for img in images:
+                if i == 1:
+                    i += 1
+                    foldername = img.foldername
+                    imglist[0] = img.name
+                else:
+                    imglist.append(img.name)
+            products.append(Product(merch.id,merch.name, merch.price,merch.sizes,merch.description, merch.care_label,imglist[0],imglist,foldername))
+    
+    return render_template("main.podmerch.products.html",user=current_user, products=products )
+
+@auth.route("/auth/podarticle/upload/new", methods=["POST", "GET"])
+@login_required
+def uploadArticle():
+    if request.method == "POST":
+        if "file" in request.files:
+            thumbnail = request.files["file"]
+            title = request.form.get("title").strip()
+            sub_titel = request.form.get("sub-title").strip()
+            note = request.form.get("note").strip()
+            note = note.replace("\n", "</br>")
+            category = request.form.get("category").strip()
+            
+        if thumbnail.filename != "":
+                    from .models import Article
+                    # # Secure the filename and generate a new unique name
+                  
+                    filename = secure_filename(thumbnail.filename)
+                    new_filename = f"{current_user.id}_{filename}"
+                    
+                    # Define the folder to save the image
+                    image_folder = os.path.join(os.getcwd(), "podmyth//static", "thumbnails/articles/")
+                    if not os.path.exists(image_folder):
+                        os.makedirs(image_folder)
+                    
+                    # Save the image to the folder
+                    image_path = os.path.join(image_folder, new_filename)
+                    thumbnail.save(image_path)
+                    
+                    db.session.add(Article(title=title, sub_title=sub_titel, content=note, category=category, image = new_filename, author_id =current_user.id))       
+                    db.session.commit()
+                    flash("Article was uploaded successfully.", "success")
+    
+        else:
+            flash("Thumbnail field was left empty.", "error")
+        
+    return render_template("main.podarticles.upload.html", user=current_user)
+
+
+@auth.route("/podarticle/upload")
+@login_required
+def uploadArticlePage():
+    return render_template("main.podarticles.upload.html", user=current_user)

@@ -91,7 +91,8 @@ class Notifications(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
     message = db.Column(db.Text, nullable=False)
-    date_added = db.Column(db.DateTime, nullable=False)
+    type = db.Column(db.Text, nullable=False, default="podcast")
+    date_added = db.Column(db.DateTime, default=db.func.now())
     is_read = db.Column(db.Boolean, default=False)
     # Define any additional fields or relationships as needed
     
@@ -106,3 +107,43 @@ class TheTeam(db.Model):
     # user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
     
     
+class Article(db.Model):
+        __tablename__ = "articles"
+        id = db.Column(db.Integer, primary_key=True)
+        title = db.Column(db.String(150), nullable=False)
+        sub_title = db.Column(db.String(150), nullable=False)
+        content = db.Column(db.Text, nullable=False)
+        category = db.Column(db.String(150), nullable=False)
+        author_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+        date_published = db.Column(db.DateTime, default=db.func.now())
+        is_published = db.Column(db.Boolean, default=False)
+        image = db.Column(db.String(150), default="default.png")
+        
+        # Define any additional fields or relationships as needed
+        
+class ArticleComments(db.Model):
+        __tablename__ = "article_comments"
+        id = db.Column(db.Integer, primary_key=True)
+        article_id = db.Column(db.Integer, db.ForeignKey("articles.id"), nullable=False)
+        user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=True)
+        content = db.Column(db.Text, nullable=False)
+        date_added = db.Column(db.DateTime, nullable=False,default=db.func.now())
+        # Define any additional fields or relationships as needed
+        
+class ArticleLikes(db.Model):
+        __tablename__ = "article_likes"
+        id = db.Column(db.Integer, primary_key=True)
+        article_id = db.Column(db.Integer, db.ForeignKey("articles.id"), nullable=False)
+        user_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+        date_added = db.Column(db.DateTime, nullable=False,default=db.func.now())
+        # Define any additional fields or relationships as needed        
+        
+class Messages(db.Model):
+        __tablename__ = "messages"
+        id = db.Column(db.Integer, primary_key=True)
+        sender_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=True)
+        receiver_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=True)
+        content = db.Column(db.Text, nullable=False)
+        date_added = db.Column(db.DateTime, nullable=False,default=db.func.now())
+        is_read = db.Column(db.Boolean, default=False)
+        # Define any additional fields or relationships as needed

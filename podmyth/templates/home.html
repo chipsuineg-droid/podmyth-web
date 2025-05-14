@@ -18,7 +18,7 @@
 <body style=" background-color: #302e2e; color: white;">
     <header>
         <nav class="navbar">
-            <span class="hamburger-btn material-symbols-rounded">menu</span>
+            <span class="hamburger-btn material-symbols-rounded" style="margin-left:20px;">menu</span>
             <a href="/home" class="navbar-brand logo">
                 <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo">
             </a>
@@ -111,7 +111,7 @@
                         <input type="password" name="password" required>
                         <label>Password</label>
                     </div>
-                    <a href="#" class="forgot-pass-link">Forgot password?</a>
+                    <a href="#" class="forgot-pass-link" style="display:none;">Forgot password?</a>
                     <button type="submit">Log In</button>
                 </form>
                 <div class="bottom-link">

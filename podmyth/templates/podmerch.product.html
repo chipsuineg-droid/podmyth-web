@@ -5,13 +5,13 @@
 <div class="product container">
     <div class="left">
         <div class="main image">
-            <img class="mainImage" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + merchandise.primaryImage )}}" >
+            <img class="mainImage" id="advert-image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + merchandise.primaryImage )}}" >
         </div>
         <div class="sample images row" align="center" style="font-size: 30px; color: white;">
             Samples
             <p>
                 {% for image in merchandise.images %}
-                    <img class="sample image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + image)}}" style=" margin: 4px;" >
+                    <img class="sample image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + image)}}" style=" margin: 4px;" onclick="changeProfileImage(this)" >
                 {% endfor %}    
             <p>
         </div>
@@ -84,6 +84,10 @@
     function openForm(){
         document.getElementById("form").style.display = "block";
         document.getElementById("btn").style.display = "none";
+    }
+
+    function changeProfileImage(clickedImage) {
+        document.getElementById("advert-image").src = clickedImage.src;
     }
 </script>
 {% endblock %}

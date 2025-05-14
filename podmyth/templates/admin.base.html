@@ -119,6 +119,30 @@
               </li>
             </ul>
           </li>
+
+          <li class="item">
+            <div class="submenu-item">
+              <span>PodArticle Dashboard</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        
+            <ul class="menu-items submenu">
+              <div class="menu-title">
+                <i class="fa-solid fa-chevron-left"></i>
+                Main Dashboard
+              </div>
+              <li class="item">
+                <a href="#">View All PodArticles</a>
+              </li>
+              <li class="item">
+                <a href="/podarticle/upload">Create New PodArticle</a>
+              </li>
+              <li class="item">
+                <a href="#">PodArticle Notifications</a>
+              </li>
+            </ul>
+          </li>
+
           {% block links %}{% endblock %}
           <li class="item">
             <a href="/auth/profile/edit/{{user.id}}">Edit Profile</a>

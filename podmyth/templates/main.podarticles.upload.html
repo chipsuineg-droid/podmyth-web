@@ -1,0 +1,66 @@
+{% extends "admin.base.html" %}
+{% block title %}PodArticle{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/PodArticle/upload{% endblock %}
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename="css/admin.profile.css") }}">
+<style>
+    .profile-edit-form{
+        width: 800px;
+    }
+    @media (max-width: 5in) {
+
+        .profile-edit-form {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid" >
+            <form class="profile-edit-form" action="/auth/podarticle/upload/new" method="POST" enctype="multipart/form-data" > 
+                <div style="background-color:rgba(0, 127, 231, 0.61); color:white; width: 100%; margin-bottom: 10px; border-radius: 10px; text-align: center; font-size: 1.2rem;" >
+                    Upload New PodArticle Note
+                </div>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                {% if category in ["success","error"]%}
+                                <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; margin: 5px; border-radius: 2px; color: rgb(233, 233, 233); background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-right: 20px; margin-top: -10px;">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            
+                <div class="profile-picture">
+                    <span >PodArticle Thumbnail</span>
+                    <input type="file" id="file" name="file" placeholder="PodArticle thumbnail"  required>
+                </div> 
+                <label for="title">Title</label>
+                <input type="text" name="title" placeholder="Enter article title here" required>
+                <label for="phone">Sub-title</label>
+                <input type="text" name="sub-title" placeholder="Enter article note here" required>
+                <label for="email">Category</label>
+                <select id="meal_time" name="category" required>
+                    <option value="Select" style="display: none;">Select</option>
+                    <option value="TECH">TECH</option>
+                    <option value="HEALTH">HEALTH</option>
+                    <option value="BLOG">BLOG</option>
+                    <option value="BLOG">LIFE STYLE</option>
+                    <option value="BLOG">AMR NEWS</option>
+                </select>
+                <label for="email">Note</label>
+                <textarea rows="5" cols="25" name="note" required></textarea>
+                <input type="submit" value="Upload">
+            </form>
+
+</div>
+
+
+{% endblock %}
