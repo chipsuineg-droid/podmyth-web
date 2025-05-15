@@ -1,7 +1,6 @@
 {% extends "podArticles.Design.html" %}
 {% block title %}Articles{% endblock %}
 {% block page %}
-
 <link rel="stylesheet" href="{{ url_for('static', filename="css/articles.list.css") }}">
 
 <div class="articles-lists">
@@ -19,7 +18,7 @@
                     {{ article.date }}
                 </div>
                 <div class="content">
-                    {{ article.content}}............
+                    {{ article.content|safe}}............
                 </div>
                 <div class="article-subcard">
                     <div class="Post comment">

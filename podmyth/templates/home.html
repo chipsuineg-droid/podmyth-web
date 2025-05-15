@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PodMyth</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}">
+
     <!-- Google Fonts Link For Icons -->
    
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css' ) }}">
@@ -38,19 +40,19 @@
                     <a href="/contact"><b>Contact Us</b></a>
                 </li>
                 <li>
-                    <a href="/about"><b>About Us</b></a>
+                    <a href="/team"><b>The Team</b></a>
                 </li>
                 
-                <li class="dropdown">
+                <li class="dropdown" style="display: none">
                     <a href="#" class="dropdown-toggle" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><b>More</b></a>
                     <ul class="dropdown-menu" style="background-color: #000000; color: white;" aria-labelledby="navbarDropdown">
-                        <li><a class="dropdown-item" href="/team">The Team</a></li>
-                        <li><a class="dropdown-item" href="/subsi">Subsidiaries</a></li>
+                    
+                        <li><a class="dropdown-item" href="/subsi" style="display: none">Subsidiaries</a></li>
                         <li><a class="dropdown-item" href="/podai">PodAI</a></li>
                         <li><a class="dropdown-item" href="/podtech">PodTech</a></li>
-                        <li><a class="dropdown-item" href="/reviews">Reviews</a></li>
-                        <li><a class="dropdown-item" href="/faq">FAQ</a></li>
-                        <li><a class="dropdown-item" href="/support">Support</a></li>
+                        <li><a class="dropdown-item" href="/reviews" style="display: none">Reviews</a></li>
+                        <li><a class="dropdown-item" href="/faq" style="display: none">FAQ</a></li>
+
                     </ul>
                 </li>
 

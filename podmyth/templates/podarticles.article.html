@@ -9,7 +9,10 @@
             </div>
             <h2>{{ article.title }}</h2>
             <h3>{{ article.sub_title }}</h3>
-            <p>
+            <h6><span><i>
+                Written by {{writer}}
+            </i></span></h6>
+            <p class="thin-text">
                 {{ article.content | safe }}
             </p>
             <p>
@@ -37,7 +40,7 @@
                 </form>
             </p>
         </div>
-{% if comments %}
+
         <div class="comments">
             <h2>Comments</h2>
 
@@ -54,10 +57,13 @@
                     </div>
                 {% endfor %}
 
-            
+            {% if not comments %}
+                    <div class="comment-card">
+                        No Comments Yet
+                    </div>
+            {% endif %}
                 
         </div>
-{% endif %}
 </div>
 
 {% endblock %}

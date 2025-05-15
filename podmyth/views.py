@@ -76,13 +76,13 @@ def viewAll():
 
 @views.route("/podcast/episodes/find", methods=["GET","POST"])
 def findEpisode():
-    if request.method == "POST" or request.method == "GET":
+    if request.method == "POST":
         from .models import Episodes
         from sqlalchemy import or_
-        title = request.args.get("title", "").strip()
+        title = request.form.get("title").strip()
         page = request.args.get('page', 1, type=int)
         per_page = 8  # Adjust the number of items per page as needed
-
+        print(title)
         episodes = Episodes.query.filter(or_(
             Episodes.title.like(f"%{title}%"),
             Episodes.description.like(f"%{title}%")
@@ -225,6 +225,40 @@ def podmerchProduct(id):
 @views.route("/podtech")
 def podtech():
     return render_template("podtech.html")
+
+@views.route("/podmercht/product/find", methods=["GET","POST"])
+def findProduct():
+    if request.method == "POST":
+        from .models import Podmerch, image
+        from sqlalchemy import or_
+        name = request.form.get("title").strip()
+        page = request.args.get('page', 1, type=int)
+        per_page = 8  # Adjust the number of items per page as needed
+        merchandise = Podmerch.query.filter(or_(
+            Podmerch.name.like(f"{name}%"),
+            Podmerch.description.like(f"%{name}%")
+        )).paginate(page=page, per_page=per_page)
+        wherefrom = "views.podmerch"
+        if merchandise.items:
+            products=  []
+            for merch in merchandise.items:
+                images = image.query.filter_by(podmerch_Id=merch.id).all()
+                foldername = ""
+                imglist = ["default.png"]
+                i = 1
+                for img in images:
+                    if i == 1:
+                        i += 1
+                        foldername = img.foldername
+                        imglist[0] = img.name
+                    else:
+                        imglist.append(img.name)
+                products.append({'name': merch.name, 'price': merch.price, 'image': imglist[0], 'link': merch.id, 'folder': foldername + "/"})
+            print(products)
+            return render_template("podmerch.html", products=products, wherefrom=wherefrom, merchandise=merchandise) 
+        else:
+            flash("Product with name or description was not found", "error")
+            return render_template("podmerch.html", wherefrom=wherefrom) 
 
 @views.route('/podmerch/add_to_cart/<id>', methods=['POST'])
 def add_to_cart(id):
@@ -372,9 +406,13 @@ def podarticles_category(category):
 @views.route("/podarticles/<category>/<id>")
 def podarticles_article(category, id):
     from .models import Article, ArticleComments
+    
     article = Article.query.filter_by(id=id).first()
     comments_prev = ArticleComments.query.filter_by(article_id=id).all()
     from .controller.comment import Comment
+    from .models import Account
+    writer = Account.query.filter_by(id=article.author_id).first()
+    writer = writer.username if writer else "Unknown"
     comments = []
     for comment in comments_prev:
         from .models import Account
@@ -386,7 +424,7 @@ def podarticles_article(category, id):
             name = account.username
         comments.append(Comment(image=image, name=name, comment=comment.content, date=comment.date_added))
     comments = sorted(comments, key=lambda x: x.date, reverse=True)
-    return render_template("podarticles.article.html", article=article, comments=comments, category=category)
+    return render_template("podarticles.article.html", article=article, comments=comments, category=category, writer=writer)
 
 @views.route("/podarticles/<category>/<id>/addcomment", methods=["POST"])
 def podarticles_addcomment(category, id):
