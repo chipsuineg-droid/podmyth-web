@@ -107,7 +107,7 @@
     margin-top: 0.5rem;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width:  950px) {
     .article-card {
         margin: 0;
         width: calc(100% - 10px); /* Full width on smaller screens */

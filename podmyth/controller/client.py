@@ -42,7 +42,8 @@ class ClientPage:
                 if cart_item.product_type == "podmerch":
                     product = Podmerch.query.filter_by(id = cart_item.product_id).first()
                     # code for getting the list of items
-                    items.append([product.name, product.price, cart_item.quantity, cart_item.size])
+                    if product:
+                        items.append([product.name, product.price, cart_item.quantity, cart_item.size])
             self.ordersHistory.append(Order_Product(order.id, items, order.total_price, order.date_ordered, order.status))
 
     
@@ -81,6 +82,7 @@ class ClientPage:
                     product = Podmerch.query.filter_by(id = cart_item.product_id).first()
                     
                     # code for getting the list of items
-                    items.append([product.name, product.price, cart_item.quantity, cart_item.size])
+                    if product:
+                        items.append([product.name, product.price, cart_item.quantity, cart_item.size])
                     
             self.orders.append(Order_Product(order.id, items, order.total_price, order.date_ordered, order.status))
