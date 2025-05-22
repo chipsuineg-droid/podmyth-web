@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{%block title %}Our story{% endblock %}
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename="css/story.css") }}">
+ <style>
+         .container {
+            width: 100%;
+            height: 80vh;
+            background: url("{{ url_for('static', filename='img/team-2.jpg')}}") no-repeat center center/cover;
+
+        }
+
+</style>
+    <div class="content">
+        <h1>Our Story</h1>
+            <p>
+            In a world overwhelmed by misinformation, especially concerning health, a group of visionary medical students at the 
+            University of Zimbabwe decided it was time for a change. PodMyth began with a spark of curiosity,
+            driven by co-founders Genius Chipfupa and Tafadzwa Dhedheya, who shared a passion for uncovering truths
+            and simplifying complex medical concepts.</p>
+            <p>
+            What started as a humble podcast quickly evolved into a transformative movement, 
+            dedicated to demystifying medical myths, educating communities, and driving innovation 
+            through technology. PodMyth's very first podcast episode, exploring intriguing myths around genetics,
+            resonated deeply with listeners, highlighting a widespread hunger for reliable medical insights.</p>
+
+            <p>
+                Buoyed by the enthusiastic community response, Genius and Tafadzwa realized their potential was much 
+                greater than initially imagined. Thus, PodMyth Holdings was established, growing into a dynamic 
+                ecosystem encompassing:
+            </p>
+            <p>
+                <ul>
+                    <li><b>PodMyth Podcast</b>: <span>Turning intricate medical concepts into clear, accessible truths, now boasting 1.8k subscribers after just two episodes.</span></li>
+                    <li><b>PodAI</b>: <span>Harnessing the power of artificial intelligence to make health education smarter, more personalized, and widely accessible. </span></li>
+                    <li><b>PodTech</b>: <span>Bridging healthcare and technology through innovative solutions to modern medical challenges. </span></li>
+                    <li><b>PodArticles</b>: <span>Creating a trusted platform for publishing medical research, insightful articles, and open-access journals. </span></li>
+                    <li><b>PodDonations</b>: <span>Leading impactful community-driven initiatives and meaningful donations, addressing immediate health and social needs. </span></li>
+                    <li><b>PodGuide Mentorship</b>: <span>Our largest subsidiary, providing mentorship and academic guidance, with over 2,000 registered participants. </span></li>
+                   
+                </ul>
+            </p>
+
+            <p>At PodMyth, community engagement lies at the core of our mission. Through PodDonations, we have led impactful
+                campaigns such as menstrual health outreach at Tichakunda Secondary School, providing essential supplies and
+                vital health education to dozens of young girls. Initiatives like these embody our philosophy that knowledge
+                 must be translated into real-world action.
+            </p>
+
+            <p>PodMyth's growth is fueled by the visionary leadership of Genius Chipfupa and Tafadzwa Dhedheya. Genius, with
+                his innovation-driven mindset and deep commitment to healthcare improvement through technology, perfectly
+                complements Tafadzwa's creativity, empathy, and talent for impactful storytelling. Together, they've transformed
+                PodMyth from a modest podcast into a holistic platform empowering communities, combating misinformation, and 
+                inspiring lasting change. Supporting their vision, the executive PodMyth board now includes Nomqhele Shava, 
+                Chandler Turugari, Elijah Dakwa, and Thembani Edmond, whose diverse expertise and unwavering dedication enhance
+                 the organization's impact and direction.
+            </p>
+
+            <p>Today, PodMyth reaches up to 10,000 people across all platforms, continually expanding its influence and positive
+                impact. Looking ahead, we remain committed to continuous innovation, strategic partnerships, and tangible
+                community outcomes. Join us as we redefine healthcare education and drive forward our mission unveiling truths,
+                one myth at a time.
+            </p>
+
+    </div>
+
+
+{% endblock %}

@@ -48,6 +48,7 @@ body {
 
 .tile {
     position: absolute;
+    top: 90%;
     border-radius: 30px;
     background-color: red;
     opacity: 0.8;
@@ -69,7 +70,7 @@ body {
     width: 500px;
     height:500px;
     margin-top: -34%;
-    margin-left: 26%;
+    margin-left: 30%;
 }
 
 .tile.three {
@@ -113,14 +114,18 @@ body {
     /* position: fixed;  */
     border-radius: 20px; 
     background: url('../img/team.jpg') no-repeat;
-    background-size:100% 150%;
+    background-size:100% 100%;
     /* background-position:100px 100px; */
-    
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-content: center;
+    align-items: center;
     padding: 20px; 
     margin-top: 15%;
     z-index: 3;
     width: 90%;
-    height: 75vh;
+    height: 85vh;
     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
     font-size: 14vw;
     color:#e70000  ;
