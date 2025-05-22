@@ -61,20 +61,20 @@
 
 
 @media (max-width: 950px) {
-.search-container {
-    width: 67%;
-}
+
+    .search-container {
+        width: 110%;
+    }
 
     .search-box {
-        margin-left: -15px;
-        width: 100%;
+        margin-left: 15px;
+        width: 125%;
         padding: 10px;
         font-size: 14px;
         box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
     }
 
      .cart.notification {
-        margin-left: -10px;
         margin-top: -5px; 
         width: 40px;
         height: 40px;
@@ -115,6 +115,16 @@
 
     .navbar .links a:hover {
         color: #00BCD4;
+    }
+
+    .navbar-toggler {
+        margin-left: 48%;
+    }
+
+
+    .labels.text {
+        display: flex;
+        font-size: 10px;
     }
 }
 

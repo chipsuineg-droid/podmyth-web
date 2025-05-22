@@ -4,16 +4,19 @@
         <meta charset="utf-8">
         <title>{%block title%}{% endblock %}</title>
         <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}">
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://getbootstrap.com/docs/5.3/assets/css/docs.css" rel="stylesheet">
         <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
         <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/navbar.css') }}">
-
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/footer.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/icons.css') }}">
     </head>
     <body style="padding-top: 10px;">
         <header>
 
-          <nav class="navbar navbar-expand-lg navbar-light" style ="font-size:2vw; width: 100%;" >
+          <nav class="navbar navbar-expand-lg navbar-light" style ="font-size:2vw; width: 90%;" >
             <a href="/home" class="navbar logo">
                 <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo">
             </a>
@@ -21,7 +24,7 @@
               <span class="navbar-toggler-icon"></span>
             </button>
           
-            <div class="collapse navbar-collapse" id="navbarSupportedContent" style ="font-size:2vw; width: 100%;">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent" style ="font-size:2vw; width: 10%;">
                
             <ul class="links">
 
@@ -40,10 +43,14 @@
                 <li>
                     <a href="/podmerch"><b>PodMerch</b></a>
                 </li>
-                <li>
+
+            </ul>
+                
+
+            </div>
                   <style>
               .form-inline.my-2 {
-                margin-left: 10px;
+                margin-left: -10px;
                 margin-top: 5px;
                 display: flex;
                 align-content: center;
@@ -64,11 +71,6 @@
                     </button>
                 </form>
             
-                </li>
-            </ul>
-                
-
-            </div>
         </nav>
 
         </header>
@@ -123,6 +125,69 @@
         <div class="container" style="margin-top: 5px; width:100%; border-radius: 10px; margin-left:5px;">
             {%block page %}{% endblock %}
         </div>
+
+
+    <footer>
+        <div class="main-content">
+          <div class="left box">
+            <h2>About us</h2>
+            <div class="content">
+              <p>CodinNepal is a YouTube channel where you can learn web designing, web development, ui/ux designing, html css tutorial, hover animation and effects, javascript and jquery tutorial and related so on.</p>
+      
+            </div>
+          </div>
+  
+          <div class="center box">
+            <h2>Socials</h2>
+            <div class="content">
+              <div class="phone">
+                <span class="fas fa-phone-alt">Contact</span></br>
+                <span class="text">Genius : +263 77 487 4414</span></br>
+                <span class="text">Shawn  : +263 71 484 7417</span>
+              </div>
+              <div class="email">
+                <span class="fas fa-envelope">Email</span>
+                <span class="text"><a href="mailto:enquiries@podmyth.co.zw">enquiries@podmyth.co.zw</a></span>
+              </div>
+            </div>
+          </div>
+  
+          <div class="right box">
+            <h2>Contact us</h2>
+            <div class="content">
+              <form action="#">
+                <div class="email">
+                  <div class="text">Email *</div>
+                  <input type="email" required>
+                </div>
+                <div class="msg">
+                  <div class="text">Message *</div>
+                  <textarea rows="2" cols="25" required></textarea>
+                </div>
+                <div class="btn">
+                  <button type="submit" style="padding: 0px">Send</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="bottom"  style="margin-top: 50px; padding-bottom: 50px;">
+            <center>
+                 <ul>
+                        <li><img class="icons" src="{{ url_for('static', filename='icons/facebook.png')}}">facebook</li>
+                        <li><img class="icons" src="{{ url_for('static', filename='icons/instagram.png')}}">instagram</li>
+                        <li><img class="icons" src="{{ url_for('static', filename='icons/twitter.png')}}">twitter</li>
+                        <li><img class="icons" src="{{ url_for('static', filename='icons/linkedin.png')}}">linkedin</li>
+                </ul>
+            </center>
+          <center>
+            <span class="credit">Created By <a href="#">PodMyth</a> | </span>
+            <span class="far fa-copyright"></span><span> 2025 All rights reserved.</span>
+          </center>
+        </div>
+      </footer>
+
+
         <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
         <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>

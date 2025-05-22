@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<!-- Coding By CodingNepal - www.codingnepalweb.com -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PodMyth</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}">
-
-    <!-- Google Fonts Link For Icons -->
-   
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css' ) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css' ) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css' ) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css' ) }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
@@ -19,7 +18,7 @@
 </head>
 <body style=" background-color: #302e2e; color: white;">
     <header>
-        <nav class="navbar">
+        <nav class="navbar" style="width: 102%; padding-right: 20px;">
             <span class="hamburger-btn material-symbols-rounded" style="margin-left:20px;">menu</span>
             <a href="/home" class="navbar-brand logo">
                 <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo">
@@ -43,21 +42,21 @@
                     <a href="/team"><b>The Team</b></a>
                 </li>
                 
-                <li class="dropdown" style="display: none">
+                <li class="dropdown">
                     <a href="#" class="dropdown-toggle" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><b>More</b></a>
                     <ul class="dropdown-menu" style="background-color: #000000; color: white;" aria-labelledby="navbarDropdown">
                     
                         <li><a class="dropdown-item" href="/subsi" style="display: none">Subsidiaries</a></li>
-                        <li><a class="dropdown-item" href="/podai">PodAI</a></li>
-                        <li><a class="dropdown-item" href="/podtech">PodTech</a></li>
+                        <li><a class="dropdown-item" href="/podai"  style="display: none">PodAI</a></li>
+                        <li><a class="dropdown-item" href="/podtech"  style="display: none">PodTech</a></li>
                         <li><a class="dropdown-item" href="/reviews" style="display: none">Reviews</a></li>
                         <li><a class="dropdown-item" href="/faq" style="display: none">FAQ</a></li>
-
+                        <li><a class="dropdown-item" href="/ourstory" >Our Story</a></li>
                     </ul>
                 </li>
 
 
-                <li><a class="nav-link" href="https://www.youtube.com/@podmedmyth"><button class="login-btn my-2 my-sm-0" type="submit">SUBSCRIBE</button></a></li>
+                <li></li>
                 <li><button class="login-btn btn1">LOG IN</button></li>
             </ul>
         </nav>
@@ -169,9 +168,18 @@
     </div>
 
 
-    <div class="container home" style="margin-top: 10%; padding-top: 5%; max-width: 100%;">
+    <div class="container home" style="margin-top: 10%; padding-top: 10%; max-width: 100%;">
         <p align="center">Pod<span id="words" style="color: white; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9); transition:0.5s">Website</span></p>
+        <a class="nav-link" style="font-size: 16px;" href="https://www.youtube.com/@podmedmyth"><button class="login-btn my-2 my-sm-0" type="submit">SUBSCRIBE</button></a>
     </div>
+    <div class="dialog">
+        <h2>Dialog</h2>
+        <p id="dialog-by"><h3><i>By Genius Chipfupa</i></h3></p>
+        <p id="dialog"></p>
+       
+    </div>
+
+
     <div class="tile one" id="tile1"></div>
     <div class="tile two" id="tile2"></div>
     <div class="tile three" id="tile3" ></div>
@@ -192,19 +200,16 @@
           </div>
   
           <div class="center box">
-            <h2>Address</h2>
+            <h2>Socials</h2>
             <div class="content">
-              <div class="place">
-                <span class="fas fa-map-marker-alt"></span>
-                <span class="text">Birendranagar, Surkhet</span>
-              </div>
               <div class="phone">
-                <span class="fas fa-phone-alt"></span>
-                <span class="text">+089-765432100</span>
+                <span class="fas fa-phone-alt">Contact</span>
+                <span class="text">Genius : +263 77 487 4414</span>
+                <span class="text">Shawn  : +263 71 484 7417</span>
               </div>
               <div class="email">
-                <span class="fas fa-envelope"></span>
-                <span class="text">abc@example.com</span>
+                <span class="fas fa-envelope">Email</span>
+                <span class="text"><a href="mailto:enquiries@podmyth.co.zw">enquiries@podmyth.co.zw</a></span>
               </div>
             </div>
           </div>
@@ -228,10 +233,18 @@
             </div>
           </div>
         </div>
-        <div class="bottom">
+        <div class="bottom"  style="margin-top: 50px; padding-bottom: 50px;">
+            <center>
+                 <ul>
+                        <li><a href ="#"><img class="icons" src="{{ url_for('static', filename='icons/facebook.png')}}">facebook</a></li>
+                        <li><img class="icons" src="{{ url_for('static', filename='icons/instagram.png')}}">instagram</li>
+                        <li><img class="icons" src="{{ url_for('static', filename='icons/twitter.png')}}">twitter</li>
+                        <li><img class="icons" src="{{ url_for('static', filename='icons/linkedin.png')}}">linkedin</li>
+                </ul>
+            </center>
           <center>
-            <span class="credit">Created By <a href="https://youtube.com/c/codingnepal">CodingNepal</a> | </span>
-            <span class="far fa-copyright"></span><span> 2020 All rights reserved.</span>
+            <span class="credit">Created By <a href="#">PodMyth</a> | </span>
+            <span class="far fa-copyright"></span><span> 2025 All rights reserved.</span>
           </center>
         </div>
       </footer>
@@ -299,6 +312,9 @@
         } else {
             alert("Your browser doesn't support Web Workers.");
         }
+
+
+
         if (window.Worker) {
             const words = ["Website", "Cast", "Merch", "Tech", "AI","Articles"];
 
@@ -338,6 +354,49 @@
             alert("Your browser doesn't support Web Workers.");
         }
 
+
+        if (window.Worker) {
+            const words = [`At PodMyth, we don’t just break myths we ignite revolutions. Innovation fuels us,
+             clarity guides us, and impact defines us. As CEO,
+             I believe our purpose transcends knowledge, it's about building a future where truth empowers,
+             technology transforms, and healthcare is universally accessible. Welcome to the revolution
+            `];
+
+            const blob = new Blob([`
+                let words = ${JSON.stringify(words)};
+                let index = 0;
+
+                function updateWord() {
+                    let word = words[index];
+                    let displayWord = "";
+                    let letterIndex = 0;
+
+                    function revealLetters() {
+                        if (letterIndex < word.length) {
+                            displayWord += word[letterIndex];
+                            postMessage(displayWord);
+                            letterIndex++;
+                            setTimeout(revealLetters, 80);
+                        } else {
+                            setTimeout(updateWord, 5000);
+                        }
+                    }
+
+                    revealLetters();
+                    index = (index + 1) % words.length;
+                }
+
+                updateWord();
+            `], { type: 'application/javascript' });
+
+            const worker = new Worker(URL.createObjectURL(blob));
+
+            worker.onmessage = function(event) {
+                document.getElementById("dialog").textContent = event.data;
+            };
+        } else {
+            alert("Your browser doesn't support Web Workers.");
+        }
 
 
     </script>

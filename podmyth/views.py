@@ -426,6 +426,13 @@ def podarticles_article(category, id):
     comments = sorted(comments, key=lambda x: x.date, reverse=True)
     return render_template("podarticles.article.html", article=article, comments=comments, category=category, writer=writer)
 
+
+@views.route("/ourstory")
+def ourstory():
+    return render_template("ourstory.html")
+
+
+
 @views.route("/podarticles/<category>/<id>/addcomment", methods=["POST"])
 def podarticles_addcomment(category, id):
     
@@ -471,3 +478,4 @@ def like_post():
     likes={}
 
     return jsonify(success=True, likes=likes[post_id])
+

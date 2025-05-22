@@ -27,6 +27,15 @@ header {
     z-index: -2;
 }
 
+.phone, .email{
+    display: flex;
+    padding-left: 10px;
+    flex-direction: column;
+    
+}
+
+
+
 .navbar .hamburger-btn {
     display: none;
     color: #fff;
@@ -294,10 +303,27 @@ form button:hover {
     margin-right: 7px;
 }
 
+.dialog{
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 100px;
+}
+
 @media (max-width: 950px) {
     
     .navbar :is(.hamburger-btn, .close-btn) {
         display: block;
+    }
+
+    .dialog{
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding: 20px;
+        
     }
     
     .navbar {

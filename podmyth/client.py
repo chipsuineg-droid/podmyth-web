@@ -24,7 +24,7 @@ def profile():
 def orders():
     return render_template("dashboard.orders.html", user=current_user)
 
-@client.route("/client/cancel-order/<order_id>", methods=["POST"])
+@client.route("/client/cancel-order/<order_id>")
 @login_required
 def cancel_order(order_id):
     from .models import Order
