@@ -23,11 +23,12 @@ def create_app():
     app.register_blueprint(auth, url_prefix="/")
     app.register_blueprint(client, url_prefix="/")
     
-    from .models import Account, Episodes, Comments, Podmerch, Reviews, Order,TheTeam
+    from .models import Account
     
-    CreateDB(app)
-    
-    
+    try:
+        CreateDB(app)
+    except Exception as e:
+        print(f"Error creating database: {e}")
     
     # Initialize LoginManager
     login_manager = LoginManager()
@@ -69,7 +70,9 @@ def createAdminDefaultAccount(db):
             db.session.add(TheTeam( name = founder["name"],
                                     surname =  founder["surname"],
                                     position = founder["position"],
-                                    biography = founder["bio"]))
+                                    biography = founder["bio"],
+                                    image = founder["image"]))
+        # Add the new admin user to the database
         db.session.add(new_user)
         db.session.commit()
 

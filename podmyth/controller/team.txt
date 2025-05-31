@@ -1,0 +1,9 @@
+image,name,surname,position,bio
+Genius.jpg,Genius,Chipfupa,Chief Executive Officer,null
+Tafadzwa.jpg,Tafadzwa,Dhedheya,Chief Executive Officer,null
+Thembani.jpg,Thembani,Edmond,Secretary General,null
+Chandler.jpg,Chandler,Turugari,Chief Treasurer,null
+Nomqhele.jpg,Thembani,Shava,Strategist Lead,null
+Elijah.jpg,Elijah,Dakwa,Public Relations Officer,null
+Solomon.jpg,Solomon,Chipfupa,Audio Engineer,null
+Simbarashe.jpg,Simbarashe,Hungwe,Cameraman,null

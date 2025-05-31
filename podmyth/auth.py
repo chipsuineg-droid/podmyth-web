@@ -10,38 +10,33 @@ from werkzeug.utils import secure_filename
 
 
 auth = Blueprint("auth", __name__)
-
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     message = {}
+    
     if request.method == "POST":
         email = request.form.get("email").strip()
         password = request.form.get("password").strip()
         user = Account.query.filter_by(email=email).first()
+
         if not user:
             message["errors"] = True
             message["log-in"] = "Invalid email or password. Please try again."
-            return render_template("home.html", message= message)
-        if not user.is_active:
+        elif not user.is_active:
             message["errors"] = True
-            message["log-in"] = "User account is not active. Please contact the admin to activate it."
-            return render_template("home.html", message= message)
-        elif user and check_password_hash(user.password, password):
-            if user.is_admin:    
-                user.date_logged_in = db.func.now()
-                db.session.commit()
-                login_user(user, remember=True)
-                return redirect("/auth/home")
-            elif user and not user.is_admin:
-                # Check if the user is not an admin
-                user.date_logged_in = db.func.now()
-                db.session.commit()
-                login_user(user, remember=True)
-                return redirect("/client")
-                
-    message["errors"] = True
-    message["log-in"] = "You have logged out."
-    return render_template("home.html", message= message)
+            message["log-in"] = "User account is not active. Please contact the admin."
+        elif check_password_hash(user.password, password):
+            user.date_logged_in = db.func.now()
+            db.session.commit()
+            login_user(user, remember=True)
+            return redirect("/auth/home" if user.is_admin else "/client")
+        else:
+            message["errors"] = True
+            message["log-in"] = "Invalid email or password. Please try again."
+
+        return render_template("home.html", message=message)
+    
+    return render_template("home.html", message={"errors": True, "log-in": "You have logged out."})
 
 
 @auth.route("/logout")

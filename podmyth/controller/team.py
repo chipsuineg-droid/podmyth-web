@@ -8,12 +8,15 @@ class Team():
                 
     def __init__(self):
         self.founders = []
-        self.__dict["image"]= "defualt.png"
-        self.__dict["name"]= "Genius"
-        self.__dict["surname"] = "Chipfupa"
-        self.__dict["position"]="Chief Operating Officer"
-        self.__dict["bio"]=""
-        self.founders.append(self.__dict)
+        import pandas as pd
+        teamMembers = pd.read_csv("podmyth/controller/team.csv")
+        for index, row in teamMembers.iterrows():
+            self.__dict["image"] = row["image"]
+            self.__dict["name"] = row["name"]
+            self.__dict["surname"] = row["surname"]
+            self.__dict["position"] = row["position"]
+            self.__dict["bio"] = row["bio"]
+            self.founders.append(self.__dict.copy())
     
     def getFounders(self):
         return self.founders
