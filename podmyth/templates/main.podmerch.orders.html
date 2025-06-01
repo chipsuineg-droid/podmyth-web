@@ -1,0 +1,123 @@
+
+{% extends "admin.base.html" %}
+{% block title %}Orders{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/PodMerch/Orders{% endblock %}
+{% block page %}
+
+
+    <style>
+        .container{
+            display:block;
+            padding-top: 50px;
+        }
+        /* Order Table */
+        table { width: 100%; background: #fff; padding: 10px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { padding: 15px; text-align: center; justify-content:center; }
+        th { background: #2c3e50; color: white; }
+        .status { padding: 5px 10px; border-radius: 5px; }
+        .processed { background: green; color: white; }
+        .pending { background: orange; color: white; }
+        .cancelled { background: red; color: white; }
+        button {
+            background: #2c3e50; color: white;
+            padding: 5px 10px;
+            border-radius:5px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+                thead { display: none; } /* Hide table headers */
+    
+                tbody, tr, td { display: block; width: 100%; text-align: left; font-size: 1rem; }
+                tr {
+                    border-bottom: 4px solid #0076bf;
+                    border-radius: 10px;
+                }
+                td::before {
+                    content: attr(data-label); /* Use attribute as a label */
+                    font-weight: bold;
+                    display: block;
+                    color: #2c3e50;
+                    
+                }
+        }
+    </style>
+    <div class="container">
+            <h3>Order Management</h3>
+            <h4>Pending Orders</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% if orders|length > 0 %}
+                    {% for order in orders%}
+                    <tr>
+                        <td>#{{ order['id'] }}</td>
+                        <td>{{ order['name']}}</td>
+                        <td><span class="status {{ order['status'] | lower  }}">{{ order['status'] }}</span></td>
+                        <td>{{ order['date'] }}</td>
+                        <td><button onclick="viewOrder({{ order['id'] }})">View</button></td>
+                    </tr>
+                    {% endfor %}
+
+                {% else %}
+                    <tr>
+                        <td colspan="5" >
+                            <h4>There are no orders yet.</h4>
+                        </td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+            <p>
+                <h4>Processed and Cancelled Orders</h4>
+                  <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% if other_orders|length > 0 %}
+                    {% for order in other_orders%}
+                    <tr>
+                        <td>#{{ order['id'] }}</td>
+                        <td>{{ order['name']}}</td>
+                        <td><span class="status {{ order['status'] | lower  }}">{{ order['status'] }}</span></td>
+                        <td>{{ order['date'] }}</td>
+                        <td><button onclick="viewOrder({{ order['id'] }})">View</button></td>
+                    </tr>
+                    {% endfor %}
+
+                {% else %}
+                    <tr>
+                        <td colspan="5" >
+                            <h4>There are no orders yet.</h4>
+                        </td>
+                    </tr>
+                {% endif %}
+                </tbody>
+            </table>
+
+            </p>
+
+    </div>
+
+    <script>
+        function viewOrder(id){
+            window.location.href = `/auth/podmerch/orders/${id}`;        
+        }
+    </script>
+{% endblock %}

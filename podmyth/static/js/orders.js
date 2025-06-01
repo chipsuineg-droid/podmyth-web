@@ -79,7 +79,7 @@ function cancelOrder(orderId) {
             orders.splice(orderIndex, 1);
             sessionStorage.setItem('pageContent', JSON.stringify(storedData));
             // Optionally, you can also send a request to the server to cancel the order
-            fetch(`/client/cancel-order/${orderId}`, { method: 'POST' })
+            fetch(`/client/cancel-order/${orderId}`, { method: 'POST', method: 'GET' })
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('Network response was not ok');
@@ -110,11 +110,3 @@ function cancelOrder(orderId) {
                 });
         }
     }
-
-
-document.addEventListener("click", function (event) {
-    if (event.target && event.target.tagName === "BUTTON" && event.target.textContent === "Cancel Order") {
-        const orderId = parseInt(event.target.getAttribute("onclick").match(/\d+/)[0], 10);
-        cancelOrder(orderId);
-    }
-});

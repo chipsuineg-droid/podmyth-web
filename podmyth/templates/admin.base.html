@@ -10,7 +10,12 @@
  
   </head>
   <body>
-    <nav class="sidebar">
+    <style>
+      sidebar::-webkit-scrollbar {
+          display: none; /* For Chrome, Safari, and Edge */
+      }
+    </style>
+    <nav class="sidebar" style="overflow: auto; scrollbar-width: none;">
       <a href="/auth/home" class="logo"> <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo"></a>
 
       <div class="menu-content">
@@ -86,10 +91,10 @@
                 <a href="/auth/podmerch/upload">Upload PodMerch Product</a>
               </li>
               <li class="item">
-                <a href="/auth/podmerch/orders">PodMerch Order Reviews</a>
+                <a href="#">PodMerch Notifications</a>
               </li>
               <li class="item">
-                <a href="#">PodMerch Notifications</a>
+                <a href="/auth/podmerch/orders">PodMerch Order Reviews</a>
               </li>
               <li class="item">
                 <a href="#">PodMerch Sales Statistics</a>
@@ -147,6 +152,9 @@
           </li>
 
           {% block links %}{% endblock %}
+          <li class="item">
+            <a href="/auth/messages">Messages</a>
+          </li>
           <li class="item">
             <a href="/auth/profile/edit/{{user.id}}">Edit Profile</a>
           </li>

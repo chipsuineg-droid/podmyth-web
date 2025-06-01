@@ -15,7 +15,28 @@
             width: 100%;
          }
     }
+        body {
+            background: url("{{ url_for('static', filename='img/contactTeam.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            overflow: auto; /* Allows scrolling */
+            
+            /* Fading effect */
+            position: relative;
+            min-height: 100vh; /* Ensures body is at least full screen height */
+        }
+
+        body::before {
+            content: "";
+            position: fixed; /* Ensures the faded overlay stays in place */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Adjust opacity for fading */
+            z-index: -1;
+        }
 </style>
+
 <div class="container">
     <p align='center' style = "color:#e70000; font-size: 90px; margin-top: -25px;">The Team</p>
         <div class="row" style="padding-left: 28px; padding-right: 10px;">

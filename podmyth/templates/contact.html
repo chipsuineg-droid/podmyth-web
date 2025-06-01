@@ -2,6 +2,29 @@
 {% block title %}Contact Us{% endblock %}
 {% block page %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/contact.css') }}">
+    <style>
+        body {
+            background: url("{{ url_for('static', filename='img/contactTeam.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            overflow: auto; /* Allows scrolling */
+            
+            /* Fading effect */
+            position: relative;
+            min-height: 100vh; /* Ensures body is at least full screen height */
+        }
+
+        body::before {
+            content: "";
+            position: fixed; /* Ensures the faded overlay stays in place */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Adjust opacity for fading */
+            z-index: -1;
+        }
+    </style>
+
     <div class="head">
         <div class="Contain">
             <h1 class="title">Help bring important stories to light</h1>
@@ -18,7 +41,7 @@
               </div>
               <div class="col" style="padding: 0px;">
                 <h4 class="headings" style="margin-left: 50px;">Our Socials</h4>
-                <a href="#">
+                <a href="https://www.youtube.com/@podmedmyth">
                     <img src="{{ url_for('static', filename='icons/youtube.png')}}" alt="img" class="icon">
                 </a>
                 <a href="https://x.com/podmyth?s=21">

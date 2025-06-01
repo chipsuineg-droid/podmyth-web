@@ -772,3 +772,97 @@ def uploadArticle():
 @login_required
 def uploadArticlePage():
     return render_template("main.podarticles.upload.html", user=current_user)
+
+@auth.route("/auth/podmerch/orders")
+@login_required
+def podmerchOrders():
+    from .models import Order
+
+    orders = Order.query.filter(Order.status.like("pending")).all()
+    orders_list = []
+    for order in orders:
+        client = Account.query.get(order.user_id)
+        orders_list.append({
+            "id": order.id,
+            "name": client.username,
+            "status": order.status,
+            "date": order.date_ordered
+        })
+    other_orders = Order.query.filter(~Order.status.like("pending")).all()
+    other_orders_list = []
+    for order in other_orders:
+        client = Account.query.get(order.user_id)
+        other_orders_list.append({
+            "id": order.id,
+            "name": client.username,
+            "status": order.status,
+            "date": order.date_ordered
+        })
+       
+    return render_template("main.podmerch.orders.html", user=current_user, orders=orders_list,other_orders=other_orders_list)
+
+@auth.route("/auth/podmerch/orders/<id>")
+@login_required
+def reviewOrder(id):
+    return render_template("main.podmerch.order.review.html", user=current_user, order_id=id)
+    
+@auth.route("/auth/podmerch/order/<order_id>")
+@login_required
+def viewOrder(order_id):
+    from .models import Order, Cart_item, Podmerch, Account
+    
+    from flask import jsonify
+    order = Order.query.filter_by(id=order_id).first()
+    if not order:
+        flash("Order not found.", "error")
+        return redirect("/auth/podmerch/orders")
+    user = Account.query.filter_by(id=order.user_id).first()
+    cart_items = Cart_item.query.filter(Cart_item.order_id.like(order.id)).all()
+    items = []
+    for cart_item in cart_items:
+        product = Podmerch.query.filter_by(id=cart_item.product_id).first()
+        if product:
+            items.append({
+                "name": product.name,
+                "price": product.price,
+                "quantity": cart_item.quantity,
+                "size": cart_item.size
+            })
+    data = {
+        "id": order.id,
+        "items": items,
+        "date": order.date_ordered,
+        "status": order.status,
+        "total": order.total_price
+    }
+    
+    return jsonify({"order": data, "owner": {"username": user.username, "email": user.email, "phone": user.phone}})
+
+
+@auth.route("/auth/podmerch/process-order/<order_id>")
+@login_required
+def processOrder(order_id):
+    from .models import Order
+    from . import db
+    from flask import jsonify as jasonify
+    order = Order.query.filter_by(id=order_id).first()
+    if order:
+        order.status = "processed"
+        db.session.commit()
+        return jasonify({"status": "success", "message": "Order processed successfully."})  
+    else:
+        return jasonify({"status": "error", "message": "Order not found."})
+    
+@auth.route("/auth/podmerch/order/pending/<order_id>")
+@login_required
+def pendingOrder(order_id):
+    from .models import Order
+    from . import db
+    from flask import jsonify as jasonify
+    order = Order.query.filter_by(id=order_id).first()
+    if order:
+        order.status = "Pending"
+        db.session.commit()
+        return jasonify({"status": "success", "message": "Order set to pending successfully."})  
+    else:
+        return jasonify({"status": "error", "message": "Order not found."})  

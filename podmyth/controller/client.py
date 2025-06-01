@@ -31,7 +31,7 @@ class ClientPage:
         from ..models import Order, Cart_item, Podmerch
         orders = Order.query.filter(
             Order.user_id.like(f"{current_user.id}"),
-            or_(Order.status.like(f"completed"), Order.status.like(f"cancelled"))).all()
+            or_( ~Order.status.like(f"pending"))).all()
         items = []
         # if not order:
         #     return

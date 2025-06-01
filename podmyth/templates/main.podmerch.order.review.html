@@ -1,0 +1,187 @@
+{% extends "admin.base.html" %}
+{% block title %}Orders{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/PodMerch/Orders{% endblock %}
+{% block page %}
+<link href="{{ url_for('static', filename='css/client.css')}}" rel="stylesheet">
+<style>
+    .btn {
+        margin: 5px;
+        padding: 10px;
+        color: white;
+        background: #0076bf;
+        border-radius: 5px;
+        border:none;
+
+    }
+
+    
+    /* Owner Info */
+    .owner-info { 
+        background: #2c3e50;
+        width: 90%;
+        color: white; 
+        padding: 15px; 
+        margin-top: 10px; 
+        border-radius: 8px; 
+        text-align: left; 
+    }
+    @media screen and (max-width: 37em), print and (max-width: 5in) {
+        .owner-info { 
+            width: 100%;
+            
+        }
+
+        .owner-info span{ 
+            font-size: 0.7rem;
+        }
+    }
+
+</style>
+
+<div class="container" style="display:block; width:95%; padding-top: 50px;">
+    <div class="notification-message" style="width: 90%" id="message"></div>
+    <div class="owner-info" id="owner">
+         <!-- Cards will be added here dynamically -->
+    </div>
+    <button class="btn" onclick="back()">Go back to Previous Page</button>
+    <div class="orders-container">
+            <h2>Orders</h2>
+            <div id="orderList">
+                <!-- Cards will be added here dynamically -->
+            </div>
+    </div>
+</div>
+<script>
+
+    function back(id){
+            window.location.href = `/auth/podmerch/orders`;        
+        }
+    document.addEventListener("DOMContentLoaded", async function () {
+
+    try {
+        const response = await fetch("/auth/podmerch/order/{{ order_id }}");
+        if (!response.ok) {
+            throw new Error("Network response was not ok");
+        }
+
+        const data = await response.json();
+        console.log("Fetched data:", data);
+        sessionStorage.removeItem('pageContent');
+        sessionStorage.setItem("pageContent", JSON.stringify(data));
+        console.log("Data stored in session:", data);
+
+
+        const pageContent = sessionStorage.getItem('pageContent');
+
+        if (!pageContent) { 
+            console.error("No page content found in session storage.");
+            return;
+        }
+
+        const storedData = JSON.parse(pageContent);
+        if (!storedData || !storedData.order) {
+            console.error("No order found in stored data.");
+            return;
+        }
+
+        // Proceed with rendering order after storing data
+        renderOrder(storedData);
+        addOwner();
+
+    } catch (error) {
+        console.error("Failed to fetch and store data:", error);
+    }
+});
+
+
+
+function addOwner() {
+    const owner = document.getElementById("owner");
+    const storedData = JSON.parse(sessionStorage.getItem('pageContent'));
+    const person = storedData.owner;
+    owner.innerHTML = `
+        <h3>Owner: <span id="ownerName">${person.username}</span></h3>
+        <p>Email: <span id="ownerEmail">${person.email}</span></p>
+        <p>Phone: <span id="ownerPhone">${person.phone}</span></p>
+    `;
+}
+
+
+function formatPrice(price) {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
+}
+
+function renderOrder(data) {
+    const storedData = data || JSON.parse(sessionStorage.getItem('pageContent'));
+    const orderList = document.getElementById("orderList");
+
+    if (!orderList) {
+        console.error("Element with ID 'orderList' not found.");
+        return;
+    }
+
+    const order = storedData.order;
+
+    if (!order) {
+        orderList.innerHTML = `<div class="order-card" 
+            style="padding: 10px; margin: 5px; border-radius:10px; 
+            justify-content: center;">There are no orders made yet.</div>`;
+        return;
+    }
+
+    orderList.innerHTML = `
+        <div class="order-card" id="order-${order.id}">
+        <ul>
+        ${order.items.map(item => 
+        `<li align="left" style="padding: 10px; background: #ccc; margin: 5px; border-radius:10px;">
+        ${item.name.toUpperCase()} </br>
+            Price: ${formatPrice(item.price)} Qnty: ${item.quantity} Size(s): ${item.size} </li>`).join('')}
+        <li align="right" style="padding: 10px; background: #ccc; margin: 5px; border-bottom-right-radius:10px;">
+                Total : ${formatPrice(order.total)}
+        </li>
+        </ul>
+        <span>Status: <span style="color: orange">${order.status}</span></span>
+        <span>Date: ${new Date(order.date).toLocaleDateString()}</span>
+        ${order.status === "Pending" ? `<button onclick="processOrder(${order.id})" style="background: #00bf26;">Process Order</button> <button onclick="cancelOrder(${order.id})">Cancel Order</button>`   
+        : `<button onclick="makePending(${order.id})" style="background:rgb(191, 159, 0);">Change to Pending</button>`}
+        </div>
+    `;
+}
+
+
+function processOrder(orderId) {
+    console.log(`Processing order with ID: ${orderId}`);
+
+    fetch(`/admin/process-order/${orderId}`, { method: 'POST' }) // Fixed method issue
+        .then(response => response.json())
+        .then(data => {
+            console.log('Order processed:', data);
+            showMessage("Order processed successfully!");
+
+            const storedData = JSON.parse(sessionStorage.getItem('pageContent'));
+            if (storedData.order && storedData.order.id === orderId) {
+                storedData.order.status = "Processed";
+                sessionStorage.setItem('pageContent', JSON.stringify(storedData));
+                renderOrder(storedData);
+            }
+        })
+        .catch(error => console.error('Error processing order:', error));
+}
+
+function showMessage(message) {
+    const messageElement = document.getElementById("message");
+    if (!messageElement) return;
+
+    messageElement.innerHTML = message;
+    messageElement.style.display = "block";
+    
+    setTimeout(() => {
+        messageElement.innerHTML = "";
+        messageElement.style.display = "none";
+    }, 3000);
+}
+
+</script>
+<script src="{{ url_for('static', filename='js/orders.review.js')}}"></script>
+{% endblock %}
