@@ -226,9 +226,9 @@ def profileEdit(id):
                     # Secure the filename and generate a new unique name
                     filename = secure_filename(image.filename)
                     new_filename = f"{current_user.id}_{filename}"
-                    
+                    web_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                     # Define the folder to save the image
-                    image_folder = os.path.join(os.getcwd(), "podmyth//static", "profile.image")
+                    image_folder = os.path.join(os.getcwd(),web_root_dir+ "/podmyth/static", "profile.image")
                     if not os.path.exists(image_folder):
                         os.makedirs(image_folder)
                     
@@ -354,9 +354,9 @@ def uploadpodcast():
                     
                     filename = secure_filename(thumbnail.filename)
                     new_filename = f"{current_user.id}_{filename}"
-                    
+                    web_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                     # Define the folder to save the image
-                    image_folder = os.path.join(os.getcwd(), "podmyth//static", "thumbnails")
+                    image_folder = os.path.join(os.getcwd(), web_root_dir +"/podmyth/static", "thumbnails")
                     if not os.path.exists(image_folder):
                         os.makedirs(image_folder)
                     
@@ -486,9 +486,9 @@ def updatePodcastEpisode(id):
              # Secure the filename and generate a new unique name
             filename = secure_filename(image.filename)
             new_filename = f"1_{episode.image}"
-                    
+            web_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             # Define the folder to save the image
-            image_folder = os.path.join(os.getcwd(), "podmyth//static", "thumbnails")
+            image_folder = os.path.join(os.getcwd(), web_root_dir+"/podmyth/static", "thumbnails")
             if not os.path.exists(image_folder):
                 os.makedirs(image_folder)
                     
@@ -542,7 +542,8 @@ def uploadMerch():
             from datetime import datetime
             serial_value = int(datetime.now().strftime("%Y%m%d%H%M%S"))
             images = request.files.getlist("file")
-            image_folder = os.path.join(os.getcwd(), "podmyth//static//podmerch", str(serial_value))
+            web_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            image_folder = os.path.join(os.getcwd(), web_root_dir+"/podmyth/static/podmerch", str(serial_value))
             if not os.path.exists(image_folder):
                 os.makedirs(image_folder)
             
@@ -673,7 +674,8 @@ def updatePodmerch(id):
         
         if "file" in request.files:
             images = request.files.getlist("file")
-            image_folder = os.path.join(os.getcwd(), "podmyth//static//podmerch", str(podmerch.id))
+            web_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            image_folder = os.path.join(os.getcwd(), web_root_dir+"/podmyth/static/podmerch", str(podmerch.id))
             if not os.path.exists(image_folder):
                 os.makedirs(image_folder)
             
@@ -748,9 +750,9 @@ def uploadArticle():
                   
                     filename = secure_filename(thumbnail.filename)
                     new_filename = f"{current_user.id}_{filename}"
-                    
+                    web_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                     # Define the folder to save the image
-                    image_folder = os.path.join(os.getcwd(), "podmyth//static", "thumbnails/articles/")
+                    image_folder = os.path.join(os.getcwd(),web_root_dir + "/podmyth/static", "thumbnails/articles/")
                     if not os.path.exists(image_folder):
                         os.makedirs(image_folder)
                     

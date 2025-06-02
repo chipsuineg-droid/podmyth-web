@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
 from flask_login import current_user
-from . import db
+from . import db, create_app
 
 views = Blueprint("views", __name__)
 
@@ -325,7 +325,7 @@ def customer_info():
             db.session.commit()  # Commit cart items after adding them
 
             whatsapp_message = f"Hello, my name is {name}. I ordered: {message.strip()}."
-            whatsapp_link = f"https://wa.me/+263716367279?text={whatsapp_message}"
+            whatsapp_link = f"https://wa.me/+263786467061?text={whatsapp_message}"
             session["link"] = whatsapp_link
             return render_template("podmerch.order.html", whatsapp_link=whatsapp_link) 
         else:
