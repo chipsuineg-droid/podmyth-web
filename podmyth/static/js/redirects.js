@@ -7,3 +7,7 @@ function health() {
 function lifestyle() {
     window.location.href = "podarticles/business";
 }
+
+function ourstory(){
+    window.location.href = "/ourstory";
+}

@@ -17,8 +17,19 @@
 
 </head>
 <body style=" background-color: #302e2e; color: white;">
+    <style>
+        /* Hide navbar on scroll down, show on scroll up */
+        .navbar {
+            transition: top 0.3s;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+    </style>
+
     <header>
-        <nav class="navbar" style="width: 102%; padding-right: 20px;">
+        <nav class="navbar" >
             <span class="hamburger-btn material-symbols-rounded" style="margin-left:20px;">menu</span>
             <a href="/home" class="navbar-brand logo">
                 <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo">
@@ -172,6 +183,31 @@
         <p align="center">Pod<span id="words" style="color: white; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9); transition:0.5s">Website</span></p>
         <a class="nav-link" style="font-size: 16px;" href="https://www.youtube.com/@podmedmyth"><button class="login-btn my-2 my-sm-0" type="submit">SUBSCRIBE</button></a>
     </div>
+
+
+    <div class="tile one" id="tile1"></div>
+    <div class="tile two" id="tile2"></div>
+    <div class="tile three" id="tile3" ></div>
+
+    <div Class="container " style='margin-top: 10px; max-width: 93%;'>
+        <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
+            <div class="carousel-inner" id = "carousel">
+                <div class="carousel-item active">
+                <img class="d-block w-100" id="img" src="{{ url_for('static', filename='slides/image')}}"  alt="First slide">
+                </div>
+            </div>
+            <a class="carousel-control-prev" href="#carouselExampleIndicators" role="button" data-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                
+            </a>
+            <a class="carousel-control-next" href="#carouselExampleIndicators" role="button" data-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            </a>
+            </div>
+
+    </div>
+
+
     <div class="dialog">
         <p id="dialog"></p>
         <p id="dialog-by"><h3><i>By Genius Chipfupa</i></h3></p>
@@ -179,9 +215,6 @@
     </div>
 
 
-    <div class="tile one" id="tile1"></div>
-    <div class="tile two" id="tile2"></div>
-    <div class="tile three" id="tile3" ></div>
 
     <footer>
         <div class="main-content">
@@ -189,12 +222,6 @@
             <h2>About us</h2>
             <div class="content">
               <p>CodinNepal is a YouTube channel where you can learn web designing, web development, ui/ux designing, html css tutorial, hover animation and effects, javascript and jquery tutorial and related so on.</p>
-              <div class="social">
-                <a href="https://facebook.com/coding.np"><span class="fab fa-facebook-f"></span></a>
-                <a href="#"><span class="fab fa-twitter"></span></a>
-                <a href="https://instagram.com/coding.np"><span class="fab fa-instagram"></span></a>
-                <a href="https://youtube.com/c/codingnepal"><span class="fab fa-youtube"></span></a>
-              </div>
             </div>
           </div>
   
@@ -250,7 +277,7 @@
   
 
 </body>
-
+<script src="{{ url_for('static', filename='js/images.js')}}"></script>
 
 <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>

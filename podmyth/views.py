@@ -431,7 +431,30 @@ def podarticles_article(category, id):
 def ourstory():
     return render_template("ourstory.html")
 
-
+@views.route("/podarticles/find/article", methods=["POST"])
+def findArticle():
+    if request.method == "POST":
+        from .models import Article
+        from werkzeug.utils import secure_filename
+        import os
+        search = request.form.get("search").strip()
+        if not search:
+            flash("Search term cannot be empty.", "error")
+            return redirect("/podarticles")
+        from sqlalchemy import or_
+        page = request.args.get('page', 1, type=int)
+        per_page = 8
+        all_articles = Article.query.filter(or_(Article.title.like(f"%{search}%"), Article.content.like(f"%{search}%"))).paginate(page=page, per_page=per_page)
+        all_articles.items.sort(key=lambda x: x.date_published, reverse=True)
+        wherefrom = "views.findArticle"
+        articles = []
+        for article in all_articles:
+            from .controller.article import ArticlePatch
+            # Patch the article data so that it can be used in the template
+            articles.append(ArticlePatch(article.id, article.title, article.content, article.image, article.date_published, search))
+    
+        return render_template("podarticles.category.html", articles=articles, wherefrom=wherefrom, pages=all_articles, category=search)
+    
 
 @views.route("/podarticles/<category>/<id>/addcomment", methods=["POST"])
 def podarticles_addcomment(category, id):
@@ -479,3 +502,21 @@ def like_post():
 
     return jsonify(success=True, likes=likes[post_id])
 
+@views.route('/getImages')
+def getImages():
+    import os
+    from os import listdir
+    from os.path import isfile, join
+    from flask import jsonify
+    image_list = []
+    web_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    folder_path = os.path.join(os.getcwd(), web_root_dir+"/podmyth/static", "slides")
+    try:
+        # List all files in the specified folder
+        files = [f for f in listdir(folder_path) if isfile(join(folder_path, f))]
+        # Filter out only image files (you can adjust the extensions as needed)
+        image_list = [f for f in files if f.lower().endswith(('.png', '.jpg', '.jpeg', '.gif'))]
+    except Exception as e:
+        print(f"Error accessing folder: {e}")
+    
+    return jsonify(images=image_list)

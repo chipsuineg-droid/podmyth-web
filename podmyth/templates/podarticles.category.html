@@ -43,14 +43,14 @@
                 <div>
                     
                     {% if pages.has_prev %}
-                        <a href="{{ url_for(wherefrom , page=pages.prev_num, category=category) }}{% if wherefrom == "views.findEpisode" %}?title={{ title }} {% endif %}">Previous</a>
+                        <a href="{{ url_for(wherefrom , page=pages.prev_num, category=category) }}">Previous</a>
                     {% endif %}
                     
                     <span>Page {{ pages.page }} of {{ pages.pages }}</span>
                     
                     {% if pages.has_next %}
                     
-                        <a href="{{ url_for(wherefrom, page=pages.next_num, category=category) }} {% if wherefrom == "views.findEpisode" %}?title={{ title }} {% endif %}">Next</a>
+                        <a href="{{ url_for(wherefrom, page=pages.next_num, category=category) }}">Next</a>
                     {% endif %}
                 </div>
 {% endblock %}
