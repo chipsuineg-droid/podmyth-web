@@ -6,11 +6,11 @@ views = Blueprint("views", __name__)
 
 @views.route("/")
 def home():
-   return render_template("home.html", user=current_user)
+   return render_template("index.html", user=current_user)
 
 @views.route("/home")
 def homepage():
-   return render_template("home.html")
+   return render_template("index.html")
 
 @views.route("/contact")
 def contact():
@@ -475,6 +475,7 @@ def podarticles_addcomment(category, id):
         if not re.match(email_regex, email):
             flash("Invalid email", "error")
             return redirect(f"/podarticles/{category}/{id}")
+        
         # Check if the user is authenticated
         # and get their user ID
         from .models import Account
@@ -520,3 +521,50 @@ def getImages():
         print(f"Error accessing folder: {e}")
     
     return jsonify(images=image_list)
+
+@views.route('/getTrends')
+def get_latest_episodes():
+    # Fetch the latest 3 episodes from a hypothetical database or API
+    from .models import Episodes  # Assuming you have an Episode model
+    from flask import jsonify
+    latest_episodes = Episodes.query.order_by(Episodes.date_added.desc()).limit(3).all()
+    i = 1
+    episodes = []
+    for episode in latest_episodes:
+        episodes.append({"title":episode.title, "description":episode.description, "image":episode.image, "link":episode.link,"id" :episode.id})
+       
+    # fetch the trending podmerch
+    from .models import Podmerch, image
+    from .controller.podmerch import Product
+    from sqlalchemy import func, desc
+    from .models import Cart_item
+    merchandise = Podmerch.query.all()
+        # Get product IDs with the most orders (top 4)
+    top_products = (
+            Cart_item.query
+            .with_entities(Cart_item.product_id, func.count(Cart_item.id).label('order_count'))
+            .group_by(Cart_item.product_id)
+            .order_by(desc('order_count'))
+            .limit(4)
+            .all()
+        )
+    # Fetch the actual Podmerch objects for these IDs
+    top_product_ids = [prod.product_id for prod in top_products]
+    merchandise = Podmerch.query.filter(Podmerch.id.in_(top_product_ids)).all()
+    products=  []
+    for merch in merchandise:
+        images = image.query.filter_by(podmerch_Id=merch.id).all()
+        foldername = ""
+        imglist = ["default.png"]
+        i = 1
+        for img in images:
+            if i == 1:
+                i += 1
+                foldername = img.foldername
+                imglist[0] = img.name
+            else:
+                imglist.append(img.name)
+        products.append({"description":merch.description,'name': merch.name, 'price': merch.price, 'image': imglist[0], 'id': merch.id, 'folder':foldername + "/"})
+   
+    return jsonify(episodes=episodes, products=products)
+

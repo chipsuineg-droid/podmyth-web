@@ -148,25 +148,37 @@ function renderOrder(data) {
         </div>
     `;
 }
-
-
 function processOrder(orderId) {
     console.log(`Processing order with ID: ${orderId}`);
 
-    fetch(`/admin/process-order/${orderId}`, { method: 'POST' }) // Fixed method issue
-        .then(response => response.json())
+    const button = document.querySelector(`#process-btn-${orderId}`);
+    if (button) button.disabled = true;
+
+    fetch(`/auth/podmerch/process-order/${orderId}`, { method: 'GET' })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Server responded with status ${response.status}`);
+            }
+            return response.json();
+        })
         .then(data => {
             console.log('Order processed:', data);
             showMessage("Order processed successfully!");
 
             const storedData = JSON.parse(sessionStorage.getItem('pageContent'));
-            if (storedData.order && storedData.order.id === orderId) {
+            if (storedData?.order?.id === orderId) {
                 storedData.order.status = "Processed";
                 sessionStorage.setItem('pageContent', JSON.stringify(storedData));
                 renderOrder(storedData);
             }
         })
-        .catch(error => console.error('Error processing order:', error));
+        .catch(error => {
+            console.error('Error processing order:', error);
+            showMessage("Failed to process order. Please try again.");
+        })
+        .finally(() => {
+            if (button) button.disabled = false;
+        });
 }
 
 function showMessage(message) {

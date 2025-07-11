@@ -10,52 +10,73 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
         <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
         <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/podcast.css') }}">
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/navbar.css') }}">
+
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/navBar.design.css') }}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
         <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/footer.css') }}">
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/icons.css') }}">
 
     </head>
-    <body style="padding-top: 10px;">
-        <nav class="navbar navbar-expand-lg navbar-light" style ="font-size:2vw; width: 100%;" >
-            <a href="/home" class="navbar logo">
-                <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo">
-            </a>
-            <button class="navbar-toggler bg-light" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-              <span class="navbar-toggler-icon"></span>
-            </button>
-          
-            <div class="collapse navbar-collapse" id="navbarSupportedContent" style ="font-size:2vw;">
-               
-            <ul class="links">
+     <style>
+        body {
+            background: url("{{ url_for('static', filename='img/contactTeam.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            overflow: auto; /* Allows scrolling */
+            
+            /* Fading effect */
+            position: relative;
+            min-height: 100vh; /* Ensures body is at least full screen height */
+        }
 
-                <li>
-                    <a href="/home"><b>Home-PodCast</b></a>
-                </li>
-                <li>
-                    <a href="/podmerch"><b>PodMerch</b></a>
-                </li>
-                <li>
-                    <a href="/podarticles"><b>PodArticles</b></a>
-                </li>
-                 {% if episodes %}
-                <li>
-                    <a href="/podcast/episodes"><b>All Episodes</b></a>
-                </li>
-                {% endif %}
-                <li>
-                    <a href="/podcast"><b>PodCast</b></a>
-                </li>
-            </ul>
+        body::before {
+            content: "";
+            position: fixed; /* Ensures the faded overlay stays in place */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Adjust opacity for fading */
+            z-index: -1;
+        }
+    </style>
+    <body style="padding-top: 50px;">
+
+         <header>
+            <nav class="navbar">
+              <div class="navbar-left">
+                <a href="/" class="logo"><img src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="Logo" /></a>
+                <div class="search-box">
+                  <form action="/podcast/episodes/find" method="post" >
+                    <input type="text" name="title" placeholder="Search..." />
+                  </form>
+                </div>
+                <div class="navbar-right">
+                  <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+                </div>
+              </div>
+              
+              <div class="navbar-center" id="navLinks">
+                <a href="/">Home-PodCast</a>
+                <a href="/podarticles">PodArticle</a>
+                <a href="/podmerch">PodMerch</a>
+                <a href="/podcast">PodCast</a>
+                <a href="/podcast/episodes">All Episodes</a>
+                <a href="/contact">Contact Us</a>
+              </div>
+
+            
+            </nav>
+
+            <script>
+              function toggleMenu() {
+                document.getElementById("navLinks").classList.toggle("active");
+              }
+            </script>
+
+        </header>
 
 
-            </div>
-                <form class="form-inline my-2 my-lg-0" method="POST" action="/podcast/episodes/find">
-                       <div class="search-container">
-                            <input type="text" class="search-box" id="searchInput" name="title" placeholder="Search - Enter title...">
-                            <input type="submit" style="display: none;">
-                        </div>
-                </form>
-        </nav>
+
         {%block page %}{% endblock %}
         <div class="card" style = "background-color:rgb(126, 3, 3); color:white;">
             <h5 class="card-header">Featured</h5>
@@ -68,65 +89,35 @@
 
 
 
-            <footer>
-        <div class="main-content">
-          <div class="left box">
-            <h2>About us</h2>
-            <div class="content">
-              <p>CodinNepal is a YouTube channel where you can learn web designing, web development, ui/ux designing, html css tutorial, hover animation and effects, javascript and jquery tutorial and related so on.</p>
-              
-            </div>
-          </div>
-  
-          <div class="center box">
-            <h2>Socials</h2>
-            <div class="content">
-              <div class="phone">
-                <span class="fas fa-phone-alt">Contact</span></br>
-                <span class="text">Genius : +263 77 487 4414</span></br>
-                <span class="text">Shawn  : +263 71 484 7417</span>
+          <footer class="footer">
+            <div class="footer-container">
+              <div class="footer-section about">
+                <h2>About Us</h2>
+                <p>&copy; 2025 The PodMyth Podcast. PodMyth is a health innovation and mentorship platform
+             committed to transforming medical dialogue through evidence-based storytelling, artificial intelligence,
+             and student-driven engagement. We produce educational podcasts, host health hackathons,
+              and provide mentorship opportunities that empower emerging health professionals across Africa.</p>
               </div>
-              <div class="email">
-                <span class="fas fa-envelope">Email</span>
-                <span class="text"><a href="mailto:enquiries@podmyth.co.zw">enquiries@podmyth.co.zw</a></span>
-              </div>
-            </div>
-          </div>
-  
-          <div class="right box">
-            <h2>Contact us</h2>
-            <div class="content">
-              <form action="#">
-                <div class="email">
-                  <div class="text">Email *</div>
-                  <input type="email" required>
-                </div>
-                <div class="msg">
-                  <div class="text">Message *</div>
-                  <textarea rows="2" cols="25" required></textarea>
-                </div>
-                <div class="btn">
-                  <button type="submit" style="padding: 0px">Send</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-        <div class="bottom"  style="margin-top: 50px; padding-bottom: 50px;">
-            <center>
-                 <ul>
-                        <li><img class="icons" src="{{ url_for('static', filename='icons/facebook.png')}}">facebook</li>
-                        <li><img class="icons" src="{{ url_for('static', filename='icons/instagram.png')}}">instagram</li>
-                        <li><img class="icons" src="{{ url_for('static', filename='icons/twitter.png')}}">twitter</li>
-                        <li><img class="icons" src="{{ url_for('static', filename='icons/linkedin.png')}}">linkedin</li>
+              <div class="footer-section links">
+                <h2>Quick Links</h2>
+                <ul>
+                  <li><a href="/">Home</a></li>
+                  <li><a href="/podarticles">Articles</a></li>
+                  <li><a href="/contact">Contact</a></li>
                 </ul>
-            </center>
-          <center>
-            <span class="credit">Created By <a href="#">PodMyth</a> | </span>
-            <span class="far fa-copyright"></span><span> 2025 All rights reserved.</span>
-          </center>
-        </div>
-      </footer>
+              </div>
+              <div class="footer-section contact">
+                  <h2>Contact</h2>
+                  <p>Email: info@podmyth.co.zw</p>
+                  <p>Phone
+                      <p style="font-size: 0.7rem;">Genius : +263 77 487 4414<br>Shawn  : +263 71 484 7417</p>
+                  </p>
+              </div>
+            </div>
+            <div class="footer-bottom">
+              <p>&copy; 2025 <a>Podmyth</a>. All rights reserved.</p>
+            </div>
+          </footer>
 
 
         <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>

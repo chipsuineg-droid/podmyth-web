@@ -34,9 +34,9 @@ def login():
             message["errors"] = True
             message["log-in"] = "Invalid email or password. Please try again."
 
-        return render_template("home.html", message=message)
+        return render_template("index.html", message=message)
     
-    return render_template("home.html", message={"errors": True, "log-in": "You have logged out."})
+    return render_template("index.html", message={"errors": True, "log-in": "You have logged out."})
 
 
 @auth.route("/logout")
@@ -45,7 +45,7 @@ def logout():
     logout_user()
     message = {}
     message["sign-out"] = True
-    return render_template("home.html", message= message)
+    return render_template("index.html", message= message)
 
 @auth.route("/auth/signup", methods=["GET", "POST"])
 def signup():
@@ -90,7 +90,7 @@ def signup():
                 message["account"] = True
             
         # Here you would typically save the user to the database
-    return render_template("home.html", message=message)
+    return render_template("index.html", message=message)
 
 @auth.route("/auth/home")
 @login_required
@@ -842,7 +842,6 @@ def viewOrder(order_id):
 
 
 @auth.route("/auth/podmerch/process-order/<order_id>")
-@login_required
 def processOrder(order_id):
     from .models import Order
     from . import db

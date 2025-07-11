@@ -2,13 +2,10 @@
 {% block title%}PodMech{% endblock %}
 {% block page %}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,0,0">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css' ) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form.design.css' ) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css' ) }}">
 
-
-<div class="container">
-<div>
-<div class="offcanvas-body">
+<div class="offcanvas-body" style="margin-top: 150px;">
     {% if session['cart'] %}
       <h2>Product List</h2>
       <div class="table-responsive">
@@ -147,9 +144,10 @@
     <script>
         document.body.classList.toggle("show-popup");
         document.getElementById("login-link").addEventListener("click", function() {
-            document.querySelector(".cart.notification").style.display ="none";
+            document.querySelector(".cart-wrapper").style.display ="none";
             document.querySelector(".blur-bg-overlay").style.display = "none";
             document.querySelector(".form-popup").style.display = "none";
+
             
         });
         

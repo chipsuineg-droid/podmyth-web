@@ -1,9 +1,8 @@
 {% extends "podArticles.Design.html" %}
 {% block title %}Articles{% endblock %}
 {% block page %}
-<div class="article-Category">{{Category}}</div>
-<div class="article-container">
-        <div class="article">
+<div class="article-container" style="background: rgba(0, 0, 0, 0.8); margin-top: 100px;">
+        <div class="article" style="background: rgba(0, 0, 0, 0.8); color: rgb(198, 197, 197); padding-left: 60px; padding-right: 30px;">
             <div  class = "image-container" >
                 <img class = "article-image" src = "{{ url_for('static', filename="thumbnails/articles/" + article.image ) }}">
             </div>
@@ -12,7 +11,7 @@
             <h6><span><i>
                 Written by {{writer}}
             </i></span></h6>
-            <p class="thin-text">
+            <p class="thin-text" style="padding-left: 30px; padding-right: 30px;">
                 {{ article.content | safe }}
             </p>
             <p>
@@ -41,7 +40,7 @@
             </p>
         </div>
 
-        <div class="comments">
+        <div class="comments" style="background: rgba(0, 0, 0, 0.8);">
             <h2>Comments</h2>
 
                 {% for comment in comments%}

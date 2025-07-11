@@ -2,11 +2,11 @@
 {% block title %}Articles{% endblock %}
 {% block page %}
 <link rel="stylesheet" href="{{ url_for('static', filename="css/articles.list.css") }}">
-
+<div class="container" style="min-height: 70vh; ">
 <div class="articles-lists">
 {% if articles %}
     {% for article in articles %}
-        <div class="article-card" style="color:white;">
+        <div class="article-card" style="color:white; background: rgba(0, 0, 0, 0.8);">
             <div class="article-image">
                 <img class="article-image" src="{{ url_for('static', filename="thumbnails/articles/" + article.image ) }}">
             </div>
@@ -40,6 +40,7 @@
         </div>
 {% endif %}
 </div>
+            <!--
                 <div>
                     
                     {% if pages.has_prev %}
@@ -52,5 +53,6 @@
                     
                         <a href="{{ url_for(wherefrom, page=pages.next_num, category=category) }}">Next</a>
                     {% endif %}
-                </div>
+                </div> -->
+</div> 
 {% endblock %}

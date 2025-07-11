@@ -1,3 +1,0 @@
-type this command on cmd after running flask
-
-python -m http.server 5500

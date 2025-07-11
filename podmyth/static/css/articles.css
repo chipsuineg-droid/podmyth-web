@@ -1,8 +1,9 @@
 .main-container {
     margin-bottom: 40px;
+    min-height: 76vh;
 }
 body {
-    padding-top: 10px;
+    padding-top: 100px;
 }
 
 .header-container{
@@ -286,9 +287,8 @@ span i {
 .article-container {
             display: flex;
             flex-direction: row;
-            width: 80%;
-            max-width: 1200px;
-            
+            width: 100%;
+            min-height: 120vh; /* Full viewport height */
             margin: 20px auto;
         }
 
@@ -296,7 +296,7 @@ span i {
             flex: 2;
             padding: 20px;
             background-color: #f9f9f9;
-            height: 75vh; /* Simulate long content */
+            min-height: 120vh; /* Simulate long content */
             overflow: auto;
         }
         
@@ -305,7 +305,7 @@ span i {
             padding: 20px;
             background-color: #e3e3e3;
             border-left: 2px solid #ccc;
-            height: 75vh;
+            height: 120vh;
             position: sticky;
             top: 20px;
             overflow: auto;
@@ -314,7 +314,7 @@ span i {
 .comment-card {
             width: 100%;
             margin-bottom: 10px;
-            background: white;
+            background: rgba(222, 222, 222, 0.899);
             padding: 20px;
             border-radius: 10px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
@@ -337,7 +337,7 @@ span i {
         }
 
 .date {
-            color: gray;
+            color: rgb(255, 255, 255);
             font-size: 0.7em;
         }
 .comment-text {

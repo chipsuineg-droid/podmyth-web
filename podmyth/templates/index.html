@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}">
+  <title>PODMYTH</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.style.css')}}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.footer.css')}}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,0,0">
+</head>
+<body>
+<style>
+  body {
+            background: url("{{ url_for('static', filename='img/contactTeam.jpg') }}") no-repeat center center fixed;
+  }
+
+</style>
+
+
+  <!-- LOADING SCREEN -->
+  <div id="loader">
+    <div class="center-text">PODMYTH<sup>©</sup></div>
+    <div id="percentage">0%</div>
+    <div class="orbit-container">
+      <div class="orbiter" style="--delay: 0s;"></div>
+      <div class="orbiter" style="--delay: 0.3s;"></div>
+      <div class="orbiter" style="--delay: 0.6s;"></div>
+      <div class="orbiter" style="--delay: 0.9s;"></div>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section class="hero hidden" id="hero">
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <button class="menu-toggle" id="menuToggle">
+            ☰
+        </button>
+    <div class="nav-container" id="navContainer">
+
+      <ul class="nav-links">
+
+        <li class="nav-icon">
+           <img src="{{ url_for('static', filename='img/pdy-logo.png')}}" alt="Stethoscope" />
+        </li>
+        <li><a href="/podcast">PodCast</a></li>
+        <li><a href="/podmerch">PodMerch</a></li>
+        <li><a href="/podarticles">PodArticles</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <!-- Dropdown Menu -->
+        <li class="dropdown">
+          <a href="#" class="dropbtn">
+            More
+            <img src="https://cdn-icons-png.flaticon.com/512/32/32195.png" alt="Arrow Down" class="dropdown-arrow" />
+          </a>
+          <div class="dropdown-content">
+            <a href="/team">The Team</a>
+            <a href="/ourstory">Our Story</a>
+          </div>
+        </li>    
+      </ul>
+      <div class="nav-buttons">
+        <button class="nav-btn login" id="login-btn">Log In</button>
+        <button class="nav-btn signup" onclick="subscribe()">Subscribe</button>
+      </div>
+</div>
+    </nav>
+
+    <!-- Branding -->
+    <div class="hero-content">
+      <h1 class="hero-title">PODMYTH<sup>©</sup></h1>
+        <p class="hero-tagline">
+            A discovery engine for <span class="flicker-words"></span>
+        </p>
+    </div>
+
+    <!-- Animated Floating Images -->
+    <div id="floatingContainer"></div>
+
+    <div class="blur-bg-overlay"></div>
+    <div class="form-popup">
+        <span class="close-btn material-symbols-rounded">close</span>
+        <div class="form-box login">
+            <div class="form-details">
+                <h2>Welcome Back</h2>
+                <p>Please log in using your personal information to stay connected with us.</p>
+            </div>
+            <div class="form-content">
+                <h2>LOGIN</h2>
+                {% if message %} 
+                
+
+                    {% if message["errors"] == true %}
+                        
+                        <div class="Flash Message bg-light" style="width: 100%; padding: 5px; text-align: center; margin-top: -10px;  border-radius:10px; color: #e70000; background-color:rgb(173, 187, 190); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);">
+                            {% if message["sign-up"] == true %}
+                                    Sign up failed</br>
+                            {% else %}
+                                    Sign in failed</br>
+                            {% endif %}    
+                            {% for type, msg in message.items() %}
+                                {% if not type in ["errors", "sign-up", "account"]  %}
+                                   {{ msg }}
+                                {% endif %}
+                            {% endfor %}
+
+                        </div>
+                        
+                    {% elif message["sign-up"] == true %}
+                        <div class="Flash Message" style="width: 100%; text-align: center; margin-top: -10px;  border-radius:10px; color:rgb(233, 233, 233); background-color:rgb(78, 202, 59);">
+                            Account created successfully!
+                        </div>
+                    {% endif %}
+
+                    {% if message["sign-out"] == true %}
+                            <div class="Flash Message bg-light" style="width: 100%; padding: 5px; text-align: center; margin-top: -10px;  border-radius:10px; color: #e70000; background-color:rgb(173, 187, 190); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);">
+                                You have Signed Out
+                            </div>
+                    {% endif %}
+                
+                {% endif %}
+                <form action="/login" method="POST">
+                    <div class="input-field">
+                        <input type="text" name="email" required>
+                        <label>Email</label>
+                    </div>
+                    <div class="input-field">
+                        <input type="password" name="password" required>
+                        <label>Password</label>
+                    </div>
+                    <a href="#" class="forgot-pass-link" style="display:none;">Forgot password?</a>
+                    <button type="submit">Log In</button>
+                </form>
+                <div class="bottom-link">
+                    Don't have an account?
+                    <a href="#" id="signup-link">Signup</a>
+                </div>
+            </div>
+        </div>
+        <div class="form-box signup">
+            
+            <div class="form-details">
+                <h2>Create Account</h2>
+                <p>To become a part of our community, please sign up using your personal information.</p>
+            </div>
+            <div class="form-content">
+                <h2>SIGNUP</h2>
+                <form action="/auth/signup" method="POST">
+                    <div class="input-field">
+                        <input type="text" name="username" required>
+                        <label>Enter a username</label>
+                    </div>
+                    <div class="input-field">
+                        <input type="text" name="email" required>
+                        <label>Enter your email</label>
+                    </div>
+                    <div class="input-field">
+                        <input type="tel" name="phone" required>
+                        <label>Enter your phone number</label>
+                    </div>
+                    <div class="input-field">
+                        <input type="password" name="password" required>
+                        <label>Create password</label>
+                    </div>
+                    <div class="input-field">
+                        <input type="password" name="confirm_password" required>
+                        <label>Confirm password</label>
+                    </div>
+                    <div class="policy-text">
+                        <input type="checkbox" id="policy">
+                        <label for="policy">
+                            I agree the
+                            <a href="#" class="option">Terms & Conditions</a>
+                        </label>
+                    </div>
+                    <button type="submit">Sign Up</button>
+                </form>
+                <div class="bottom-link">
+                    Already have an account? 
+                    <a href="#" id="login-link">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- FOOTER ELEMENTS -->
+  <!-- <div class="footer-elements hidden" id="footer">
+    <div class="theme-toggle">🌙 / ☀️</div>
+    <div class="cookie-banner">
+      <span>This site uses cookies.</span>
+      <button class="accept-btn">Accept</button>
+    </div>
+    <div class="explore-more">
+    Explore more ⬇️
+  </div>
+  </div> -->
+
+  <footer class="podmyth-footer">
+  <div class="podmyth-footer-container">
+    <div class="podmyth-footer-section about">
+      <h2>About Us</h2>
+     <p>&copy; 2025 The PodMyth Podcast. PodMyth is a health innovation and mentorship platform
+             committed to transforming medical dialogue through evidence-based storytelling, artificial intelligence,
+             and student-driven engagement. We produce educational podcasts, host health hackathons,
+              and provide mentorship opportunities that empower emerging health professionals across Africa.</p>
+    </div>
+
+    <div class="podmyth-footer-section links">
+      <h2>Quick Links</h2>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/podarticles">Articles</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="podmyth-footer-section contact">
+      <h2>Contact</h2>
+      <p>Email: info@podmyth.co.zw</p>
+      <p>Phone</p>
+      <ul style="list-style: none; padding-left: 0; font-size: 0.85rem;">
+        <li>Genius : +263 77 487 4414</li>
+        <li>Shawn&nbsp;&nbsp;&nbsp;: +263 71 484 7417</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="podmyth-footer-bottom">
+    <p>&copy; 2025 PodMyth. All rights reserved.</p>
+  </div>
+</footer>
+  <!-- SCRIPT -->
+  {% if message %}    
+        <script>
+            document.body.classList.toggle("show-popup");
+        </script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/home.script.js')}}"></script>
+</body>
+</html>

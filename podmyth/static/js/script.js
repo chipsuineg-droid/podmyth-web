@@ -1,21 +1,15 @@
-const navbarMenu = document.querySelector(".navbar .links");
-const hamburgerBtn = document.querySelector(".hamburger-btn");
-const hideMenuBtn = navbarMenu.querySelector(".close-btn");
-const showPopupBtn = document.querySelector(".login-btn.btn1");
+
+const showPopupBtn = document.querySelector(".nav-btn.login");
 const formPopup = document.querySelector(".form-popup");
 const hidePopupBtn = formPopup.querySelector(".close-btn");
 const signupLoginLink = formPopup.querySelectorAll(".bottom-link a");
 
-// Show mobile menu
-hamburgerBtn.addEventListener("click", () => {
-    navbarMenu.classList.toggle("show-menu");
-});
 
-// Hide mobile menu
-hideMenuBtn.addEventListener("click", () =>  hamburgerBtn.click());
 
 // Show login popup
 showPopupBtn.addEventListener("click", () => {
+    const menuToggle = document.getElementById("menuToggle");
+    menuToggle.click();
     document.body.classList.toggle("show-popup");
 });
 
@@ -29,3 +23,20 @@ signupLoginLink.forEach(link => {
         formPopup.classList[link.id === 'signup-link' ? 'add' : 'remove']("show-signup");
     });
 });
+
+
+let sessionTimeout = setTimeout(logOutUser, 900000); // 15 minutes
+
+function logOutUser() {
+  alert("Session expired due to inactivity.");
+  // Redirect or clean up session here
+}
+function resetTimer() {
+  clearTimeout(sessionTimeout);
+  sessionTimeout = setTimeout(logOutUser, 900000); // 15 minutes again
+}
+
+// Attach to activity events
+document.addEventListener("mousemove", resetTimer);
+document.addEventListener("keydown", resetTimer);
+document.addEventListener("click", resetTimer);

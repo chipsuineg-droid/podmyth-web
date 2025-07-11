@@ -23,7 +23,7 @@ header {
     width: 100%;
     margin-left: -10px;
     justify-content: space-between;
-    background-color: #302e2e;
+    /* background-color: #302e2e; */
     z-index: -2;
 }
 
@@ -389,3 +389,61 @@ form button:hover {
         padding: 30px 20px;
     }
 }
+
+
+
+
+.podcast {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 320px; /* Adjust width as needed */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin: 10px auto;
+  transition: transform 0.3s ease;
+}
+
+.podcast:hover {
+  transform: translateY(-5px);
+}
+
+.tile-image {
+  width: 100%;
+  height: 150px;
+  display: block;
+}
+
+.tile-content {
+  padding: 16px;
+}
+
+.tile-title {
+  font-size: 20px;
+  margin: 0 0 10px;
+  color: #333;
+}
+
+.tile-description {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* Responsive Grid Layout (optional for multiple tiles) */
+@media (min-width: 800px) {
+  .tile-grid {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+  }
+  .podcast {
+    width: 100%; /* 3 tiles per row with gap */
+  }
+}
+
+
+

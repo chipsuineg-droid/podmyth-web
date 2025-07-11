@@ -36,9 +36,9 @@
             z-index: -1;
         }
 </style>
-
+<div style="display: flex; flex-direction: column; padding-top: 90px; justify-content: center; align-content: center; align-items: center; margin-top: 5px; width:100%;  border-radius: 10px;">
 <div class="container">
-    <p align='center' style = "color:#e70000; font-size: 90px; margin-top: -25px;">The Team</p>
+    <p align='center' style = "color:#e70000; font-size: 3rem; margin-top: -25px;">The Team</p>
         <div class="row" style="padding-left: 28px; padding-right: 10px;">
             {% if Team %}
                 {% for member in Team %}
@@ -55,4 +55,5 @@
             {% endif %}
         </div>
     </div>
+</div>
 {% endblock %}

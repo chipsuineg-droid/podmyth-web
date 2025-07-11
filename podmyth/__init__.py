@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from os import path
 from flask_login import LoginManager
 from .controller.team import Team
+import re
 
 db = SQLAlchemy()
 DB_NAME = "Podmyth.db"
@@ -37,6 +38,15 @@ def create_app():
     # Redirect unauthorized users to root route ('/')
     login_manager.login_view = '/'
     
+        # Custom truncatewords filter
+    def truncate_words(s, num_words):
+        words = re.findall(r'\S+', s)
+        if len(words) <= num_words:
+                return s
+        return ' '.join(words[:num_words]) + '...'
+    
+    # Register the filter
+    app.jinja_env.filters['truncatewords'] = truncate_words
     
     @login_manager.user_loader
     def load_user(id):
@@ -44,7 +54,12 @@ def create_app():
     
     return app
 
+
+    
+
 def CreateDB(app):
+    
+
     
     if not path.exists("instance/" + DB_NAME):
         

@@ -1,12 +1,12 @@
 .articles-lists {
-    margin-top: 40px;
+    margin-top: 100px;
     /* Two divs per row with gap adjustment */
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 1rem;
     overflow-y: auto;
-    max-height: 100vh; /* Adjust the height as needed */
+    max-height: 150vh; /* Adjust the height as needed */
     width: 100%;
     padding: 1rem;
 }
@@ -14,11 +14,11 @@
 .article-card {
     margin: 10px;
     display: flex;
-    background-color: #f9f9f92a;
+    background: #f9f9f92a;
     border-radius: 8px;
     padding: 1rem;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-   width: calc(40% - 10px); 
+    width: calc(40% - 10px); 
     min-height: 300px;
     transition: transform 0.2s;
     align-items: center;
@@ -77,6 +77,7 @@
     padding: 10px 20px;
     border-radius: 5px;
     text-decoration: none;
+    font-size: 0.7rem;
     transition: background-color 0.3s ease;
     transition: transform 0.2s;
 }
@@ -90,6 +91,7 @@
     color: white;
     padding: 10px 20px;
     border-radius: 5px;
+    font-size: 0.7rem;
     text-decoration: none;
     transition: background-color 0.3s ease;
     transition: transform 0.2s;

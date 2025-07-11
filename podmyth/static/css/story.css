@@ -1,14 +1,14 @@
 
         .content {
             position: relative;
-            padding: 10px;
+            padding: 50px;
+            padding-top: 60px;
             overflow-y: auto;
-            max-height: 75vh;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none;  /* IE and Edge */
+            /* max-height: 75vh;
+            scrollbar-width: none; 
+            -ms-overflow-style: none;  IE and Edge */
             max-width: 100%;
             color: white;
-            padding: 20px;
             background: rgba(0, 0, 0, 0.7); /* Semi-transparent background */
             border-radius: 10px;
             
