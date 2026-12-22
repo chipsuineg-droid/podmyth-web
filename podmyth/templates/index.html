@@ -4,10 +4,18 @@
 {% block page %}
 <!-- BAND 1: Flagship Full-Width 16:9 Knoll Hero (Fixed White PodMYTH® Center) -->
 <section class="pm-knoll-hero" aria-label="PodMyth Hero Showcase">
-  <div class="pm-knoll-hero__stage">
+  <div class="pm-knoll-hero__stage" data-knoll-stage>
     <img class="pm-knoll-hero__layer pm-knoll-hero__layer--base" data-knoll-base src="{{ url_for('static', filename='img/hero-knoll/20_black.webp') }}" alt="PodMyth clinical gear and medical wear flat lay" />
     <img class="pm-knoll-hero__layer pm-knoll-hero__layer--top" data-knoll-top src="{{ url_for('static', filename='img/hero-knoll/15_charcoal.webp') }}" alt="" aria-hidden="true" />
     <img class="pm-knoll-hero__emblem" src="{{ url_for('static', filename='img/hero-knoll-emblem.png') }}" alt="PodMYTH Impact" />
+  </div>
+  <div class="pm-knoll-mobile-dots" data-knoll-dots aria-label="Switch studio theme">
+    <button type="button" class="pm-knoll-dot is-active" data-knoll-idx="0" style="background-color:#1c1c1e;" aria-label="Black Studio"></button>
+    <button type="button" class="pm-knoll-dot" data-knoll-idx="4" style="background-color:#1d2d4e;" aria-label="Navy Studio"></button>
+    <button type="button" class="pm-knoll-dot" data-knoll-idx="6" style="background-color:#4b325c;" aria-label="Violet Studio"></button>
+    <button type="button" class="pm-knoll-dot" data-knoll-idx="8" style="background-color:#204538;" aria-label="Forest Studio"></button>
+    <button type="button" class="pm-knoll-dot" data-knoll-idx="11" style="background-color:#9e473b;" aria-label="Coral Studio"></button>
+    <button type="button" class="pm-knoll-dot" data-knoll-idx="13" style="background-color:#591d24;" aria-label="Maroon Studio"></button>
   </div>
   <div class="pm-knoll-hero__actions">
     <div class="pm-cta-row" style="margin-top:0;">

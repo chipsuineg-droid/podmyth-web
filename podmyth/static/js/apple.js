@@ -225,8 +225,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileBtn = document.getElementById("pmMobileBtn");
   const mobileMenu = document.getElementById("pmMobileMenu");
   mobileBtn?.addEventListener("click", () => {
-    mobileMenu?.classList.toggle("is-open");
-    body.classList.toggle("pm-modal-open", mobileMenu?.classList.contains("is-open"));
+    const isOpen = mobileMenu?.classList.toggle("is-open");
+    mobileBtn.classList.toggle("is-open", Boolean(isOpen));
+    mobileBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    body.classList.toggle("pm-modal-open", Boolean(isOpen));
   });
 
   // ---------- Search Overlay ----------
@@ -2104,14 +2106,32 @@ document.addEventListener("DOMContentLoaded", () => {
     preloadFrame(knollFrames[1]);
     preloadFrame(knollFrames[2]);
 
-    const advanceKnollSlide = () => {
+    const knollStage = document.querySelector("[data-knoll-stage]");
+    const knollDotBtns = Array.from(document.querySelectorAll("[data-knoll-idx]"));
+
+    const syncDots = (idx) => {
+      if (!knollDotBtns.length) return;
+      let best = knollDotBtns[0];
+      let bestDist = 999;
+      for (const btn of knollDotBtns) {
+        const d = Math.abs(Number(btn.dataset.knollIdx) - idx);
+        if (d < bestDist) {
+          bestDist = d;
+          best = btn;
+        }
+      }
+      knollDotBtns.forEach((b) => b.classList.toggle("is-active", b === best));
+    };
+
+    const transitionToSlide = (targetIdx) => {
       if (isTransitioning) return;
       isTransitioning = true;
-      const nextIdx = (currentIdx + 1) % knollFrames.length;
+      const nextIdx = ((targetIdx % knollFrames.length) + knollFrames.length) % knollFrames.length;
       const nextSrc = knollFrames[nextIdx];
       preloadFrame(knollFrames[(nextIdx + 1) % knollFrames.length]);
 
       const startDissolve = () => {
+        syncDots(nextIdx);
         knollTop.classList.add("is-visible");
         setTimeout(() => {
           knollBase.src = nextSrc;
@@ -2143,6 +2163,33 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    setInterval(advanceKnollSlide, 6500);
+    knollDotBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        transitionToSlide(Number(btn.dataset.knollIdx || 0));
+      });
+    });
+
+    if (knollStage) {
+      let touchStartX = 0;
+      knollStage.addEventListener(
+        "touchstart",
+        (e) => {
+          touchStartX = e.changedTouches[0]?.clientX || 0;
+        },
+        { passive: true }
+      );
+      knollStage.addEventListener(
+        "touchend",
+        (e) => {
+          const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+          if (Math.abs(dx) > 36) {
+            transitionToSlide(currentIdx + (dx < 0 ? 1 : -1));
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    setInterval(() => transitionToSlide(currentIdx + 1), 6500);
   }
 });

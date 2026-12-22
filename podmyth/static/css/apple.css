@@ -4638,3 +4638,375 @@ button {
   line-height: 1.5;
   color: #6e6e73;
 }
+
+/* ---------- Mobile Toggle & Hero Shade Dots ---------- */
+.pm-nav__mobile-btn .pm-icon-close {
+  display: none;
+}
+
+.pm-nav__mobile-btn.is-open .pm-icon-menu {
+  display: none;
+}
+
+.pm-nav__mobile-btn.is-open .pm-icon-close {
+  display: block;
+}
+
+.pm-search-overlay__form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pm-search-overlay__btns {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pm-knoll-mobile-dots {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  /* 1. Mobile Search Overlay & Polished Drawer */
+  .pm-search-overlay {
+    padding: 18px 16px 24px;
+  }
+  .pm-search-overlay__form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pm-search-overlay__btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .pm-search-overlay__btns .pm-btn {
+    width: 100%;
+    text-align: center;
+  }
+  .pm-mobile-menu {
+    padding: 18px 20px 32px;
+    gap: 4px;
+  }
+  .pm-mobile-menu a {
+    font-size: 18px;
+    min-height: 48px;
+    padding: 10px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pm-mobile-menu a::after {
+    content: "\203A";
+    color: var(--ink-secondary);
+    font-size: 20px;
+    font-weight: 400;
+  }
+
+  /* 2. Dedicated Mobile Hero Experience */
+  .pm-knoll-hero {
+    margin-bottom: 0;
+    background-color: #141416;
+  }
+  .pm-knoll-hero__stage {
+    aspect-ratio: 4 / 3;
+    min-height: 290px;
+  }
+  .pm-knoll-mobile-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px 4px;
+    background-color: #141416;
+  }
+  .pm-knoll-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .pm-knoll-dot.is-active {
+    border-color: #ffffff;
+    transform: scale(1.25);
+  }
+  .pm-knoll-hero__actions {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    padding: 12px 16px 22px;
+    background-color: #141416;
+  }
+  .pm-knoll-hero__actions .pm-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+  .pm-knoll-hero__actions .pm-hero-pill {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 12px;
+    font-size: 13.5px;
+  }
+  .pm-knoll-hero__actions .pm-hero-pill:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* 3. Mobile Med Store Showcase, Pillars & Swipeable Best Sellers */
+  .pm-keynote {
+    padding: 36px 0 44px !important;
+  }
+  .pm-medstore-showcase {
+    flex-direction: column;
+    min-height: 0;
+    border-radius: 20px;
+  }
+  .pm-medstore-showcase__img {
+    position: relative;
+    height: 215px;
+    object-position: center 22%;
+  }
+  .pm-medstore-showcase__card {
+    margin: 0;
+    padding: 22px 18px;
+    max-width: none;
+    width: 100%;
+    border-radius: 0;
+    border: none;
+    background: #161617;
+  }
+  .pm-medstore-showcase__card .pm-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pm-medstore-showcase__card .pm-cta-row .pm-btn {
+    width: 100%;
+    text-align: center;
+  }
+  .pm-medstore-showcase__card .pm-cta-row .pm-btn:first-child {
+    grid-column: 1 / -1;
+  }
+  .pm-medstore-pillars {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 10px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .pm-medstore-pillars::-webkit-scrollbar {
+    display: none;
+  }
+  .pm-medstore-pillar {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+    padding: 14px 16px;
+  }
+
+  /* Swipeable Best Sellers carousel on Home */
+  .pm-keynote .pm-grid-3 {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .pm-keynote .pm-grid-3::-webkit-scrollbar {
+    display: none;
+  }
+  .pm-keynote .pm-grid-3 > .pm-bestseller-card {
+    flex: 0 0 76%;
+    scroll-snap-align: start;
+    padding: 14px !important;
+  }
+  .pm-keynote .pm-grid-3 > .pm-bestseller-card .pm-product-card__media {
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  /* 4. Tighter Subsidiary Spotlights & Swipeable PodGuide */
+  .pm-keynote--dark-stage {
+    padding: 44px 16px 0 !important;
+  }
+  .pm-spotlight {
+    padding: 44px 0;
+  }
+  .pm-spotlight__media {
+    aspect-ratio: 16 / 10;
+  }
+  .pm-podguide-band {
+    padding: 52px 0;
+  }
+  .pm-podguide-band .pm-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .pm-podguide-band .pm-cta-row .pm-btn {
+    width: 100%;
+    text-align: center;
+    padding: 11px 12px;
+    font-size: 13.5px;
+  }
+  .pm-podguide-band .pm-cta-row .pm-btn:first-child {
+    grid-column: 1 / -1;
+  }
+  .pm-podguide-cards {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .pm-podguide-cards::-webkit-scrollbar {
+    display: none;
+  }
+  .pm-podguide-card {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+    padding: 20px;
+  }
+  .pm-stat-strip {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  /* 5. Store (/podmerch) Mobile Polish */
+  .pm-store-hero__slide {
+    min-height: 410px;
+  }
+  .pm-store-hero__scrim {
+    padding: 28px 0 64px;
+  }
+  .pm-store-hero__arrow {
+    top: auto;
+    bottom: 14px;
+    transform: none;
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  .pm-store-hero__arrow--prev {
+    left: auto;
+    right: 58px;
+  }
+  .pm-store-hero__arrow--next {
+    right: 16px;
+  }
+  .pm-store-hero__dots {
+    left: 18px;
+    bottom: 24px;
+    transform: none;
+  }
+  .pm-store-top-nav__track {
+    scroll-snap-type: x proximity;
+    padding-right: 28px;
+  }
+  #pmStoreCatalog .pm-grid-3,
+  #pmStoreCatalog .pm-grid-4,
+  .pm-store-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #pmStoreCatalog .pm-product-card,
+  .pm-store-grid .pm-product-card {
+    padding: 10px !important;
+  }
+  #pmStoreCatalog .pm-product-card h4,
+  .pm-store-grid .pm-product-card h4 {
+    font-size: 13.5px !important;
+  }
+  #pmStoreCatalog .pm-product-card .pm-btn-sm {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  /* 6. Events (/podevents) Mobile Polish */
+  .pm-events-hero__grid > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .pm-events-search {
+    flex-wrap: wrap;
+    border-radius: 16px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .pm-events-search input {
+    min-width: 0;
+    flex: 1 1 calc(100% - 28px);
+    font-size: 14px;
+  }
+  .pm-events-search .pm-btn {
+    width: 100%;
+    text-align: center;
+  }
+  .pm-pill-group,
+  .pm-events-utility__inner,
+  .pm-cal__filters {
+    display: flex;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pm-pill-group::-webkit-scrollbar,
+  .pm-events-utility__inner::-webkit-scrollbar,
+  .pm-cal__filters::-webkit-scrollbar {
+    display: none;
+  }
+  .pm-pill-group > *,
+  .pm-events-utility__inner > *,
+  .pm-cal__filters > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .pm-event-card .pm-card__meta {
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .pm-event-card .pm-card__meta strong {
+    white-space: nowrap;
+    margin-left: auto;
+  }
+  .pm-cal__cell {
+    min-height: 48px !important;
+    padding: 4px !important;
+    text-align: center;
+  }
+  .pm-cal__ev,
+  .pm-cal__pill {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    width: 7px !important;
+    height: 7px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    margin: 3px auto 0 !important;
+    display: block !important;
+  }
+}
