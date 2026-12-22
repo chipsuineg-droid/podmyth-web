@@ -1,0 +1,33 @@
+{% extends "admin.base.html" %}
+{% block title %}PodAI Early Access Waitlist{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/PodAI-Waitlist{% endblock %}
+
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+<div class="container" style="padding: 20px;">
+  <h2>PodAI Early Access Waitlist ({{ entries|length }})</h2>
+
+  <div class="table container">
+    <table id="Books">
+      <caption>Waitlist Signups</caption>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Interest</th>
+        <th>Joined</th>
+      </tr>
+      {% for entry in entries %}
+      <tr>
+        <td>{{ entry.full_name }}</td>
+        <td>{{ entry.email }}</td>
+        <td>{{ entry.role }}</td>
+        <td>{{ entry.interest or '-' }}</td>
+        <td>{{ entry.date_joined }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

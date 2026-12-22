@@ -1,59 +1,44 @@
 {% extends "base.html" %}
-{% block title %}The Team{% endblock %}
+{% block title %}Leadership &amp; Team | PodMyth{% endblock %}
+
 {% block page %}
-<style>
-    .container{
-        padding-left: 70px;
-        margin-top: 5px;
-        border-radius: 10px;
-       
-    }
+<section class="pm-store-header" style="padding-bottom:28px;">
+  <div class="pm-container--wide">
+    <span class="pm-eyebrow">Leadership &amp; Studio</span>
+    <h1 class="pm-store-header__title">
+      The Team. <span>Clinicians, engineers, and storytellers.</span>
+    </h1>
+  </div>
+</section>
 
-    @media (max-width: 950px) {
-         .container{
-            padding-left: 40px;
-            width: 100%;
-         }
-    }
-        body {
-            background: url("{{ url_for('static', filename='img/contactTeam.jpg') }}") no-repeat center center fixed;
-            background-size: cover;
-            overflow: auto; /* Allows scrolling */
-            
-            /* Fading effect */
-            position: relative;
-            min-height: 100vh; /* Ensures body is at least full screen height */
-        }
-
-        body::before {
-            content: "";
-            position: fixed; /* Ensures the faded overlay stays in place */
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5); /* Adjust opacity for fading */
-            z-index: -1;
-        }
-</style>
-<div style="display: flex; flex-direction: column; padding-top: 90px; justify-content: center; align-content: center; align-items: center; margin-top: 5px; width:100%;  border-radius: 10px;">
-<div class="container">
-    <p align='center' style = "color:#e70000; font-size: 3rem; margin-top: -25px;">The Team</p>
-        <div class="row" style="padding-left: 28px; padding-right: 10px;">
-            {% if Team %}
-                {% for member in Team %}
-                    <div class="col-md-3" style="height:400px; margin-bottom: 20px; margin-left: -22px; margin-right: 0px;">
-                        <img src="{{ url_for('static', filename='team/'+ member.image ) }}" alt="Team Member 1" style="width: 100%; height: 100%; border-radius: 3px;">
-                        <a href="#" style="text-decoration: none; color: black;">
-                            <div style="text-align: center; margin-top: -60%; color: white;">
-                                <p style="font-size:2.3rem; line-height: 0.8; text-shadow: 2px 2px 4px rgb(0, 0, 0);">{{ member.name }} {{ member.surname }}</p>
-                                <p style="font-size:1.3rem; line-height: 0.8; text-shadow: 2px 2px 4px rgb(8, 8, 8);">{{member.position}}</p>
-                            </div>                  
-                        </a>
-                    </div>
-                {% endfor %}
+<section style="padding: 8px 0 80px;">
+  <div class="pm-container--wide">
+    {% if Team %}
+      <div class="pm-grid-4">
+        {% for member in Team %}
+        <article class="pm-card pm-reveal">
+          <div class="pm-card__media pm-card__media--portrait">
+            {% if member.image and member.image != 'default.png' %}
+              <img src="{{ url_for('static', filename='team/' + member.image) }}" alt="{{ member.name }} {{ member.surname }}" />
+            {% else %}
+              <img src="{{ url_for('static', filename='img/default.png') }}" alt="{{ member.name }} {{ member.surname }}" />
             {% endif %}
-        </div>
-    </div>
-</div>
+          </div>
+          <div class="pm-card__body" style="padding:18px 20px;">
+            <h2 class="pm-card__title" style="font-size:18px;">{{ member.name }} {{ member.surname }}</h2>
+            <p class="pm-card__text" style="margin-top:4px; color:var(--accent-blue); font-weight:500;">{{ member.position }}</p>
+            {% if member.biography and member.biography != 'null' and member.biography|string != 'nan' %}
+              <p class="pm-card__text" style="font-size:13px;">{{ member.biography }}</p>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pm-card" style="padding:48px; text-align:center;">
+        <h2 class="pm-card__title">Team directory coming soon.</h2>
+      </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

@@ -1,94 +1,287 @@
-{% extends "podmerchDesign.html"%}
-{% block title%}PodMech{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ merchandise.name }} | Store | PodMyth{% endblock %}
+{% block body_class %}pm-page-white{% endblock %}
+
 {% block page %}
-<link rel="stylesheet" href="{{ url_for('static', filename="css/merch.css") }}">
+<!-- Sticky 52px Apple Product Sub-Nav -->
+<div class="pm-product-subnav">
+  <div class="pm-product-subnav__inner">
+    <div class="pm-breadcrumb">
+      <a href="/podmerch">Store</a>
+      <span aria-hidden="true">&rsaquo;</span>
+      <a href="/podmerch#{{ product_meta.department }}">{{ product_meta.department_label }}</a>
+      <span aria-hidden="true">&rsaquo;</span>
+      <strong style="font-weight:600; color:#1d1d1f;">{{ merchandise.name }}</strong>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px;">
+      <span id="pmSubnavPrice" style="font-size:15px; font-weight:600; color:#1d1d1f;">${{ "%.2f"|format(merchandise.price) }}</span>
+      <a href="/podmerch" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Store</a>
+    </div>
+  </div>
+</div>
 
-<div class="product container">
-    <div class="left">
-        <div class="main image">
-            <img class="mainImage" id="advert-image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + merchandise.primaryImage )}}" >
-        </div>
-        <div class="sample images row" align="center" style="font-size: 30px; color: white;">
-            Samples
-            <p>
-                {% for image in merchandise.images %}
-                    <img class="sample image" src="{{ url_for('static', filename='podmerch/' +merchandise.foldername + '/' + image)}}" style=" margin: 4px;" onclick="changeProfileImage(this)" >
-                {% endfor %}    
-            <p>
-        </div>
+<!-- Pure White Configurator Stage -->
+<section style="padding: 40px 24px 80px; background:#ffffff;">
+  <div class="pm-configurator">
+    <!-- Left: Sticky #f5f5f7 Gallery Stage -->
+    <div class="pm-gallery-stage">
+      <img id="pmMainProductImg" class="pm-gallery-stage__main" src="{{ primary_src }}" alt="{{ merchandise.name }}" onerror="this.src='/static/img/default.png'" />
+
+      <div class="pm-gallery-thumbs" id="pmGalleryThumbs" {% if not (gallery_srcs and gallery_srcs|length > 1) %}style="display:none;"{% endif %}>
+        {% for gsrc in gallery_srcs %}
+          <img class="pm-gallery-thumb {% if loop.first %}is-active{% endif %}"
+               src="{{ gsrc }}"
+               alt="{{ merchandise.name }} view {{ loop.index }}"
+               onerror="this.src='/static/img/default.png'" />
+        {% endfor %}
+      </div>
     </div>
-    <div class="right">
-        <div>
-            <h2>Product</h2>
-            <p style="padding-left: 40px;">{{ merchandise.name }}</p>
-            <h2>Description</h2></br>
-            <p style="padding-left: 40px;">
-                {{merchandise.description}}
-            </p>
-            <h2>Care Label</h2></br>
-            <p style="padding-left: 40px;">
-                {{merchandise.carelabel}}
-            </p>
-            <h2>Available Sizes</h2>
-            <p>
-                <b>{% for size in merchandise.sizes %}
-                            {{ size }} {{ " " }}
-                        {% endfor %}
-                </b>
-            </p>  
-            <h2>Price</h2>
-            <p class="price">
-                <b>${{merchandise.price}}</b>
-            </p>
+
+    <!-- Right: Apple Step-by-Step Configurator -->
+    <div>
+      <span class="pm-eyebrow">{{ product_meta.department_label }} &middot; {{ product_meta.subcategory }} &middot; {{ product_meta.fabric_badge }}</span>
+      <h1 style="margin:4px 0 8px; font-size:clamp(1.9rem, 3.4vw, 2.55rem); font-weight:600; letter-spacing:-0.03em; line-height:1.08;">
+        {{ merchandise.name }}
+      </h1>
+      <p id="pmLivePrice" data-base-price="{{ merchandise.price }}" style="margin:0 0 26px; font-size:17px; color:var(--ink-secondary);">
+        From ${{ "%.2f"|format(merchandise.price) }}
+      </p>
+
+      <form action="/podmerch/add_to_cart/{{ merchandise.id }}" method="POST">
+        {% if product_meta.colors %}
+        <div style="margin-bottom:30px;">
+          <h2 class="pm-step-heading">
+            Colour. <span>{{ product_meta.colors|length }} shade{% if product_meta.colors|length != 1 %}s{% endif %}.</span>
+          </h2>
+          <div style="font-size:13px; font-weight:500; color:#1d1d1f; margin-bottom:6px;">
+            Selected: <span id="pmColorLabel" style="color:var(--ink-secondary);">{{ selected_color.name }}</span>
+          </div>
+          <input type="hidden" name="color" id="pmSelectedColor" value="{{ selected_color.name }}" required />
+          <div class="pm-swatch-circle-row {% if product_meta.colors|length > 16 %}pm-swatch-circle-row--compact{% endif %}">
+            {% for col in product_meta.colors %}
+            {% set is_curr = (col.slug == selected_color.slug) %}
+            <button type="button"
+                    class="pm-swatch-circle {% if product_meta.colors|length > 16 %}pm-swatch-circle--compact{% endif %} {% if is_curr %}is-selected{% endif %}"
+                    data-color="{{ col.name }}"
+                    data-color-slug="{{ col.slug }}"
+                    {% if col.image_url %}data-color-img="{{ col.image_url }}"{% endif %}
+                    data-color-gallery='{{ (col.gallery_urls or ([col.image_url] if col.image_url else []))|tojson }}'
+                    aria-label="{{ col.name }}"
+                    title="{{ col.name }}"
+                    aria-pressed="{{ 'true' if is_curr else 'false' }}">
+              {% if col.image_url and product_meta.subcategory_slug == 'printed-tops' %}
+                <span class="pm-swatch-circle__fill" style="background-image:url('{{ col.image_url }}'); background-size:cover; background-position:center;"></span>
+              {% else %}
+                <span class="pm-swatch-circle__fill" style="background-color:{{ col.hex }};"></span>
+              {% endif %}
+            </button>
+            {% endfor %}
+          </div>
         </div>
-        <div class = "order">
-            <span >
-                <input type="Button" id ="btn" class="btn" value="Select Product" onclick="openForm()">
-                <form class="form" id="form" action="/podmerch/add_to_cart/{{ merchandise.id }}" method="POST">
-                    <i><i>Info:</i>You can enter multiple sizes specifying how many you want. e.g 3 XL</i>
-                    <input type="Text" name="quantity" placeholder="Enter number of items here." required>
-                    <input type="Text" name="size" placeholder="Enter the size here" required>
-                    <input class="btn" type="Submit" value="Add to Cart">
-                </form>
-            </span>
+        {% endif %}
+
+        {% set clean_sizes = merchandise.sizes if merchandise.sizes else ['One Size'] %}
+        {% if product_meta.is_scrub_set %}
+        <div style="margin-bottom:30px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+            <h2 class="pm-step-heading" style="margin:0;">Size. <span>Pick Top &amp; Pants separately.</span></h2>
+            <button type="button" class="pm-link-arrow" style="background:none; border:none; padding:0; font-size:13px; font-weight:600;" data-open-size-guide>Size Guide &rsaquo;</button>
+          </div>
+          <input type="hidden" name="size" id="pmSelectedSize" value="Top {{ clean_sizes[0]|trim }} / Pants {{ clean_sizes[0]|trim }}" required />
+          <input type="hidden" name="top_size" id="pmSelectedTopSize" value="{{ clean_sizes[0]|trim }}" />
+          <input type="hidden" name="pants_size" id="pmSelectedPantsSize" value="{{ clean_sizes[0]|trim }}" />
+
+          <div style="font-size:13px; font-weight:600; color:#1d1d1f; margin-bottom:6px;">Top Size: <span id="pmTopSizeLabel" style="color:var(--ink-secondary);">{{ clean_sizes[0]|trim }}</span></div>
+          <div class="pm-size-grid pm-size-grid--dense" style="margin-bottom:16px;">
+            {% for sz in clean_sizes %}
+              {% set s = sz|trim %}
+              {% if s %}
+              <button type="button"
+                      class="pm-size-pill {% if loop.first %}is-selected{% endif %}"
+                      data-top-size="{{ s }}"
+                      aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s }}</button>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <div style="font-size:13px; font-weight:600; color:#1d1d1f; margin-bottom:6px;">Pants Size: <span id="pmPantsSizeLabel" style="color:var(--ink-secondary);">{{ clean_sizes[0]|trim }}</span></div>
+          <div class="pm-size-grid pm-size-grid--dense">
+            {% for sz in clean_sizes %}
+              {% set s = sz|trim %}
+              {% if s %}
+              <button type="button"
+                      class="pm-size-pill {% if loop.first %}is-selected{% endif %}"
+                      data-pants-size="{{ s }}"
+                      aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s }}</button>
+              {% endif %}
+            {% endfor %}
+          </div>
         </div>
-    </div>
-</div>
-<div class="label">
-    Similar Products
-</div>
-<div class="row" style="margin-top: 30px; padding: 10px 30px; width: 115%; ">
-    {% if products|length > 0%}
-    {% for product in products %}
-        
-            <div class="card text-center mb-3" style="width: 18rem; margin-right: 40px; border: solid 5px rgb(255, 255, 255); border-radius: 20px; background: url( ' {{ url_for('static', filename= 'podmerch/'+ product['folder'] + product['image']) }}'); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; " >
-                <a href="/podmerch/product/{{ product['link'] }}" style="text-decoration: none; color: white;">
-                    <div class="card-body" style=" max-width: 16rem;" align="left">
-                        <div style="width: 100%; height:240px; border-radius: 20px; margin-top: -10px; background:transparent;"></div>
-                        <p><b style = "max-width: 45%; text-shadow: 2px 2px 4px rgb(8, 8, 8);">{{ product['name'] }}</b><b style="margin-left: 45%; text-shadow: 2px 2px 4px rgb(8, 8, 8);" >Price</b></p>
-                        <div style="border: 2px solid rgb(255, 255, 255); margin-top: -15px; width: 100%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.5);"></div>
-                        <p><b style="margin-left: 65%; text-shadow: 5px 5px 8px rgb(8, 8, 8);" > ${{ product['price'] }} </b></p>
-                    </div>
-                </a>
+        {% else %}
+        <div style="margin-bottom:30px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+            <h2 class="pm-step-heading" style="margin:0;">Size. <span>Choose your fit.</span></h2>
+            {% if product_meta.department in ['tanc', 'scrublab'] %}
+              <button type="button" class="pm-link-arrow" style="background:none; border:none; padding:0; font-size:13px; font-weight:600;" data-open-size-guide>Size Guide &rsaquo;</button>
+            {% endif %}
+          </div>
+          <input type="hidden" name="size" id="pmSelectedSize" value="{{ clean_sizes[0]|trim }}" required />
+          <div class="pm-size-grid {% if clean_sizes|length > 8 %}pm-size-grid--dense{% endif %}">
+            {% for sz in clean_sizes %}
+              {% set s = sz|trim %}
+              {% if s %}
+              <button type="button"
+                      class="pm-size-pill {% if loop.first %}is-selected{% endif %}"
+                      data-size="{{ s }}"
+                      aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s }}</button>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if product_meta.sizing_note %}
+        <div class="pm-size-note">
+          {{ product_meta.sizing_note }}
+        </div>
+        {% endif %}
+
+        {% if product_meta.supports_embroidery %}
+        <div style="margin-bottom:30px;">
+          <h2 class="pm-step-heading">Personalization. <span>Make it yours.</span></h2>
+          <input type="checkbox" id="pmEmbroideryCheck" name="embroidery_enabled" value="1"
+                 style="position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;" />
+          <div class="pm-choice-stack">
+            <button type="button" class="pm-choice-card is-selected" data-embroidery-choice="no" aria-pressed="true">
+              <div>
+                <div style="font-size:15px; font-weight:600;">No embroidery</div>
+                <div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">Standard clean clinical finish.</div>
+              </div>
+              <span style="font-size:14px; color:var(--ink-secondary); font-weight:500;">Included</span>
+            </button>
+
+            <button type="button" class="pm-choice-card" data-embroidery-choice="yes" aria-pressed="false">
+              <div>
+                <div style="font-size:15px; font-weight:600;">Custom name embroidery</div>
+                <div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">Stitched on upper chest pocket. Up to 40 characters.</div>
+              </div>
+              <span style="font-size:14px; color:var(--ink-primary); font-weight:600;">+$3.00</span>
+            </button>
+          </div>
+
+          <div id="pmEmbroideryFields" style="display:none; margin-top:12px;">
+            <input type="text" name="embroidery_text" maxlength="40" class="pm-input" placeholder="e.g. Dr. T. Moyo / Medical Student" />
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Apple Summary Box -->
+        <div class="pm-buy-summary">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+            <div>
+              <div style="font-size:13px; color:var(--ink-secondary);">Your total</div>
+              <div id="pmSummaryTotal" style="font-size:28px; font-weight:600; letter-spacing:-0.025em; color:#1d1d1f;">
+                ${{ "%.2f"|format(merchandise.price) }}
+              </div>
             </div>
-        
-    {% endfor %}
-    {% endif %}
-    
+
+            <div class="pm-qty-stepper">
+              <button type="button" id="pmQtyMinus" aria-label="Decrease quantity">&minus;</button>
+              <input type="number" id="pmQtyInput" name="quantity" value="1" min="1" required />
+              <button type="button" id="pmQtyPlus" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <button type="submit" class="pm-btn pm-btn-primary" style="width:100%; border-radius:12px; padding:15px 24px; font-size:16px; font-weight:500;">
+            Add to Bag
+          </button>
+
+          <div style="text-align:center; margin-top:14px;">
+            <a href="/podmerch/order" class="pm-link-arrow" style="font-size:14px;">Review Bag &amp; Checkout &rsaquo;</a>
+          </div>
+
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle); font-size:12px; color:var(--ink-secondary); line-height:1.5;">
+            Free Harare pickup &middot; Harare delivery $3 &middot; Zimbabwe courier $7
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hairline-Separated Details & Care Section -->
+  <div style="max-width:1160px; margin:64px auto 0; padding-top:44px; border-top:1px solid var(--border-subtle);">
+    <div class="pm-grid-2" style="gap:44px;">
+      <div>
+        <h3 style="margin:0 0 10px; font-size:19px; font-weight:600; letter-spacing:-0.02em;">Product Details</h3>
+        <p style="margin:0; font-size:15px; color:var(--ink-secondary); line-height:1.65;">{{ merchandise.description }}</p>
+      </div>
+      <div>
+        <h3 style="margin:0 0 10px; font-size:19px; font-weight:600; letter-spacing:-0.02em;">Care Instructions</h3>
+        <p style="margin:0; font-size:15px; color:var(--ink-secondary); line-height:1.65;">{{ merchandise.carelabel }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Official TANC Comparative Size Guide Modal -->
+<div class="pm-modal-backdrop" id="pmSizeGuideModal" role="dialog" aria-modal="true" aria-labelledby="pmSizeGuideTitle">
+  <div class="pm-modal" style="max-width:740px;">
+    <button type="button" class="pm-modal__close" id="pmSizeGuideClose" aria-label="Close">&times;</button>
+    <span class="pm-eyebrow">Official TANC Fit Reference</span>
+    <h2 id="pmSizeGuideTitle" style="margin:4px 0 6px; font-size:22px; font-weight:600;">TANC Comparative Sizing Guide</h2>
+    <p style="margin:0 0 18px; font-size:13.5px; color:var(--ink-secondary); line-height:1.55;">
+      {{ comparative_sizes.note }}
+    </p>
+    <div style="overflow-x:auto;">
+      <table class="pm-size-table">
+        <thead>
+          <tr>
+            {% for hdr in comparative_sizes.headers %}
+              <th>{{ hdr or "Fit Range" }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in comparative_sizes.rows %}
+          <tr>
+            <td><strong>{{ row.label }}</strong></td>
+            {% for cell in row.cells %}
+              <td>{{ cell or " " }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+      <a href="/podmerch/size-guide" class="pm-btn pm-btn-outline pm-btn-sm">Browse All 36 Garment Size Charts &rsaquo;</a>
+    </div>
+  </div>
 </div>
-<div style="margin-bottom:20px; width: 80%; min-height: 140px; flex: wrap; border-radius: 20px; color: rgb(218, 218, 218); background-color:rgb(95, 93, 93); border-radius: 20px; font-size: 4vh; padding: 25px">
-    Explore Our New Collection of Pod<span style="color: #e70000;">Merch...</span>
-</div>
 
-
-<Script>
-    function openForm(){
-        document.getElementById("form").style.display = "block";
-        document.getElementById("btn").style.display = "none";
-    }
-
-    function changeProfileImage(clickedImage) {
-        document.getElementById("advert-image").src = clickedImage.src;
-    }
-</script>
+{% if products %}
+<!-- Full-Bleed #f5f5f7 Related Store Shelf -->
+<section style="background:var(--bg-canvas); padding:64px 0 80px; border-top:1px solid var(--border-subtle);">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading">Complete the uniform. <span>More from {{ product_meta.department_label }}.</span></h2>
+    <div class="pm-grid-4">
+      {% for item in products %}
+        <a href="/podmerch/product/{{ item.link }}" class="pm-store-card">
+          <div class="pm-store-card__media">
+            <img src="{{ item.image_src }}" alt="{{ item.name }}" onerror="this.src='/static/img/default.png'" />
+          </div>
+          <div class="pm-store-card__body" style="padding:18px 20px;">
+            <span class="pm-eyebrow">{{ item.department_label }} &middot; {{ item.subcategory }}</span>
+            <h3 class="pm-card__title" style="font-size:17px;">{{ item.name }}</h3>
+            <div class="pm-card__meta">
+              <strong>${{ "%.2f"|format(item.price) }}</strong>
+              <span class="pm-link-arrow" style="font-size:13px;">Configure &rsaquo;</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

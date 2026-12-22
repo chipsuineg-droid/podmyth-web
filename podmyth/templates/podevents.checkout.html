@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Checkout | {{ event.title }} | PodEvents | PodMyth{% endblock %}
+{% block body_class %}pm-page-white{% endblock %}
+
+{% block page %}
+<section style="padding: 44px 24px 88px; background:#ffffff;">
+  <div class="pm-container--wide" style="max-width:1120px;">
+    <div style="margin-bottom:24px;">
+      <a href="/podevents/event/{{ event.id }}" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Back to {{ event.title }}</a>
+    </div>
+
+    <!-- SahwiGate 3-Step Checkout Progress Bar -->
+    <div class="pm-steps" aria-label="Checkout Progress">
+      <div class="pm-step is-active">1. Your Details</div>
+      <div class="pm-step">2. Payment Method</div>
+      <div class="pm-step">3. Digital Tickets</div>
+    </div>
+
+    <div class="pm-configurator" style="grid-template-columns:1.1fr 0.9fr; gap:44px;">
+      <!-- Left: Attendee Details, Tier Adjuster, Payment Method & Promo Code -->
+      <div>
+        <h1 style="margin:0 0 6px; font-size:clamp(1.9rem, 3.2vw, 2.5rem); font-weight:600; letter-spacing:-0.03em;">
+          Guest &amp; Member Ticket Checkout
+        </h1>
+        <p style="margin:0 0 28px; font-size:15px; color:var(--ink-secondary);">
+          No account required. Your verified digital gate pass and barcode are issued immediately.
+        </p>
+
+        <form id="pmTicketCheckoutForm"
+              action="/podevents/book/{{ event.id }}"
+              method="POST"
+              data-base-price="{{ base_price }}">
+
+          <div class="pm-grid-2">
+            <div class="pm-form-group">
+              <label for="chkTier">Ticket Tier</label>
+              <select id="chkTier" name="tier" class="pm-select">
+                {% for t in tiers %}
+                  <option value="{{ t.key }}"
+                          data-tier-price="{{ t.price }}"
+                          {% if t.key == selected_tier %}selected{% endif %}>
+                    {{ t.label }} ({% if t.price == 0 %}Free{% else %}${{ "%.2f"|format(t.price) }}{% endif %})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="pm-form-group">
+              <label for="chkQty">Quantity</label>
+              <input id="chkQty" type="number" name="quantity" class="pm-input" value="{{ quantity }}" min="1" max="20" required />
+            </div>
+          </div>
+
+          <div class="pm-form-group">
+            <label for="chkName">Full Name *</label>
+            <input id="chkName" type="text" name="full_name" class="pm-input" value="{{ current_user.username if current_user.is_authenticated else '' }}" placeholder="e.g. Dr. Tatenda Moyo" required />
+          </div>
+
+          <div class="pm-grid-2">
+            <div class="pm-form-group">
+              <label for="chkEmail">Email Address *</label>
+              <input id="chkEmail" type="email" name="email" class="pm-input" value="{{ current_user.email if current_user.is_authenticated else '' }}" placeholder="you@example.com" required />
+            </div>
+            <div class="pm-form-group">
+              <label for="chkPhone">WhatsApp Number *</label>
+              <input id="chkPhone" type="tel" name="phone" class="pm-input" value="{{ current_user.phone if current_user.is_authenticated else '' }}" placeholder="+263 77 ..." required />
+            </div>
+          </div>
+
+          <!-- Zimbabwe Local Payment Method Selector -->
+          <div style="margin:26px 0 24px;">
+            <h2 class="pm-step-heading">Payment Method.</h2>
+            <input type="hidden" name="payment_method" id="pmSelectedPayment" value="{{ payment_methods[0].name }}" required />
+            <div class="pm-choice-stack">
+              {% for pm in payment_methods %}
+              <button type="button"
+                      class="pm-choice-card {% if loop.first %}is-selected{% endif %}"
+                      data-payment-choice="{{ pm.name }}"
+                      aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                <div>
+                  <div style="font-size:15px; font-weight:600;">{{ pm.name }}</div>
+                  <div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">{{ pm.note }}</div>
+                </div>
+                <span class="pm-choice-indicator" style="font-size:12px; font-weight:600; color:var(--accent-blue);">{% if loop.first %}Selected{% endif %}</span>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Promo / Voucher Code -->
+          <div style="margin-bottom:26px;">
+            <label for="pmPromoInput" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">
+              Promo or Voucher Code (Optional)
+            </label>
+            <div style="display:flex; gap:10px;">
+              <input id="pmPromoInput" type="text" name="promo_code" class="pm-input" placeholder="Try PODMYTH10 or STUDENT10" />
+              <button type="button" id="pmApplyPromoBtn" class="pm-btn pm-btn-outline">Apply</button>
+            </div>
+            <div id="pmPromoFeedback" style="margin-top:6px; font-size:12px; color:var(--ink-secondary);">
+              Verified codes give 10% off ticket totals.
+            </div>
+          </div>
+
+          <button type="submit" class="pm-btn pm-btn-primary" style="width:100%; border-radius:12px; padding:15px 24px; font-size:16px;">
+            Issue Verified Digital Ticket
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Sticky Apple Summary Box -->
+      <div style="position:sticky; top:84px; background:var(--bg-canvas); border-radius:18px; padding:26px;">
+        <div style="display:flex; gap:14px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--border-subtle);">
+          <img src="{{ event.image | event_img }}" alt="{{ event.title }}" onerror="this.src='/static/img/team.jpg'" style="width:76px; height:76px; border-radius:12px; object-fit:cover; flex-shrink:0;" />
+          <div>
+            <span class="pm-eyebrow" style="margin-bottom:2px;">{{ event.category }}</span>
+            <div style="font-size:17px; font-weight:600; line-height:1.25;">{{ event.title }}</div>
+            <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:4px;">{{ event.event_date }} &middot; {{ event.location }}</div>
+          </div>
+        </div>
+
+        <div style="padding:18px 0; display:flex; flex-direction:column; gap:10px; font-size:14px;">
+          <div style="display:flex; justify-content:space-between; color:var(--ink-secondary);">
+            <span id="pmSumTierLabel">{{ selected_tier }} &times; {{ quantity }}</span>
+            <span id="pmSumSubtotal">${{ "%.2f"|format(subtotal) }}</span>
+          </div>
+          <div id="pmSumDiscountRow" style="display:none; justify-content:space-between; color:#136f3a; font-weight:500;">
+            <span>Promo Discount (10%)</span>
+            <span id="pmSumDiscount">-$0.00</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid var(--border-subtle); font-size:22px; font-weight:600;">
+            <span>Total</span>
+            <span id="pmSumTotal">{% if subtotal == 0 %}Free{% else %}${{ "%.2f"|format(subtotal) }}{% endif %}</span>
+          </div>
+        </div>
+
+        <div style="padding-top:14px; border-top:1px solid var(--border-subtle); font-size:12.5px; color:var(--ink-secondary);">
+          <a href="/podevents/lookup" class="pm-link-arrow" style="font-size:12.5px;">Find or verify an existing ticket &rsaquo;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

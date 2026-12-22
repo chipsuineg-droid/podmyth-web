@@ -147,3 +147,96 @@ class Messages(db.Model):
         date_added = db.Column(db.DateTime, nullable=False,default=db.func.now())
         is_read = db.Column(db.Boolean, default=False)
         # Define any additional fields or relationships as needed
+
+
+class Event(db.Model):
+    __tablename__ = "events"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(180), nullable=False)
+    subtitle = db.Column(db.String(240), nullable=True)
+    category = db.Column(db.String(80), nullable=False, default="Summit")
+    description = db.Column(db.Text, nullable=False)
+    event_date = db.Column(db.String(100), nullable=False)
+    location = db.Column(db.String(180), nullable=False)
+    price = db.Column(db.String(60), nullable=False, default="Free")
+    status = db.Column(db.String(40), nullable=False, default="Upcoming")
+    image = db.Column(db.String(180), nullable=False, default="contactTeam.jpg")
+    is_featured = db.Column(db.Boolean, default=False)
+    date_created = db.Column(db.DateTime, default=db.func.now())
+
+
+class EventRegistration(db.Model):
+    __tablename__ = "event_registrations"
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False)
+    full_name = db.Column(db.String(150), nullable=False)
+    email = db.Column(db.String(150), nullable=False)
+    phone = db.Column(db.String(60), nullable=True)
+    organization = db.Column(db.String(150), nullable=True)
+    date_registered = db.Column(db.DateTime, default=db.func.now())
+
+
+class PodAIWaitlist(db.Model):
+    __tablename__ = "podai_waitlist"
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String(150), nullable=False)
+    email = db.Column(db.String(150), nullable=False, unique=True)
+    role = db.Column(db.String(100), nullable=False, default="Medical Student")
+    interest = db.Column(db.Text, nullable=True)
+    date_joined = db.Column(db.DateTime, default=db.func.now())
+
+
+class TicketBooking(db.Model):
+    __tablename__ = "ticket_bookings"
+    id = db.Column(db.Integer, primary_key=True)
+    ticket_code = db.Column(db.String(40), unique=True, nullable=False)
+    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False)
+    full_name = db.Column(db.String(150), nullable=False)
+    email = db.Column(db.String(150), nullable=False)
+    phone = db.Column(db.String(60), nullable=False)
+    tier = db.Column(db.String(60), nullable=False, default="General")
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    unit_price = db.Column(db.Float, nullable=False, default=0.0)
+    total_price = db.Column(db.Float, nullable=False, default=0.0)
+    status = db.Column(db.String(40), nullable=False, default="Reserved")
+    date_booked = db.Column(db.DateTime, default=db.func.now())
+
+
+class ServiceInquiry(db.Model):
+    __tablename__ = "service_inquiries"
+    id = db.Column(db.Integer, primary_key=True)
+    division = db.Column(db.String(80), nullable=False)
+    full_name = db.Column(db.String(150), nullable=False)
+    email = db.Column(db.String(150), nullable=False)
+    phone = db.Column(db.String(60), nullable=True)
+    organization = db.Column(db.String(150), nullable=True)
+    topic = db.Column(db.String(200), nullable=True)
+    details = db.Column(db.Text, nullable=False)
+    date_submitted = db.Column(db.DateTime, default=db.func.now())
+
+
+class OrderDetail(db.Model):
+    __tablename__ = "order_details"
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey("orders.id"), nullable=False)
+    order_ref = db.Column(db.String(40), unique=True, nullable=False)
+    customer_name = db.Column(db.String(150), nullable=False)
+    customer_email = db.Column(db.String(150), nullable=False)
+    customer_phone = db.Column(db.String(60), nullable=False)
+    delivery_method = db.Column(db.String(80), nullable=False, default="Harare Pickup")
+    delivery_address = db.Column(db.String(240), nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+
+
+class TicketMeta(db.Model):
+    __tablename__ = "ticket_meta"
+    id = db.Column(db.Integer, primary_key=True)
+    booking_id = db.Column(
+        db.Integer,
+        db.ForeignKey("ticket_bookings.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    payment_method = db.Column(db.String(60), nullable=False, default="EcoCash")
+    promo_code = db.Column(db.String(40), nullable=True)
+    discount_amount = db.Column(db.Float, nullable=False, default=0.0)
+

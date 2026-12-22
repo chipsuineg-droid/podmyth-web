@@ -1,63 +1,115 @@
 {% extends "base.html" %}
-{%block title %}Subsidiaries{% endblock %}
+{% block title %}Subsidiaries | PodMyth Holdings{% endblock %}
+
 {% block page %}
+<section class="pm-store-header" style="padding-bottom:28px;">
+  <div class="pm-container--wide">
+    <span class="pm-eyebrow">PodMyth Group</span>
+    <h1 class="pm-store-header__title">
+      Our Subsidiaries. <span>Eight divisions under PodMyth Holdings.</span>
+    </h1>
+  </div>
+</section>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/subs.css') }}">
-    <div class="container text-center">
-
-        <h1 class="title">Subsidiaries</h1>
-        
-        <div class="row ">
-          <div class="col">
-            <div class="card" style="width: 15rem; border: none; ">
-                <img src="{{ url_for('static', filename='img/Photo 2.jpg')}}" class="card-img-top" alt="..." style="border-radius: 20px">
-                <div class="card-body">
-                  <h5 class="card-title">PodAI</h5>
-                  <a href="#" class="btn btn-primary" style="border-radius: 0px;"></a>
-                </div>
-              </div>
-            </div>
-          <div class="col">
-            <div class="col">
-                <div class="card" style="width: 15rem; border: none;">
-                    <img src="{{ url_for('static', filename='img/Photo 2.jpg')}}" class="card-img-top" alt="..." style="border-radius: 10px">
-                    <div class="card-body">
-                      <h5 class="card-title">PodTech</h5>
-                      <a href="/podtech" class="btn btn-primary"  style="border-radius: 0px; font-weight: border;">SHOP</a>
-                    </div>
-                  </div>
-                </div>
-            </div>
-        <div class="col">
-            <div class="col">
-                <div class="card" style="width: 15rem; border: none;">
-                    <img src="{{ url_for('static', filename='img/Photo 2.jpg')}}" class="card-img-top" alt="..." style="border-radius: 20px">
-                    <div class="card-body">
-                      <h5 class="card-title">PodCast</h5>
-                      <a href="/podcast" class="btn btn-primary" style="border-radius: 0px; ">SUBSCRIBE</a>
-                    </div>
-                  </div>
-                </div>
-          </div>
-
-          <div class="col">
-            <div class="col">
-                <div class="card" style="width: 15rem; border: none;">
-                    <img src="{{ url_for('static', filename='img/Photo 2.jpg')}}" class="card-img-top" alt="..." style="border-radius: 20px;">
-                    <div class="card-body">
-                      <h5 class="card-title">PodMerch</h5>
-                      <a href="/podmerch" class="btn btn-primary" style="border-radius: 0px;">View Merch</a>
-                    </div>
-                  </div>
-                </div>
-          </div>
-
-          
-
-         </div>
+<section style="padding: 8px 0 80px;">
+  <div class="pm-container--wide">
+    <div class="pm-grid-3">
+      <a href="/podcast" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/contactTeam.jpg') }}" alt="PodCast" />
         </div>
-        
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Media</span>
+          <h2 class="pm-card__title">PodCast</h2>
+          <p class="pm-card__text">Flagship medical storytelling show examining clinical topics with practitioners and researchers.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Watch Episodes &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <a href="/podevents" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodEvents" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Events</span>
+          <h2 class="pm-card__title">PodEvents</h2>
+          <p class="pm-card__text">Health innovation hackathons, mentorship summits, live recordings, and outreach gatherings.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Reserve a Seat &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <a href="/podmerch" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/label-img.png') }}" alt="PodMerch" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Store</span>
+          <h2 class="pm-card__title">PodMerch</h2>
+          <p class="pm-card__text">Signature lab coats, clinical gear, and official PodMyth apparel.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Shop Store &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <a href="/podtech" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/tech.avif') }}" alt="PodTech" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Engineering</span>
+          <h2 class="pm-card__title">PodTech</h2>
+          <p class="pm-card__text">Bridging healthcare and software engineering to build practical clinical and student tools.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Explore PodTech &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <a href="/podai" class="pm-card pm-card--dark pm-reveal">
+        <div class="pm-card__body" style="padding:28px;">
+          <span class="pm-eyebrow pm-eyebrow--light">Artificial Intelligence</span>
+          <h2 class="pm-card__title">PodAI</h2>
+          <p class="pm-card__text">Evidence-based medical intelligence designed for students and clinicians across Africa.</p>
+          <div class="pm-ui-preview" style="padding:14px; margin-top:18px;">
+            <div class="pm-ui-preview__answer" style="font-size:13px;">Early Access Waitlist Open</div>
+          </div>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Join Waitlist &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <a href="/podarticles" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/style.jpg') }}" alt="PodArticles" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Newsroom</span>
+          <h2 class="pm-card__title">PodArticles</h2>
+          <p class="pm-card__text">Open-access medical articles, health-tech features, and AMR research journalism.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Read Articles &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <div class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/team-2.jpg') }}" alt="PodGuide Mentorship" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Mentorship</span>
+          <h2 class="pm-card__title">PodGuide Mentorship</h2>
+          <p class="pm-card__text">Guiding over 2,000 participants in medical academics and career readiness.</p>
+          <div class="pm-card__meta"><a href="/podevents?category=Summit" class="pm-link-arrow">Join Summit &rsaquo;</a></div>
         </div>
       </div>
 
+      <div class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/health.jpg') }}" alt="PodDonations" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Community Impact</span>
+          <h2 class="pm-card__title">PodDonations</h2>
+          <p class="pm-card__text">Grassroots health outreach, menstrual health drives, and school support initiatives.</p>
+          <div class="pm-card__meta"><a href="/podevents?category=Outreach" class="pm-link-arrow">See Outreach &rsaquo;</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

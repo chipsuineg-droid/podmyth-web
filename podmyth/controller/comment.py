@@ -5,18 +5,24 @@ class Comment:
         self.comment =comment
         self.date = date
         from datetime import datetime
-        date = (datetime.today() - self.date).seconds
-        days = (datetime.today() - self.date)
-        if days.days > 366:
-           stamp = f"{datetime.year - days.year} years ago"
-        elif days.days > 0: 
-            stamp = f"{days.days} days ago"
-        elif date >= 3600:
-            stamp = f"{date // 3600} hours ago"
-        elif date >= 60:
-            stamp = f"{date// 60} minutes ago"
+        if not self.date:
+            self.date = ""
+            return
+        delta = datetime.today() - self.date
+        seconds = delta.seconds
+        if delta.days >= 365:
+            years = delta.days // 365
+            stamp = f"{years} year{'s' if years != 1 else ''} ago"
+        elif delta.days > 0:
+            stamp = f"{delta.days} day{'s' if delta.days != 1 else ''} ago"
+        elif seconds >= 3600:
+            hrs = seconds // 3600
+            stamp = f"{hrs} hour{'s' if hrs != 1 else ''} ago"
+        elif seconds >= 60:
+            mins = seconds // 60
+            stamp = f"{mins} minute{'s' if mins != 1 else ''} ago"
         else:
-            stamp = f"{date} seconds ago"
+            stamp = f"{seconds} seconds ago"
 
         self.date = stamp
        

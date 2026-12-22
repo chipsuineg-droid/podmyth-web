@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Pricing Guide | Store | PodMyth{% endblock %}
+
+{% block page %}
+<nav class="pm-guide-subnav" aria-label="Store Guides Navigation">
+  <div class="pm-container--wide pm-guide-subnav__inner">
+    <a href="/podmerch" class="pm-guide-subnav__back">&lsaquo; Back to Store</a>
+    <div class="pm-guide-subnav__links">
+      <a href="/podmerch/colour-guide" class="pm-guide-subnav__link">Colour Guide</a>
+      <a href="/podmerch/size-guide" class="pm-guide-subnav__link">Size Guide</a>
+      <a href="/podmerch/pricing-guide" class="pm-guide-subnav__link is-active">Pricing Guide</a>
+      <a href="/podmerch/faqs" class="pm-guide-subnav__link">Frequently Asked Questions</a>
+    </div>
+  </div>
+</nav>
+
+<section class="pm-guide-hero" aria-label="Pricing Guide Hero">
+  <img src="{{ guide_banners.pricing_hero }}" alt="TANC Pricing Guide" class="pm-guide-hero__img" />
+  <div class="pm-guide-hero__scrim">
+    <div class="pm-container--wide" style="text-align:center;">
+      <h1 class="pm-guide-hero__title">Know What to Expect<br />Before You Order</h1>
+      <p class="pm-guide-hero__sub">
+        Transparent store pricing across TANC Core, TANC LITE, ScrubLab, Outerwear, Embroidery, and Diagnostic Stethoscopes.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="pricing-guide" class="pm-guide-section pm-guide-section--alt" style="border-top:none;">
+  <div class="pm-container--wide">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px;">
+      <div class="pm-cguide-tabs" role="tablist" aria-label="Pricing Guide Collections" style="margin-bottom:0;">
+        <button type="button" class="pm-filter-pill is-active" data-pguide-tab="tanc" role="tab" aria-selected="true">TANC Range Pricing (9 Tables)</button>
+        <button type="button" class="pm-filter-pill" data-pguide-tab="scrublab" role="tab" aria-selected="false">ScrubLab, Stethoscopes and Embroidery</button>
+        <button type="button" class="pm-filter-pill" data-pguide-tab="zimbabwe" role="tab" aria-selected="false">Zimbabwe Store Item List ({{ store_items|length }} Items)</button>
+      </div>
+      {% if current_user.is_authenticated and current_user.is_admin %}
+        <a href="/auth/podmerch/prices" class="pm-btn pm-btn-primary pm-btn-sm">Edit Zimbabwe USD Prices</a>
+      {% endif %}
+    </div>
+
+    <div data-pguide-panel="tanc" style="display:block;">
+      {% for tbl in pricing_guide.tanc_range %}
+      <div class="pm-pricing-block" style="overflow-x:auto;">
+        <h3>{{ tbl.category }}</h3>
+        <table class="pm-size-table">
+          <thead>
+            <tr>
+              {% for h in tbl.headers %}<th>{{ h }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in tbl.rows %}
+            <tr>
+              {% for c in r %}
+                <td>{% if loop.first %}<strong>{{ c }}</strong>{% else %}{{ c }}{% endif %}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div data-pguide-panel="scrublab" style="display:none;">
+      {% for tbl in pricing_guide.scrublab_range %}
+      <div class="pm-pricing-block" style="overflow-x:auto;">
+        <h3>{{ tbl.category }}</h3>
+        <table class="pm-size-table">
+          <thead>
+            <tr>
+              {% for h in tbl.headers %}<th>{{ h }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in tbl.rows %}
+            <tr>
+              {% for c in r %}
+                <td>{% if loop.first %}<strong>{{ c }}</strong>{% else %}{{ c }}{% endif %}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div data-pguide-panel="zimbabwe" style="display:none;">
+      <div class="pm-pricing-block" style="overflow-x:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+          <h3 style="margin:0;">Complete Zimbabwe Store Product Price List (USD)</h3>
+          <span style="font-size:13px; color:var(--ink-secondary);">Live USD prices across all active store items</span>
+        </div>
+        <table class="pm-size-table">
+          <thead>
+            <tr>
+              <th>Item Number</th>
+              <th>Product Name</th>
+              <th>Collection</th>
+              <th>Subcategory</th>
+              <th>Price (USD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in store_items %}
+            <tr>
+              <td>#{{ item.id }}</td>
+              <td><strong>{{ item.name }}</strong></td>
+              <td>{{ item.collection }}</td>
+              <td>{{ item.subcategory }}</td>
+              <td><strong>${{ "%.2f"|format(item.price) }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pm-guide-cta-band">
+  <img src="{{ guide_banners.pricing_embroidery }}" alt="Custom Name Embroidery" class="pm-guide-cta-band__img" loading="lazy" />
+  <div class="pm-guide-cta-band__scrim">
+    <div class="pm-container--wide" style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+      <div style="max-width:520px; color:#ffffff;">
+        <h2 style="margin:0 0 8px; font-size:clamp(1.6rem, 3vw, 2.2rem); font-weight:600;">Custom Name Embroidery</h2>
+        <p style="margin:0; font-size:15px; color:#f5f5f7; line-height:1.5;">
+          Personalise your scrub top, clinical coat, or scrub cap with crisp thread lettering directly inside Quick View.
+        </p>
+      </div>
+      <a href="/podmerch#pmStoreCatalog" class="pm-btn pm-btn-primary">Shop Store Collection</a>
+    </div>
+  </div>
+</section>
+
+<section class="pm-confidence-section">
+  <div class="pm-container--wide">
+    <div class="pm-confidence-head">
+      <h2 class="pm-confidence-head__title">Everything You Need to<br />Shop with Confidence</h2>
+      <p class="pm-confidence-head__copy">
+        Browse colour shades, exact garment size charts, and frequently asked questions in one clear guide hub.
+      </p>
+    </div>
+    <div class="pm-grid-4">
+      {% for card in confidence_cards %}
+      <a href="{{ card.url }}" class="pm-confidence-card">
+        <div class="pm-confidence-card__media">
+          <img src="{{ card.image }}" alt="{{ card.alt }}" loading="lazy" />
+        </div>
+        <div class="pm-confidence-card__foot">
+          <span>{{ card.title }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

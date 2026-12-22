@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Order {{ detail.order_ref }} | Store | PodMyth{% endblock %}
+
+{% block page %}
+<section style="padding: 56px 22px 84px;">
+  <div class="pm-container">
+    <div style="margin-bottom:24px; text-align:center;">
+      <a href="/podmerch" class="pm-link-arrow" style="font-size:14px;">&lsaquo; Continue Shopping</a>
+    </div>
+
+    <div class="pm-ticket-pass">
+      <div class="pm-ticket-pass__head">
+        <span class="pm-eyebrow pm-eyebrow--light">PodMyth Store Receipt</span>
+        <h1 style="margin:6px 0 4px; font-size:26px; font-weight:600;">Order Confirmed</h1>
+        <p style="margin:0; font-size:14px; color:var(--ink-light-muted);">Thank you, {{ detail.customer_name }}. Your TANC Store order has been recorded.</p>
+      </div>
+
+      <div class="pm-ticket-pass__body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:12px; color:var(--ink-secondary);">Order Reference</div>
+            <div class="pm-ticket-pass__code">{{ detail.order_ref }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; color:var(--ink-secondary);">Status</div>
+            <div style="font-size:16px; font-weight:600; color:var(--accent-blue);">{{ order.status }}</div>
+          </div>
+        </div>
+
+        <div class="pm-ticket-pass__divider"></div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
+          {% for item in items %}
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <div>
+              <strong>{{ item.name }}</strong> &times; {{ item.quantity }}
+              <div style="font-size:12px; color:var(--ink-secondary);">{{ item.spec }}</div>
+            </div>
+            <strong>${{ "%.2f"|format(item.unit_price * item.quantity) }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="pm-ticket-pass__divider"></div>
+
+        <div class="pm-grid-2" style="gap:14px; font-size:14px;">
+          <div>
+            <div style="color:var(--ink-secondary);">Delivery Method</div>
+            <strong>{{ detail.delivery_method }}</strong>
+            {% if detail.delivery_address %}
+              <div style="font-size:12px; color:var(--ink-secondary);">{{ detail.delivery_address }}</div>
+            {% endif %}
+          </div>
+          <div style="text-align:right;">
+            <div style="color:var(--ink-secondary);">Delivery Fee: {% if delivery_fee == 0 %}Free{% else %}${{ "%.2f"|format(delivery_fee) }}{% endif %}</div>
+            <div style="font-size:20px; font-weight:700; margin-top:4px;">Total: ${{ "%.2f"|format(order.total_price) }}</div>
+          </div>
+        </div>
+
+        <div class="pm-cta-row pm-cta-row--left" style="margin-top:28px;">
+          <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Confirm via WhatsApp</a>
+          <button type="button" onclick="window.print()" class="pm-btn pm-btn-outline">Print Receipt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

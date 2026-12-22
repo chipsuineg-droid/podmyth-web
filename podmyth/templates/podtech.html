@@ -1,28 +1,114 @@
-{% extends "podtechDesign.html"%}
-{% block title %}PodTech{% endblock %}
+{% extends "base.html" %}
+{% block title %}PodTech | Medical Software &amp; Tech Solutions | PodMyth{% endblock %}
+
 {% block page %}
-        <div class="row" style="margin-top: 5px; width:100%; border-radius: 10px; color: white;">
-            <div class="col-md-3" style="margin-top: 5px; width:60%; border-radius: 10px; line-height: 0.8;">
-                <p style="font-size: 5vw">Discover</p>
-                <p style="font-size: 5vw; color: #e70000">New Products</p>
-                <div class="row" style="margin-top: 5px; width:100%; border-radius: 10px;">
-                    <div class="col-md-4" style="margin-top: 5px; width:30%; border-radius: 10px;">
-                        <p style="Font-size:3vw; color:rgb(118, 118, 121);">Choose Our Store</p>
-                        <p style="Font-size:1.3vw; line-height: 1.5; color: rgb(202, 202, 202); ">We sell nothing but the best services</p>
-                    </div>
-                    <div style= "background-color: rgb(215, 0, 0); height: 10vw; width: 0.01vw"></div>
-                   <div class="col-md-4" style="margin-top: 5px; width:50%; border-radius: 10px; line-height: 1.5;">
-                        <p style="Font-size:3vw; color:rgb(118, 118, 121);">Visit Us</p>
-                        <p style="Font-size:1.3vw;  color: rgb(202, 202, 202);">Phone Number: 0000000000000 </br>Email: <a href="mailto:email@example.com">email@example.com</a></p>
-                        <img src="" alt="QR Code" style="width:10vw; height:10vw; border-radius: 10px;">
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4" style="margin-top: 5px; width:40%; border-radius: 10px; height: 35vw;">
-                <div class = "img-fluid" style="width:110%;  height: 100%; background-color:  rgb(202, 202, 202)">
-                    <img src="{{ url_for('static' , filename='img/label-img.png')}}" style="width:102%; height:100%;">
-                    <button class="btn btn-primary" style="position: absolute; top: 70%; right: 16.4%; z-index: 10; border-radius: 20px; font-size: 1.2vw; max-width: 146px;">Shop Now</button>
-                </div>
-            </div>
+<section class="pm-hero pm-hero--light">
+  <div class="pm-hero__header">
+    <span class="pm-eyebrow">PodTech</span>
+    <h1 class="pm-hero__title">Software, tools, and tech solutions for medicine.</h1>
+    <p class="pm-hero__subtitle">
+      We build custom medical applications, clinical workflow tools, and digital health platforms tailored for clinics, associations, and innovators.
+    </p>
+    <div class="pm-cta-row">
+      <a href="#start-project" class="pm-btn pm-btn-primary">Start a Project</a>
+      <a href="#capabilities" class="pm-btn pm-btn-outline">Our Capabilities</a>
+    </div>
+  </div>
+  <div class="pm-hero__media pm-hero__media--light">
+    <img src="{{ url_for('static', filename='img/tech.avif') }}" alt="PodTech Medical Engineering" />
+  </div>
+</section>
+
+<section id="capabilities" style="padding: 48px 0 64px;">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading">What We Develop. <span>Practical technology built for healthcare.</span></h2>
+    <div class="pm-grid-2">
+      <div class="pm-card pm-reveal">
+        <div class="pm-card__body" style="padding:30px;">
+          <span class="pm-eyebrow">Clinical Systems</span>
+          <h3 class="pm-card__title">Medical Web and Mobile Apps</h3>
+          <p class="pm-card__text">
+            Patient-facing tools, appointment workflows, medication adherence trackers, and symptom logging platforms engineered for speed and clarity.
+          </p>
         </div>
+      </div>
+
+      <div class="pm-card pm-reveal">
+        <div class="pm-card__body" style="padding:30px;">
+          <span class="pm-eyebrow">Operations</span>
+          <h3 class="pm-card__title">Clinic and Association Platforms</h3>
+          <p class="pm-card__text">
+            Custom portals, member directories, online ticketing infrastructure, and digital record workflows for medical schools and health associations.
+          </p>
+        </div>
+      </div>
+
+      <div class="pm-card pm-reveal">
+        <div class="pm-card__body" style="padding:30px;">
+          <span class="pm-eyebrow">Prototyping</span>
+          <h3 class="pm-card__title">Health Hackathon MVPs</h3>
+          <p class="pm-card__text">
+            Rapid product design and software engineering that turns promising medical student prototypes into production-ready tools.
+          </p>
+        </div>
+      </div>
+
+      <div class="pm-card pm-reveal">
+        <div class="pm-card__body" style="padding:30px;">
+          <span class="pm-eyebrow">Intelligence</span>
+          <h3 class="pm-card__title">Health Information Pipelines</h3>
+          <p class="pm-card__text">
+            Backend engineering powering Chengeto, PodArticles, and structured medical education tools built for African healthcare environments.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start-project" style="background:var(--bg-white); padding: 64px 22px 84px; border-top:1px solid var(--hairline);">
+  <div class="pm-container" style="max-width:680px;">
+    <div class="pm-card" style="padding:36px; background:var(--bg-canvas); box-shadow:none;">
+      <span class="pm-eyebrow">Work With PodTech</span>
+      <h2 style="margin:4px 0 8px; font-size:26px; font-weight:600; letter-spacing:-0.02em;">Start a Medical Tech Project</h2>
+      <p style="margin:0 0 24px; font-size:15px; color:var(--ink-secondary);">
+        Have a clinic workflow, medical app, or health software solution you want built? Share your scope below.
+      </p>
+
+      <form action="/inquire" method="POST">
+        <input type="hidden" name="division" value="PodTech Project" />
+        <input type="hidden" name="redirect_to" value="/podtech#start-project" />
+        <div class="pm-grid-2">
+          <div class="pm-form-group">
+            <label for="ptName">Full Name</label>
+            <input id="ptName" type="text" name="full_name" class="pm-input" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="ptEmail">Email Address</label>
+            <input id="ptEmail" type="email" name="email" class="pm-input" required />
+          </div>
+        </div>
+        <div class="pm-grid-2">
+          <div class="pm-form-group">
+            <label for="ptPhone">Phone / WhatsApp</label>
+            <input id="ptPhone" type="tel" name="phone" class="pm-input" />
+          </div>
+          <div class="pm-form-group">
+            <label for="ptOrg">Clinic / Organization</label>
+            <input id="ptOrg" type="text" name="organization" class="pm-input" />
+          </div>
+        </div>
+        <div class="pm-form-group">
+          <label for="ptTopic">Solution Type</label>
+          <input id="ptTopic" type="text" name="topic" class="pm-input" placeholder="e.g. Clinic Portal, Mobile Health App, Custom Tool" />
+        </div>
+        <div class="pm-form-group">
+          <label for="ptDetails">Project Summary</label>
+          <textarea id="ptDetails" name="details" rows="3" class="pm-textarea" placeholder="Describe the medical problem you are solving and your target timeline..." required></textarea>
+        </div>
+        <button type="submit" class="pm-btn pm-btn-primary">Submit Project Inquiry</button>
+      </form>
+    </div>
+  </div>
+</section>
 {% endblock %}

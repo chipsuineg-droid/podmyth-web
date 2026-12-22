@@ -1,0 +1,41 @@
+{% extends "admin.base.html" %}
+{% block title %}Edit PodMerch{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/PodMerch/Edit{% endblock %}
+
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/podmerch.css') }}">
+<div style="padding: 20px;">
+  <form class="podmerch" action="/auth/podmerch/edit/update/{{ podmerch.id }}" method="POST" enctype="multipart/form-data">
+    <div>Edit PodMerch Product</div>
+    <div class="Details">
+      <div class="inputs">
+        <input type="text" name="name" value="{{ podmerch.name }}" placeholder="Merch name" required>
+        <input type="text" name="price" value="{{ podmerch.price }}" placeholder="Price" required>
+        <div id="Sizes">
+          {% for sz in podmerch.sizes.split(',') %}
+            <input type="text" name="size" value="{{ sz.strip() }}" placeholder="Size" required>
+          {% endfor %}
+        </div>
+        <button type="button" class="add image btn" onclick="addInputTags()">+ Add Size Field</button>
+        <textarea rows="3" cols="25" name="description" required>{{ podmerch.description }}</textarea>
+        <textarea rows="2" cols="25" name="care_label" required>{{ podmerch.care_label }}</textarea>
+      </div>
+      <div class="images">
+        <div id="images">
+          Add Additional Images (optional)
+          <input type="file" name="file">
+        </div>
+      </div>
+    </div>
+    <div class="Upload btn" align="center">
+      <input type="submit" value="Update Product">
+    </div>
+  </form>
+</div>
+<script>
+  function addInputTags() {
+    document.getElementById("Sizes").innerHTML += '<input type="text" name="size" placeholder="Size" required>';
+  }
+</script>
+{% endblock %}

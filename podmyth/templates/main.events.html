@@ -1,0 +1,78 @@
+{% extends "admin.base.html" %}
+{% block title %}PodEvents Management{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/PodEvents{% endblock %}
+
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+<div class="container" style="padding: 20px;">
+  <h2>PodEvents Management</h2>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div style="padding: 10px; margin: 10px 0; border-radius: 6px; color: white; background-color: {% if category == 'success' %}#28a745{% else %}#dc3545{% endif %};">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div style="background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+    <h4>Create New Event</h4>
+    <form action="/auth/events" method="POST" style="display: grid; gap: 10px; max-width: 640px;">
+      <input type="text" name="title" placeholder="Event Title" required style="padding: 8px;" />
+      <input type="text" name="subtitle" placeholder="Short Subtitle" style="padding: 8px;" />
+      <select name="category" style="padding: 8px;">
+        <option value="Hackathon">Hackathon</option>
+        <option value="Summit">Summit</option>
+        <option value="Live Recording">Live Recording</option>
+        <option value="Outreach">Outreach</option>
+      </select>
+      <input type="text" name="event_date" placeholder="Date (e.g. August 14-16, 2026)" required style="padding: 8px;" />
+      <input type="text" name="location" placeholder="Location (e.g. Harare & Livestream)" required style="padding: 8px;" />
+      <input type="text" name="price" placeholder="Price (e.g. Free or $5)" value="Free" style="padding: 8px;" />
+      <select name="image" style="padding: 8px;">
+        <option value="contactTeam.jpg">Studio / Team Banner</option>
+        <option value="tech.avif">Tech / Hackathon Banner</option>
+        <option value="team.jpg">Summit / Crowd Banner</option>
+        <option value="health.jpg">Health Outreach Banner</option>
+      </select>
+      <textarea name="description" rows="3" placeholder="Event description..." required style="padding: 8px;"></textarea>
+      <label style="display: flex; align-items: center; gap: 8px;">
+        <input type="checkbox" name="is_featured" value="1" />
+        Feature as primary announcement event
+      </label>
+      <button type="submit" style="padding: 10px 18px; background: #0071e3; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Create Event</button>
+    </form>
+  </div>
+
+  <div class="table container">
+    <table id="Books">
+      <caption>All PodEvents</caption>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Location</th>
+        <th>RSVPs</th>
+        <th>Featured</th>
+        <th>Action</th>
+      </tr>
+      {% for ev in events %}
+      <tr>
+        <td>{{ ev.title }}</td>
+        <td>{{ ev.category }}</td>
+        <td>{{ ev.event_date }}</td>
+        <td>{{ ev.location }}</td>
+        <td>{{ reg_counts.get(ev.id, 0) }}</td>
+        <td>{{ "Yes" if ev.is_featured else "No" }}</td>
+        <td>
+          <a href="/auth/events/delete/{{ ev.id }}" style="color: #c80000; font-weight: bold;">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

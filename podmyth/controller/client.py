@@ -32,10 +32,8 @@ class ClientPage:
         orders = Order.query.filter(
             Order.user_id.like(f"{current_user.id}"),
             or_( ~Order.status.like(f"pending"))).all()
-        items = []
-        # if not order:
-        #     return
         for order in orders:
+            items = []
             cart_items = Cart_item.query.filter( Cart_item.order_id.like(order.id)).all()
             for cart_item in cart_items:
     
@@ -71,10 +69,8 @@ class ClientPage:
             Order.user_id.like(f"{current_user.id}"),
             Order.status.like(f"pending")).all()
         
-        items = []
-        # if not order:
-        #     return
         for order in orders:
+            items = []
             cart_items = Cart_item.query.filter( Cart_item.order_id.like(order.id)).all()
             
             for cart_item in cart_items:

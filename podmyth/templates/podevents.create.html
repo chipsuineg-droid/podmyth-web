@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Create an Event | PodEvents | PodMyth{% endblock %}
+{% block body_class %}pm-page-white{% endblock %}
+
+{% block page %}
+<section style="padding: 48px 24px 88px; background:#ffffff;">
+  <div class="pm-container" style="max-width:740px;">
+    <div style="margin-bottom:20px;">
+      <a href="/podevents" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Back to PodEvents</a>
+    </div>
+
+    <h1 style="margin:0 0 8px; font-size:clamp(2rem, 3.8vw, 2.8rem); font-weight:600; letter-spacing:-0.03em;">
+      Create an Event.
+    </h1>
+    <p style="margin:0 0 32px; font-size:16px; color:var(--ink-secondary);">
+      Publish an outreach, coffee meetup, picnic, symposium, conference, lunch, or hike on PodEvents with instant online ticketing and RSVP.
+    </p>
+
+    <form action="/podevents/create" method="POST" enctype="multipart/form-data">
+      <!-- Section 1: Organizer Information -->
+      <div style="background:var(--bg-canvas); border-radius:18px; padding:28px; margin-bottom:24px;">
+        <h2 style="margin:0 0 18px; font-size:18px; font-weight:600; letter-spacing:-0.02em;">Host or Organization</h2>
+
+        <div class="pm-form-group">
+          <label for="ceOrgName">Full Name or Organization *</label>
+          <input id="ceOrgName" type="text" name="organizer_name" class="pm-input" value="{{ current_user.username if current_user.is_authenticated else '' }}" placeholder="e.g. Tatenda Moyo or Harare Health Collective" required />
+        </div>
+
+        <div class="pm-grid-2">
+          <div class="pm-form-group" style="margin-bottom:0;">
+            <label for="ceOrgEmail">Contact Email *</label>
+            <input id="ceOrgEmail" type="email" name="organizer_email" class="pm-input" value="{{ current_user.email if current_user.is_authenticated else '' }}" placeholder="you@example.com" required />
+          </div>
+          <div class="pm-form-group" style="margin-bottom:0;">
+            <label for="ceOrgPhone">Phone or WhatsApp</label>
+            <input id="ceOrgPhone" type="tel" name="organizer_phone" class="pm-input" value="{{ current_user.phone if current_user.is_authenticated else '' }}" placeholder="+263 77 ..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Event Information -->
+      <div style="background:var(--bg-canvas); border-radius:18px; padding:28px; margin-bottom:28px;">
+        <h2 style="margin:0 0 18px; font-size:18px; font-weight:600; letter-spacing:-0.02em;">Event Details</h2>
+
+        <div class="pm-form-group">
+          <label for="ceTitle">Event Title *</label>
+          <input id="ceTitle" type="text" name="title" class="pm-input" placeholder="e.g. Harare Saturday Founders Picnic" required />
+        </div>
+
+        <div class="pm-form-group">
+          <label for="ceSubtitle">Short Summary</label>
+          <input id="ceSubtitle" type="text" name="subtitle" class="pm-input" placeholder="A concise one-line summary shown on the event card" />
+        </div>
+
+        <div class="pm-grid-2">
+          <div class="pm-form-group">
+            <label for="ceCategory">Category *</label>
+            <select id="ceCategory" name="category" class="pm-select" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="pm-form-group">
+            <label for="cePrice">Ticket Price (USD or Free)</label>
+            <input id="cePrice" type="text" name="price" class="pm-input" placeholder="Free or $10" />
+          </div>
+        </div>
+
+        <div class="pm-grid-2">
+          <div class="pm-form-group">
+            <label for="ceDate">Date *</label>
+            <input id="ceDate" type="text" name="event_date" class="pm-input" placeholder="e.g. Saturday, February 20, 2027" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="ceLocation">Venue &amp; City *</label>
+            <input id="ceLocation" type="text" name="location" class="pm-input" placeholder="e.g. Eight2Five Hub, Harare" required />
+          </div>
+        </div>
+
+        <div class="pm-form-group">
+          <label for="ceDesc">Description *</label>
+          <textarea id="ceDesc" name="description" rows="4" class="pm-textarea" placeholder="Share what attendees should expect, schedule details, and anything they should bring..." required></textarea>
+        </div>
+
+        <div class="pm-form-group" style="margin-bottom:0;">
+          <label for="ceImage">Cover Photo (Optional JPG, PNG, or WEBP)</label>
+          <input id="ceImage" type="file" name="cover_image" accept=".png,.jpg,.jpeg,.webp" class="pm-input" style="padding:10px 14px;" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <button type="submit" class="pm-btn pm-btn-primary pm-btn-lg">Publish Event</button>
+        <a href="/podevents" class="pm-btn pm-btn-ghost pm-btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

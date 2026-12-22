@@ -1,68 +1,80 @@
-{% extends "podArticles.Design.html" %}
-{% block title %}Articles{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ article.title }} | PodArticles{% endblock %}
+
 {% block page %}
-<div class="article-container" style="background: rgba(0, 0, 0, 0.8); margin-top: 100px;">
-        <div class="article" style="background: rgba(0, 0, 0, 0.8); color: rgb(198, 197, 197); padding-left: 60px; padding-right: 30px;">
-            <div  class = "image-container" >
-                <img class = "article-image" src = "{{ url_for('static', filename="thumbnails/articles/" + article.image ) }}">
-            </div>
-            <h2>{{ article.title }}</h2>
-            <h3>{{ article.sub_title }}</h3>
-            <h6><span><i>
-                Written by {{writer}}
-            </i></span></h6>
-            <p class="thin-text" style="padding-left: 30px; padding-right: 30px;">
-                {{ article.content | safe }}
-            </p>
-            <p>
-                <form method="POST" class="comment-form" action="/podarticles/{{category}}/{{article.id}}/addcomment">
-                    <h3>Leave a comment</h3>
-                    {% with messages = get_flashed_messages(with_categories=true) %}
-                            {% if messages %}
-                                <div class="flash-messages">
-                                    {% for category, message in messages %}
-                                        {% if category in ["success","error"]%}
-                                        <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; border-radius: 2px; color: rgb(255, 255, 255); background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'error' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
-                                            {{ message }}
-                                            <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-top: -23px;">
-                                                <span aria-hidden="true">&times;</span>
-                                            </button>
-                                        </div>
-                                        {% endif %}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                    {% endwith %}
-                    <input type="email" name="email" placeholder="Enter your email here">
-                    <textarea name="comment" placeholder="Write your comment here..."></textarea>
-                    <button type="submit">Submit</button>
-                </form>
-            </p>
+<article style="background:var(--bg-white); padding: 44px 22px 76px;">
+  <div class="pm-article-prose">
+    <div style="margin-bottom:20px;">
+      <a href="/podarticles/{{ category }}" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Back to {{ category }}</a>
+    </div>
+
+    <span class="pm-eyebrow">{{ article.category }}</span>
+    <h1 style="margin:6px 0 10px; font-size:clamp(2rem, 4vw, 2.8rem); font-weight:700; line-height:1.12; letter-spacing:-0.03em;">
+      {{ article.title }}
+    </h1>
+    {% if article.sub_title %}
+      <p style="margin:0 0 18px; font-size:20px; color:var(--ink-secondary); line-height:1.4;">{{ article.sub_title }}</p>
+    {% endif %}
+
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); margin-bottom:28px; font-size:13px; color:var(--ink-secondary);">
+      <div>Written by <strong style="color:var(--ink-primary);">{{ writer }}</strong></div>
+      <button type="button" id="pmLikeBtn" data-post-id="{{ article.id }}" class="pm-btn pm-btn-ghost pm-btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Helpful &middot; <span id="pmLikeCount">{{ like_count }}</span>
+      </button>
+    </div>
+
+    <div style="border-radius:var(--radius-card); overflow:hidden; margin-bottom:32px; box-shadow:var(--shadow-card);">
+      <img src="{{ url_for('static', filename='thumbnails/articles/' + article.image) }}" alt="{{ article.title }}" style="width:100%; max-height:440px; object-fit:cover;" />
+    </div>
+
+    <div class="pm-article-body">
+      {{ article.content | safe }}
+    </div>
+  </div>
+</article>
+
+<!-- Comments Section -->
+<section style="padding: 48px 22px 76px; border-top:1px solid var(--hairline);">
+  <div class="pm-article-prose">
+    <h2 style="margin:0 0 20px; font-size:24px; font-weight:600;">Reader Discussion</h2>
+
+    <div class="pm-card" style="padding:26px; margin-bottom:24px;">
+      <form method="POST" action="/podarticles/{{ category }}/{{ article.id }}/addcomment">
+        <div class="pm-form-group">
+          <label for="artCommentEmail">Email</label>
+          <input id="artCommentEmail" type="email" name="email" class="pm-input" value="{{ current_user.email if current_user.is_authenticated else '' }}" placeholder="you@example.com" required />
         </div>
+        <div class="pm-form-group">
+          <label for="artCommentText">Comment</label>
+          <textarea id="artCommentText" name="comment" rows="3" class="pm-textarea" placeholder="Share your thoughts on this article..." required></textarea>
+        </div>
+        <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Post Comment</button>
+      </form>
+    </div>
 
-        <div class="comments" style="background: rgba(0, 0, 0, 0.8);">
-            <h2>Comments</h2>
-
-                {% for comment in comments%}
-                    <div class="comment-card">
-                            <div class="comment-header">
-                                <img src="{{ url_for('static', filename='profile.image/'+comment.image)}}" alt="User Avatar" class="avatar">
-                                <div>
-                                    <div class="username">{{ comment.name }}</div>
-                                    <div class="date">{{comment.date}}</div>
-                                </div>
-                            </div>
-                        <p class="comment-text">{{comment.comment}}</p>
-                    </div>
-                {% endfor %}
-
-            {% if not comments %}
-                    <div class="comment-card">
-                        No Comments Yet
-                    </div>
+    {% if comments %}
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        {% for comment in comments %}
+        <div class="pm-card" style="padding:20px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            {% if comment.image and comment.image != 'default.png' %}
+              <img src="{{ url_for('static', filename='profile.image/' + comment.image) }}" alt="{{ comment.name }}" style="width:34px; height:34px; border-radius:50%; object-fit:cover;" />
+            {% else %}
+              <img src="{{ url_for('static', filename='img/default.png') }}" alt="{{ comment.name }}" style="width:34px; height:34px; border-radius:50%; object-fit:cover;" />
             {% endif %}
-                
+            <div>
+              <div style="font-size:14px; font-weight:600;">{{ comment.name }}</div>
+              <div style="font-size:12px; color:var(--ink-secondary);">{{ comment.date }}</div>
+            </div>
+          </div>
+          <p style="margin:0; font-size:15px;">{{ comment.comment }}</p>
         </div>
-</div>
-
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--ink-secondary); font-size:14px;">No comments yet. Start the discussion above.</p>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

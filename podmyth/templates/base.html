@@ -1,91 +1,418 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title>{%block title%}{% endblock %}</title>
-        <meta name="description" content="">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/footer.css') }}">
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/icons.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/updates.css' ) }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}PodMyth{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
 
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/navBar.design.css') }}">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- 44px Frosted-Glass Navigation -->
+  <div class="pm-nav-wrap">
+    <nav class="pm-nav" aria-label="Primary Navigation">
+      <a href="/" class="pm-nav__logo" aria-label="PodMyth Home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+          <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+          <circle cx="20" cy="10" r="2"/>
+        </svg>
+        <span>PodMyth</span>
+      </a>
 
-    </head>
-    <body>
+      <ul class="pm-nav__links">
+        <li><a href="/podmerch" class="pm-nav__link {% if request.path.startswith('/podmerch') %}is-active{% endif %}" data-flyout="store">Store</a></li>
+        <li><a href="/podevents" class="pm-nav__link {% if request.path.startswith('/podevents') %}is-active{% endif %}" data-flyout="events">Events</a></li>
+        <li><a href="/podcast" class="pm-nav__link {% if request.path.startswith('/podcast') or request.path.startswith('/review') %}is-active{% endif %}" data-flyout="podcast">PodCast</a></li>
+        <li><a href="/podarticles" class="pm-nav__link {% if request.path.startswith('/podarticles') %}is-active{% endif %}" data-flyout="articles">PodArticles</a></li>
+        <li><a href="/podtech" class="pm-nav__link {% if request.path.startswith('/podtech') %}is-active{% endif %}" data-flyout="podtech">PodTech</a></li>
+        <li><a href="/podai" class="pm-nav__link {% if request.path.startswith('/podai') %}is-active{% endif %}" data-flyout="podai">PodAI</a></li>
+        <li><a href="/podguide" class="pm-nav__link {% if request.path.startswith('/podguide') %}is-active{% endif %}" data-flyout="podguide">PodGuide</a></li>
+        <li><a href="/ourstory" class="pm-nav__link {% if request.path in ['/ourstory', '/team', '/subsi', '/contact', '/about'] %}is-active{% endif %}" data-flyout="about">About</a></li>
+      </ul>
 
-         <header>
-            <nav class="navbar">
-              <div class="navbar-left">
-                <a href="/" class="logo"><img src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="Logo" /></a>
-                <div class="navbar-right">
-                  <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+      <div class="pm-nav__actions">
+        <button type="button" class="pm-icon-btn" id="pmSearchBtn" aria-label="Search PodMyth">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+
+        <button type="button" class="pm-icon-btn" id="pmBagBtn" aria-label="Shopping Bag">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          {% if cart_count > 0 %}
+            <span class="pm-bag-badge">{{ cart_count }}</span>
+          {% endif %}
+        </button>
+
+        {% if current_user.is_authenticated %}
+          <a href="{{ '/auth/home' if current_user.is_admin else '/client' }}" class="pm-icon-btn" aria-label="My Account" title="{{ current_user.username }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </a>
+        {% else %}
+          <button type="button" class="pm-icon-btn" data-open-auth="login" aria-label="Sign In">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+        {% endif %}
+
+        <button type="button" class="pm-icon-btn pm-nav__mobile-btn" id="pmMobileBtn" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Flyout Curtain -->
+  <div class="pm-flyout-backdrop" id="pmFlyoutBackdrop"></div>
+  <div class="pm-flyout" id="pmFlyout">
+    <div class="pm-flyout__grid" id="pmFlyoutContent"></div>
+  </div>
+
+  <!-- Search Overlay -->
+  <div class="pm-search-overlay" id="pmSearchOverlay">
+    <div class="pm-search-overlay__inner">
+      <form action="/search" method="GET" style="display:flex; gap:10px; align-items:center;">
+        <input type="text" name="q" id="pmGlobalSearchInput" class="pm-input" placeholder="Search PodMyth store, events, episodes, and articles..." />
+        <button type="submit" class="pm-btn pm-btn-primary">Search</button>
+        <button type="button" class="pm-btn pm-btn-ghost" id="pmSearchClose">Cancel</button>
+      </form>
+      <div style="margin-top:16px; font-size:13px; color:var(--ink-secondary); display:flex; gap:14px; flex-wrap:wrap;">
+        <span>Quick Links:</span>
+        <a href="/podmerch" style="color:var(--accent-blue);">Store</a>
+        <a href="/podevents" style="color:var(--accent-blue);">Events</a>
+        <a href="/podcast" style="color:var(--accent-blue);">PodCast</a>
+        <a href="/podarticles" style="color:var(--accent-blue);">PodArticles</a>
+        <a href="/podai" style="color:var(--accent-blue);">PodAI</a>
+        <a href="/podguide" style="color:var(--accent-blue);">PodGuide</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Menu -->
+  <div class="pm-mobile-menu" id="pmMobileMenu">
+    <a href="/podmerch">Store</a>
+    <a href="/podevents">Events</a>
+    <a href="/podcast">PodCast</a>
+    <a href="/podarticles">PodArticles</a>
+    <a href="/podtech">PodTech</a>
+    <a href="/podai">PodAI</a>
+    <a href="/podguide">PodGuide</a>
+    <a href="/ourstory">About</a>
+    <a href="/team">Leadership &amp; Team</a>
+    <a href="/contact">Contact</a>
+    {% if current_user.is_authenticated %}
+      <a href="{{ '/auth/home' if current_user.is_admin else '/client' }}">Account ({{ current_user.username }})</a>
+      <a href="/logout">Sign Out</a>
+    {% else %}
+      <a href="#" data-open-auth="login">Sign In / Create Account</a>
+    {% endif %}
+  </div>
+
+  <!-- Flash Toasts -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="pm-toast-stack">
+        {% for category, msg in messages %}
+          <div class="pm-toast {% if category in ['error', 'user-not-found', 'not-found'] %}pm-toast--error{% endif %}">
+            <span>{{ msg }}</span>
+            <button type="button" class="pm-toast__close" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Page Content -->
+  <main>
+    {% block page %}{% endblock %}
+  </main>
+
+  <!-- Slide-Over Bag Drawer -->
+  <div class="pm-drawer-backdrop" id="pmBagBackdrop"></div>
+  <aside class="pm-bag-drawer" id="pmBagDrawer" aria-label="Shopping Bag">
+    <div class="pm-bag-drawer__head">
+      <div>
+        <strong style="font-size:18px;">Your Bag</strong>
+        <div style="font-size:12px; color:var(--ink-secondary);">{{ cart_count }} item{% if cart_count != 1 %}s{% endif %}</div>
+      </div>
+      <button type="button" class="pm-modal__close" id="pmBagClose" style="position:static;" aria-label="Close Bag">&times;</button>
+    </div>
+
+    <div class="pm-bag-drawer__body">
+      {% if cart_items %}
+        {% for item in cart_items %}
+          {% set item_img = item.get('image', '/static/img/default.png') %}
+          {% set item_img_src = item_img if (item_img.startswith('http') or item_img.startswith('/static/')) else url_for('static', filename=item_img) %}
+          <div class="pm-bag-item">
+            <img src="{{ item_img_src }}" alt="{{ item.get('name', 'Product') }}" onerror="this.src='/static/img/default.png'" />
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:600; font-size:14px;">{{ item.get('name') }}</div>
+              <div style="font-size:12px; color:var(--ink-secondary);">
+                Size: {{ item.get('sizes') }}{% if item.get('color') %} &middot; {{ item.get('color') }}{% endif %}
+              </div>
+              {% if item.get('embroidery') %}
+                <div style="font-size:11px; color:var(--accent-blue); font-weight:500;">Embroidery: {{ item.get('embroidery') }}</div>
+              {% endif %}
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+                <div class="pm-bag-qty">
+                  <a href="/podmerch/update_cart/{{ loop.index0 }}?delta=-1" aria-label="Decrease quantity">&minus;</a>
+                  <span>{{ item.get('qnty') }}</span>
+                  <a href="/podmerch/update_cart/{{ loop.index0 }}?delta=1" aria-label="Increase quantity">+</a>
                 </div>
+                <span style="font-size:13px; font-weight:600;">${{ "%.2f"|format(item.get('price', 0)|float * item.get('qnty', 1)|int) }}</span>
               </div>
-              
-              <div class="navbar-center" id="navLinks">
-                <a href="/">Home</a>
-                <a href="/podarticles">PodArticle</a>
-                <a href="/podmerch">PodMerch</a>
-                <a href="/podcast">PodCast</a>
-                <a href="/team">The Team</a>
-                <a href="/ourstory">Our Story</a>
-                <a href="/contact">Contact Us</a>
-              </div>
-
-            
-            </nav>
-
-            <script>
-              function toggleMenu() {
-                document.getElementById("navLinks").classList.toggle("active");
-              }
-            </script>
-
-        </header>
-
-       
-            {%block page %}{% endblock %}
-         
-
-
-        <footer class="footer">
-          <div class="footer-container">
-            <div class="footer-section about">
-              <h2>About Us</h2>
-              <p>&copy; 2025 The PodMyth Podcast. PodMyth is a health innovation and mentorship platform
-             committed to transforming medical dialogue through evidence-based storytelling, artificial intelligence,
-             and student-driven engagement. We produce educational podcasts, host health hackathons,
-              and provide mentorship opportunities that empower emerging health professionals across Africa.</p>
             </div>
-            <div class="footer-section links">
-              <h2>Quick Links</h2>
-              <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="/podarticles">Articles</a></li>
-                <li><a href="/contact">Contact</a></li>
-              </ul>
-            </div>
-            <div class="footer-section contact">
-                <h2>Contact</h2>
-                <p>Email: info@podmyth.co.zw</p>
-                <p>Phone
-                    <p style="font-size: 0.7rem;">Genius : +263 77 487 4414<br>Shawn  : +263 71 484 7417</p>
-                </p>
-            </div>
+            <a href="/podmerch/remove_from_cart/{{ loop.index0 }}" style="font-size:12px; color:var(--brand-crimson); font-weight:500;">Remove</a>
           </div>
-          <div class="footer-bottom">
-            <p>&copy; 2025 <a>Podmyth</a>. All rights reserved.</p>
-          </div>
-        </footer>
+        {% endfor %}
+      {% else %}
+        <div style="text-align:center; padding:48px 12px; color:var(--ink-secondary);">
+          <p style="font-size:16px; color:var(--ink-primary); font-weight:600; margin-bottom:6px;">Your Bag is empty.</p>
+          <p style="font-size:14px; margin-bottom:20px;">Explore PodMerch apparel and studio gear.</p>
+          <a href="/podmerch" class="pm-btn pm-btn-primary pm-btn-sm">Browse Store</a>
+        </div>
+      {% endif %}
+    </div>
 
-        <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-    </body>
+    {% if cart_items %}
+    <div class="pm-bag-drawer__foot">
+      <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:600; margin-bottom:14px;">
+        <span>Subtotal</span>
+        <span>${{ "%.2f"|format(cart_total) }}</span>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <a href="/podmerch/order" class="pm-btn pm-btn-primary" style="flex:1;">Review &amp; Checkout</a>
+        <a href="/podmerch/clear_cart" class="pm-btn pm-btn-ghost">Clear</a>
+      </div>
+    </div>
+    {% endif %}
+  </aside>
+
+  <!-- Account Sign In / Sign Up Modal -->
+  <div class="pm-modal-backdrop" id="pmAuthModal" role="dialog" aria-modal="true" aria-labelledby="pmAuthHeading">
+    <div class="pm-modal">
+      <button type="button" class="pm-modal__close" id="pmAuthClose" aria-label="Close">&times;</button>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <img src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="PodMyth" style="width:28px; height:28px; border-radius:8px;" />
+        <h2 id="pmAuthHeading" style="margin:0; font-size:22px; font-weight:600;">PodMyth Account</h2>
+      </div>
+
+      <div class="pm-tabs">
+        <button type="button" class="pm-tab is-active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="pm-tab" data-auth-tab="signup">Create Account</button>
+      </div>
+
+      {% if message %}
+        <div style="padding:10px 14px; border-radius:12px; font-size:13px; margin-bottom:16px; background:{% if message.get('errors') %}#fde8ea; color:#a61b2b;{% elif message.get('sign-up') %}#e6f6ec; color:#136f3a;{% else %}#eef1f5; color:#1d1d1f;{% endif %}">
+          {% if message.get('sign-out') %}You have signed out.{% endif %}
+          {% if message.get('account') %}Account created! You can now sign in.{% endif %}
+          {% for k, v in message.items() %}
+            {% if k not in ['errors', 'sign-up', 'account', 'sign-out'] %}
+              <div>{{ v }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div id="pmLoginPanel">
+        <form action="/login" method="POST">
+          <div class="pm-form-group">
+            <label for="pmLoginEmail">Email</label>
+            <input id="pmLoginEmail" type="email" name="email" class="pm-input" placeholder="name@example.com" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="pmLoginPass">Password</label>
+            <input id="pmLoginPass" type="password" name="password" class="pm-input" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="pm-btn pm-btn-primary" style="width:100%;">Sign In</button>
+        </form>
+      </div>
+
+      <div id="pmSignupPanel" style="display:none;">
+        <form action="/auth/signup" method="POST">
+          <div class="pm-form-group">
+            <label for="pmSignupUser">Username</label>
+            <input id="pmSignupUser" type="text" name="username" class="pm-input" placeholder="Your name" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="pmSignupEmail">Email</label>
+            <input id="pmSignupEmail" type="email" name="email" class="pm-input" placeholder="name@example.com" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="pmSignupPhone">Phone Number</label>
+            <input id="pmSignupPhone" type="tel" name="phone" class="pm-input" placeholder="0771234567 or +263771234567" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="pmSignupPass">Password</label>
+            <input id="pmSignupPass" type="password" name="password" class="pm-input" placeholder="At least 6 characters" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="pmSignupPass2">Confirm Password</label>
+            <input id="pmSignupPass2" type="password" name="confirm_password" class="pm-input" placeholder="Confirm password" required />
+          </div>
+          <button type="submit" class="pm-btn pm-btn-primary" style="width:100%;">Create PodMyth Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event RSVP Modal -->
+  <div class="pm-modal-backdrop" id="pmRsvpModal" role="dialog" aria-modal="true" aria-labelledby="pmRsvpEventTitle">
+    <div class="pm-modal">
+      <button type="button" class="pm-modal__close" id="pmRsvpClose" aria-label="Close">&times;</button>
+      <span class="pm-eyebrow">PodEvents Reservation</span>
+      <h2 id="pmRsvpEventTitle" style="margin:0 0 6px; font-size:22px; font-weight:600;">Reserve Your Seat</h2>
+      <p id="pmRsvpEventMeta" style="margin:0 0 20px; font-size:14px; color:var(--ink-secondary);"></p>
+
+      <form id="pmRsvpForm" action="/podevents" method="POST">
+        <div class="pm-form-group">
+          <label for="pmRsvpName">Full Name</label>
+          <input id="pmRsvpName" type="text" name="full_name" class="pm-input" placeholder="e.g. Tatenda Moyo" required />
+        </div>
+        <div class="pm-form-group">
+          <label for="pmRsvpEmail">Email Address</label>
+          <input id="pmRsvpEmail" type="email" name="email" class="pm-input" placeholder="you@example.com" required />
+        </div>
+        <div class="pm-form-group">
+          <label for="pmRsvpPhone">Phone / WhatsApp (Optional)</label>
+          <input id="pmRsvpPhone" type="tel" name="phone" class="pm-input" placeholder="+263..." />
+        </div>
+        <div class="pm-form-group">
+          <label for="pmRsvpOrg">University / Organization (Optional)</label>
+          <input id="pmRsvpOrg" type="text" name="organization" class="pm-input" placeholder="e.g. University of Zimbabwe" />
+        </div>
+        <button type="submit" class="pm-btn pm-btn-primary" style="width:100%;">Confirm Seat Reservation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Online Ticket Booking Modal -->
+  <div class="pm-modal-backdrop" id="pmTicketModal" role="dialog" aria-modal="true" aria-labelledby="pmTicketEventTitle">
+    <div class="pm-modal">
+      <button type="button" class="pm-modal__close" id="pmTicketClose" aria-label="Close">&times;</button>
+      <span class="pm-eyebrow">PodEvents Online Ticketing</span>
+      <h2 id="pmTicketEventTitle" style="margin:0 0 6px; font-size:22px; font-weight:600;">Book Tickets</h2>
+      <p id="pmTicketEventMeta" style="margin:0 0 20px; font-size:14px; color:var(--ink-secondary);"></p>
+
+      <form id="pmTicketForm" action="/podevents" method="POST">
+        <div class="pm-form-group">
+          <label for="pmTicketName">Full Name</label>
+          <input id="pmTicketName" type="text" name="full_name" class="pm-input" value="{{ current_user.username if current_user.is_authenticated else '' }}" placeholder="Your full name" required />
+        </div>
+        <div class="pm-form-group">
+          <label for="pmTicketEmail">Email Address</label>
+          <input id="pmTicketEmail" type="email" name="email" class="pm-input" value="{{ current_user.email if current_user.is_authenticated else '' }}" placeholder="you@example.com" required />
+        </div>
+        <div class="pm-form-group">
+          <label for="pmTicketPhone">Phone / WhatsApp</label>
+          <input id="pmTicketPhone" type="tel" name="phone" class="pm-input" value="{{ current_user.phone if current_user.is_authenticated else '' }}" placeholder="+263..." required />
+        </div>
+        <div style="display:grid; grid-template-columns:1.3fr 0.7fr; gap:12px;">
+          <div class="pm-form-group">
+            <label for="pmTicketTier">Ticket Tier</label>
+            <select id="pmTicketTier" name="tier" class="pm-select">
+              <option value="General">General Admission</option>
+              <option value="Student">Student Pass (20% off)</option>
+              <option value="VIP">VIP / Priority Pass</option>
+            </select>
+          </div>
+          <div class="pm-form-group">
+            <label for="pmTicketQty">Quantity</label>
+            <input id="pmTicketQty" type="number" name="quantity" class="pm-input" value="1" min="1" max="20" required />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--bg-canvas); border-radius:12px; margin-bottom:16px; font-size:15px; font-weight:600;">
+          <span>Total</span>
+          <span id="pmTicketTotal">$0.00</span>
+        </div>
+        <button type="submit" class="pm-btn pm-btn-primary" style="width:100%;">Issue Digital Ticket</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Apple 5-Column Directory Footer -->
+  <footer class="pm-footer">
+    <div class="pm-footer__inner">
+      <div class="pm-footer__note">
+        PodMyth is a health innovation, media, technology, and mentorship group founded at the University of Zimbabwe. We publish evidence-based medical dialogue, organize health events, and build educational tools for clinicians and students across Africa.
+      </div>
+
+      <div class="pm-footer__cols">
+        <div class="pm-footer__col">
+          <h3>Store &amp; Guides</h3>
+          <ul>
+            <li><a href="/podmerch#tanc">TANC Scrubs</a></li>
+            <li><a href="/podmerch#scrublab">ScrubLab</a></li>
+            <li><a href="/podmerch#equipment">Stethoscopes &amp; Gear</a></li>
+            <li><a href="/podmerch/colour-guide">Colour Guide (36 Shades)</a></li>
+            <li><a href="/podmerch/size-guide">Size Guide</a></li>
+            <li><a href="/podmerch/pricing-guide">Pricing Guide</a></li>
+            <li><a href="/podmerch/faqs">Frequently Asked Questions</a></li>
+            <li><a href="/podmerch/order">Shopping Bag</a></li>
+            <li><a href="/client/orders">Order Status</a></li>
+          </ul>
+        </div>
+
+        <div class="pm-footer__col">
+          <h3>Events &amp; Media</h3>
+          <ul>
+            <li><a href="/podevents">PodEvents</a></li>
+            <li><a href="/podcast">PodCast</a></li>
+            <li><a href="/podcast/episodes">Episode Archive</a></li>
+            <li><a href="/podarticles">PodArticles</a></li>
+          </ul>
+        </div>
+
+        <div class="pm-footer__col">
+          <h3>Technology</h3>
+          <ul>
+            <li><a href="/podtech">PodTech</a></li>
+            <li><a href="/podai">PodAI</a></li>
+            <li><a href="/podai#waitlist">PodAI Waitlist</a></li>
+          </ul>
+        </div>
+
+        <div class="pm-footer__col">
+          <h3>About PodMyth</h3>
+          <ul>
+            <li><a href="/ourstory">Our Story</a></li>
+            <li><a href="/team">Leadership &amp; Team</a></li>
+            <li><a href="https://podguide.org.zw" target="_blank" rel="noopener">PodGuide Mentorship</a></li>
+            <li><a href="/subsi">Subsidiary Directory</a></li>
+            <li><a href="/contact">Contact Us</a></li>
+            <li><a href="{{ '/auth/home' if current_user.is_authenticated and current_user.is_admin else '/client' }}">Account</a></li>
+          </ul>
+        </div>
+
+        <div class="pm-footer__col">
+          <h3>Connect</h3>
+          <ul>
+            <li><a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64" target="_blank" rel="noopener">Spotify</a></li>
+            <li><a href="https://instagram.com/podmyth/profilecard/?igsh=eHl5cHZneGFyNGU4" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://x.com/podmyth?s=21" target="_blank" rel="noopener">X / Twitter</a></li>
+            <li><a href="https://wa.me/263784881010" target="_blank" rel="noopener">WhatsApp Concierge</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pm-footer__bottom">
+        <span>Copyright &copy; 2026 PodMyth Holdings. All rights reserved.</span>
+        <span>Email: <a href="mailto:info@podmyth.co.zw" style="color:var(--accent-blue);">info@podmyth.co.zw</a> &middot; Harare, Zimbabwe</span>
+      </div>
+    </div>
+  </footer>
+
+  {% if message %}
+  <script>
+    window.__OPEN_AUTH_MODAL__ = true;
+    window.__AUTH_TAB__ = "{{ 'signup' if message.get('sign-up') else 'login' }}";
+  </script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/apple.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
 </html>

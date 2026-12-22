@@ -1,243 +1,312 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}">
-  <title>PODMYTH</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.style.css')}}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.footer.css')}}">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,0,0">
-</head>
-<body>
-<style>
-  body {
-            background: url("{{ url_for('static', filename='img/contactTeam.jpg') }}") no-repeat center center fixed;
-  }
+{% extends "base.html" %}
+{% block title %}PodMyth | Medical Media, Med Store, Events and Health Tech{% endblock %}
 
-</style>
-
-
-  <!-- LOADING SCREEN -->
-  <div id="loader">
-    <div class="center-text">PODMYTH<sup>©</sup></div>
-    <div id="percentage">0%</div>
-    <div class="orbit-container">
-      <div class="orbiter" style="--delay: 0s;"></div>
-      <div class="orbiter" style="--delay: 0.3s;"></div>
-      <div class="orbiter" style="--delay: 0.6s;"></div>
-      <div class="orbiter" style="--delay: 0.9s;"></div>
+{% block page %}
+<!-- BAND 1: Flagship Full-Width 16:9 Knoll Hero (Fixed White PodMYTH® Center) -->
+<section class="pm-knoll-hero" aria-label="PodMyth Hero Showcase">
+  <div class="pm-knoll-hero__stage">
+    <img class="pm-knoll-hero__layer pm-knoll-hero__layer--base" data-knoll-base src="{{ url_for('static', filename='img/hero-knoll/20_black.webp') }}" alt="PodMyth clinical gear and medical wear flat lay" />
+    <img class="pm-knoll-hero__layer pm-knoll-hero__layer--top" data-knoll-top src="{{ url_for('static', filename='img/hero-knoll/15_charcoal.webp') }}" alt="" aria-hidden="true" />
+    <img class="pm-knoll-hero__emblem" src="{{ url_for('static', filename='img/hero-knoll-emblem.png') }}" alt="PodMYTH Impact" />
+  </div>
+  <div class="pm-knoll-hero__actions">
+    <div class="pm-cta-row" style="margin-top:0;">
+      <a href="/podmerch" class="pm-btn pm-btn-primary pm-btn-lg pm-hero-pill">
+        <svg class="pm-hero-icon pm-hero-icon--bag" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>PodMyth Store</span>
+      </a>
+      <a href="/podevents" class="pm-btn pm-btn-outline pm-btn-lg pm-hero-pill">
+        <svg class="pm-hero-icon pm-hero-icon--cal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Explore Events</span>
+      </a>
+      <a href="/podcast" class="pm-btn pm-btn-outline pm-btn-lg pm-hero-pill">
+        <svg class="pm-hero-icon pm-hero-icon--mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>Watch PodCast</span>
+      </a>
     </div>
   </div>
+</section>
 
-  <!-- HERO SECTION -->
-  <section class="hero hidden" id="hero">
-    <!-- Top Navigation -->
-    <nav class="top-nav">
-        <button class="menu-toggle" id="menuToggle">
-            ☰
-        </button>
-    <div class="nav-container" id="navContainer">
-
-      <ul class="nav-links">
-
-        <li class="nav-icon">
-           <img src="{{ url_for('static', filename='img/pdy-logo.png')}}" alt="Stethoscope" />
-        </li>
-        <li><a href="/podcast">PodCast</a></li>
-        <li><a href="/podmerch">PodMerch</a></li>
-        <li><a href="/podarticles">PodArticles</a></li>
-        <li><a href="/contact">Contact</a></li>
-        <!-- Dropdown Menu -->
-        <li class="dropdown">
-          <a href="#" class="dropbtn">
-            More
-            <img src="https://cdn-icons-png.flaticon.com/512/32/32195.png" alt="Arrow Down" class="dropdown-arrow" />
-          </a>
-          <div class="dropdown-content">
-            <a href="/team">The Team</a>
-            <a href="/ourstory">Our Story</a>
-          </div>
-        </li>    
-      </ul>
-      <div class="nav-buttons">
-        <button class="nav-btn login" id="login-btn">Log In</button>
-        <button class="nav-btn signup" onclick="subscribe()">Subscribe</button>
-      </div>
-</div>
-    </nav>
-
-    <!-- Branding -->
-    <div class="hero-content">
-      <h1 class="hero-title">PODMYTH<sup>©</sup></h1>
-        <p class="hero-tagline">
-            A discovery engine for <span class="flicker-words"></span>
+<!-- BAND 2: Med Store Editorial Showcase & Best Sellers 6-Card Grid (#f5f5f7) -->
+<section class="pm-keynote pm-keynote--light" style="padding:56px 0 76px;">
+  <div class="pm-container--wide">
+    <div class="pm-medstore-showcase">
+      <img src="https://tanc.co.za/wp-content/uploads/2026/08/Hero_Banner.avif"
+           alt="Med Store TANC Clinical Apparel and ScrubLab Collection"
+           class="pm-medstore-showcase__img" />
+      <div class="pm-medstore-showcase__card">
+        <span class="pm-keynote__eyebrow" style="color:#d2d2d7;">Clinical Apparel &amp; Equipment</span>
+        <h2 class="pm-keynote__title" style="color:#ffffff;">Med Store</h2>
+        <p class="pm-keynote__subtitle" style="margin:10px 0 0; color:#e5e5ea; text-align:left;">
+          Clinical scrubs, ScrubLab four-way stretch, and diagnostic instruments.
         </p>
-    </div>
-
-    <!-- Animated Floating Images -->
-    <div id="floatingContainer"></div>
-
-    <div class="blur-bg-overlay"></div>
-    <div class="form-popup">
-        <span class="close-btn material-symbols-rounded">close</span>
-        <div class="form-box login">
-            <div class="form-details">
-                <h2>Welcome Back</h2>
-                <p>Please log in using your personal information to stay connected with us.</p>
-            </div>
-            <div class="form-content">
-                <h2>LOGIN</h2>
-                {% if message %} 
-                
-
-                    {% if message["errors"] == true %}
-                        
-                        <div class="Flash Message bg-light" style="width: 100%; padding: 5px; text-align: center; margin-top: -10px;  border-radius:10px; color: #e70000; background-color:rgb(173, 187, 190); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);">
-                            {% if message["sign-up"] == true %}
-                                    Sign up failed</br>
-                            {% else %}
-                                    Sign in failed</br>
-                            {% endif %}    
-                            {% for type, msg in message.items() %}
-                                {% if not type in ["errors", "sign-up", "account"]  %}
-                                   {{ msg }}
-                                {% endif %}
-                            {% endfor %}
-
-                        </div>
-                        
-                    {% elif message["sign-up"] == true %}
-                        <div class="Flash Message" style="width: 100%; text-align: center; margin-top: -10px;  border-radius:10px; color:rgb(233, 233, 233); background-color:rgb(78, 202, 59);">
-                            Account created successfully!
-                        </div>
-                    {% endif %}
-
-                    {% if message["sign-out"] == true %}
-                            <div class="Flash Message bg-light" style="width: 100%; padding: 5px; text-align: center; margin-top: -10px;  border-radius:10px; color: #e70000; background-color:rgb(173, 187, 190); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6);">
-                                You have Signed Out
-                            </div>
-                    {% endif %}
-                
-                {% endif %}
-                <form action="/login" method="POST">
-                    <div class="input-field">
-                        <input type="text" name="email" required>
-                        <label>Email</label>
-                    </div>
-                    <div class="input-field">
-                        <input type="password" name="password" required>
-                        <label>Password</label>
-                    </div>
-                    <a href="#" class="forgot-pass-link" style="display:none;">Forgot password?</a>
-                    <button type="submit">Log In</button>
-                </form>
-                <div class="bottom-link">
-                    Don't have an account?
-                    <a href="#" id="signup-link">Signup</a>
-                </div>
-            </div>
+        <div class="pm-cta-row" style="justify-content:flex-start; margin-top:22px;">
+          <a href="/podmerch" class="pm-btn pm-btn-primary">Shop Med Store</a>
+          <a href="/podmerch/colour-guide" class="pm-btn pm-btn-outline" style="color:#ffffff; border-color:rgba(255,255,255,0.38); background:rgba(255,255,255,0.08);">Colour Guide</a>
+          <a href="/podmerch/size-guide" class="pm-btn pm-btn-outline" style="color:#ffffff; border-color:rgba(255,255,255,0.38); background:rgba(255,255,255,0.08);">Size Guide</a>
         </div>
-        <div class="form-box signup">
-            
-            <div class="form-details">
-                <h2>Create Account</h2>
-                <p>To become a part of our community, please sign up using your personal information.</p>
-            </div>
-            <div class="form-content">
-                <h2>SIGNUP</h2>
-                <form action="/auth/signup" method="POST">
-                    <div class="input-field">
-                        <input type="text" name="username" required>
-                        <label>Enter a username</label>
-                    </div>
-                    <div class="input-field">
-                        <input type="text" name="email" required>
-                        <label>Enter your email</label>
-                    </div>
-                    <div class="input-field">
-                        <input type="tel" name="phone" required>
-                        <label>Enter your phone number</label>
-                    </div>
-                    <div class="input-field">
-                        <input type="password" name="password" required>
-                        <label>Create password</label>
-                    </div>
-                    <div class="input-field">
-                        <input type="password" name="confirm_password" required>
-                        <label>Confirm password</label>
-                    </div>
-                    <div class="policy-text">
-                        <input type="checkbox" id="policy">
-                        <label for="policy">
-                            I agree the
-                            <a href="#" class="option">Terms & Conditions</a>
-                        </label>
-                    </div>
-                    <button type="submit">Sign Up</button>
-                </form>
-                <div class="bottom-link">
-                    Already have an account? 
-                    <a href="#" id="login-link">Login</a>
-                </div>
-            </div>
+      </div>
+    </div>
+
+    <div class="pm-medstore-pillars">
+      <div class="pm-medstore-pillar">
+        <strong>36+ Clinical Shades</strong>
+        <span>TANC Core &amp; TANC LITE in stock across Zimbabwe</span>
+      </div>
+      <div class="pm-medstore-pillar">
+        <strong>ScrubLab 4-Way Stretch</strong>
+        <span>Athletic clinical tailoring built for long hospital shifts</span>
+      </div>
+      <div class="pm-medstore-pillar">
+        <strong>Littmann Diagnostics</strong>
+        <span>Classic III, Cardiology IV, and Master Cardiology</span>
+      </div>
+    </div>
+  </div>
+
+  {% if best_sellers %}
+  <div class="pm-container--wide" style="margin-top:40px; text-align:left;">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+      <h3 class="pm-shelf-heading" style="margin-bottom:0;">
+        Best Sellers. <span>Lab Coats, Soft Shell Jackets, and Littmann Stethoscopes.</span>
+      </h3>
+      <a href="/podmerch#pmStoreCatalog" style="font-size:13px;font-weight:600;color:#0071e3;text-decoration:none;">Browse all store items &rsaquo;</a>
+    </div>
+    <div class="pm-grid-3">
+      {% for product in best_sellers %}
+      {% set first_frame = product.rotation_frames[0] if product.rotation_frames else {'name': product.default_color, 'slug': product.default_color|lower|replace(' ', '-'), 'hex': '#121b39'} %}
+      <article class="pm-product-card pm-bestseller-card"
+               data-bs-card
+               data-bs-frames='{{ product.rotation_frames|tojson }}'
+               style="padding:18px;display:flex;flex-direction:column;">
+        <a href="/podmerch/product/{{ product.link }}?color={{ first_frame.slug }}"
+           class="pm-product-card__media"
+           style="aspect-ratio:4/5;margin-bottom:14px;display:block;position:relative;overflow:hidden;border-radius:12px;background:#f5f5f7;">
+          <img src="{{ product.image_src }}"
+               alt="{{ product.display_name }}"
+               data-bs-img
+               loading="lazy"
+               onerror="this.src='/static/img/default.png'"
+               style="width:100%;height:100%;object-fit:cover;object-position:center top;">
+          <span class="pm-bestseller-colour-tag">
+            <span class="pm-bestseller-colour-tag__dot" data-bs-tag-dot style="background-color:{{ first_frame.hex }};"></span>
+            <span data-bs-tag-name>{{ first_frame.name }}</span>
+          </span>
+        </a>
+        <div style="font-size:11px;font-weight:600;color:#6e6e73;letter-spacing:0.03em;text-transform:uppercase;">{{ product.collection }}</div>
+        <h4 style="margin:6px 0 4px;font-size:16px;font-weight:600;color:#1d1d1f;line-height:1.25;">{{ product.display_name }}</h4>
+        <div style="font-size:14px;font-weight:600;color:#1d1d1f;margin-bottom:10px;">${{ "%.2f"|format(product.price) }}</div>
+        {% if product.unique_swatches %}
+        <div class="pm-swatch-dots" aria-label="Available colours for {{ product.display_name }}" style="margin-bottom:14px;">
+          {% for sw in product.unique_swatches[:6] %}
+            <button type="button"
+                    class="pm-swatch-dot pm-swatch-dot--btn {% if sw.slug == first_frame.slug %}is-selected{% endif %}"
+                    data-bs-swatch="{{ sw.slug }}"
+                    style="background-color:{{ sw.hex }};"
+                    title="{{ sw.name }}"
+                    aria-label="Preview {{ sw.name }} on {{ product.display_name }}"></button>
+          {% endfor %}
+          {% if product.unique_swatches|length > 6 %}
+            <span class="pm-swatch-more">+{{ product.unique_swatches|length - 6 }}</span>
+          {% endif %}
         </div>
-    </div>
-  </section>
-
-  <!-- FOOTER ELEMENTS -->
-  <!-- <div class="footer-elements hidden" id="footer">
-    <div class="theme-toggle">🌙 / ☀️</div>
-    <div class="cookie-banner">
-      <span>This site uses cookies.</span>
-      <button class="accept-btn">Accept</button>
-    </div>
-    <div class="explore-more">
-    Explore more ⬇️
-  </div>
-  </div> -->
-
-  <footer class="podmyth-footer">
-  <div class="podmyth-footer-container">
-    <div class="podmyth-footer-section about">
-      <h2>About Us</h2>
-     <p>&copy; 2025 The PodMyth Podcast. PodMyth is a health innovation and mentorship platform
-             committed to transforming medical dialogue through evidence-based storytelling, artificial intelligence,
-             and student-driven engagement. We produce educational podcasts, host health hackathons,
-              and provide mentorship opportunities that empower emerging health professionals across Africa.</p>
-    </div>
-
-    <div class="podmyth-footer-section links">
-      <h2>Quick Links</h2>
-      <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/podarticles">Articles</a></li>
-        <li><a href="/contact">Contact</a></li>
-      </ul>
-    </div>
-
-    <div class="podmyth-footer-section contact">
-      <h2>Contact</h2>
-      <p>Email: info@podmyth.co.zw</p>
-      <p>Phone</p>
-      <ul style="list-style: none; padding-left: 0; font-size: 0.85rem;">
-        <li>Genius : +263 77 487 4414</li>
-        <li>Shawn&nbsp;&nbsp;&nbsp;: +263 71 484 7417</li>
-      </ul>
+        {% endif %}
+        <div style="margin-top:auto;display:flex;gap:8px;align-items:center;">
+          <a href="/podmerch/product/{{ product.link }}?color={{ first_frame.slug }}" class="pm-btn pm-btn-primary pm-btn-sm" style="flex:1;text-align:center;">Shop Now</a>
+          <a href="/podmerch/product/{{ product.link }}" class="pm-btn pm-btn-ghost pm-btn-sm">Details</a>
+        </div>
+      </article>
+      {% endfor %}
     </div>
   </div>
-
-  <div class="podmyth-footer-bottom">
-    <p>&copy; 2025 PodMyth. All rights reserved.</p>
-  </div>
-</footer>
-  <!-- SCRIPT -->
-  {% if message %}    
-        <script>
-            document.body.classList.toggle("show-popup");
-        </script>
   {% endif %}
-  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/home.script.js')}}"></script>
-</body>
-</html>
+</section>
+
+<!-- BAND 3: Chengeto by PodAI Pure-Black Hardware Keynote (#000000) -->
+<section class="pm-keynote pm-keynote--dark-stage pm-dark">
+  <div class="pm-keynote__content">
+    <span class="pm-keynote__eyebrow">PodAI</span>
+    <h2 class="pm-keynote__title">Chengeto</h2>
+    <p class="pm-keynote__subtitle">
+      Medication reminders. Symptom tracking. Doctors on board.
+    </p>
+    <div class="pm-cta-row">
+      <a href="/podai" class="pm-btn pm-btn-primary">Learn more</a>
+      <a href="/podai#waitlist" class="pm-btn pm-btn-outline">Join Waitlist</a>
+    </div>
+  </div>
+  <div class="pm-keynote__hardware">
+    <img src="{{ url_for('static', filename='img/chengeto-preview.jpg') }}" alt="Chengeto Mobile Health App" />
+  </div>
+</section>
+
+<!-- BAND 4: Dedicated Full-Width Subsidiary Sections (One Per Row on Desktop & Mobile) -->
+<!-- 4A: PodEvents (Light #f5f5f7) -->
+<section class="pm-spotlight pm-spotlight--light">
+  <div class="pm-container--wide pm-spotlight__inner">
+    <div class="pm-spotlight__copy">
+      <span class="pm-keynote__eyebrow">PodEvents</span>
+      <h2 class="pm-spotlight__title">Medical Events &amp; Ticketing</h2>
+      <p class="pm-spotlight__subtitle">
+        Online ticketing, outreach coordination, conferences, hikes, and professional media coverage across Zimbabwe.
+      </p>
+      <div class="pm-cta-row" style="justify-content:flex-start;">
+        <a href="/podevents" class="pm-btn pm-btn-primary">Book Tickets</a>
+        <a href="/podevents#media-portfolio" class="pm-btn pm-btn-outline">Media Portfolio</a>
+      </div>
+    </div>
+    <div class="pm-spotlight__media">
+      {% if upcoming_events and upcoming_events[0].image %}
+        <img src="{{ upcoming_events[0].image if upcoming_events[0].image.startswith('/') or upcoming_events[0].image.startswith('http') else url_for('static', filename=upcoming_events[0].image) }}" alt="{{ upcoming_events[0].title }}" />
+      {% else %}
+        <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodEvents Coverage and Ticketing" />
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- 4B: PodCast (Dark #000000) -->
+<section class="pm-spotlight pm-spotlight--dark pm-dark">
+  <div class="pm-container--wide pm-spotlight__inner pm-spotlight__inner--reverse">
+    <div class="pm-spotlight__copy">
+      <span class="pm-keynote__eyebrow">PodCast</span>
+      <h2 class="pm-spotlight__title">Evidence-Based Dialogue</h2>
+      <p class="pm-spotlight__subtitle">
+        Debunking medical myths with clinicians and researchers across Zimbabwe on @podmedmyth.
+      </p>
+      <div class="pm-cta-row" style="justify-content:flex-start;">
+        {% if latest_episodes %}
+          <a href="/review/addcomment/{{ latest_episodes[0].id }}" class="pm-btn pm-btn-primary">Watch Latest</a>
+        {% else %}
+          <a href="/podcast" class="pm-btn pm-btn-primary">Watch Latest</a>
+        {% endif %}
+        <a href="/podcast#guest-partner" class="pm-btn pm-btn-outline">Be a Guest</a>
+      </div>
+    </div>
+    <div class="pm-spotlight__media">
+      <img src="{{ url_for('static', filename='img/scene_red_mic.webp') }}" alt="PodMyth Broadcast Podcast Studio" style="object-position:center center;" />
+    </div>
+  </div>
+</section>
+
+<!-- 4C: PodTech (White #ffffff) -->
+<section class="pm-spotlight pm-spotlight--white">
+  <div class="pm-container--wide pm-spotlight__inner">
+    <div class="pm-spotlight__copy">
+      <span class="pm-keynote__eyebrow">PodTech</span>
+      <h2 class="pm-spotlight__title">Healthcare Engineering</h2>
+      <p class="pm-spotlight__subtitle">
+        Custom clinical tools, digital triage systems, and dedicated software built for healthcare teams.
+      </p>
+      <div class="pm-cta-row" style="justify-content:flex-start;">
+        <a href="/podtech" class="pm-btn pm-btn-primary">Explore PodTech</a>
+        <a href="/podtech#start-project" class="pm-btn pm-btn-outline">Start a Project</a>
+      </div>
+    </div>
+    <div class="pm-spotlight__media">
+      <img src="{{ url_for('static', filename='img/tech.avif') }}" alt="PodTech Engineering" />
+    </div>
+  </div>
+</section>
+
+<!-- 4D: PodArticles (Charcoal #161617) -->
+<section class="pm-spotlight pm-spotlight--charcoal pm-dark">
+  <div class="pm-container--wide pm-spotlight__inner pm-spotlight__inner--reverse">
+    <div class="pm-spotlight__copy">
+      <span class="pm-keynote__eyebrow">PodArticles</span>
+      <h2 class="pm-spotlight__title">Clinical Newsroom</h2>
+      <p class="pm-spotlight__subtitle">
+        Open-access medical stories, antimicrobial resistance updates, and student health reporting.
+      </p>
+      <div class="pm-cta-row" style="justify-content:flex-start;">
+        <a href="/podarticles" class="pm-btn pm-btn-primary">Read Newsroom</a>
+        {% if latest_articles %}
+          <a href="/podarticles/{{ latest_articles[0].category }}/{{ latest_articles[0].id }}" class="pm-btn pm-btn-outline">Latest Story</a>
+        {% else %}
+          <a href="/ourstory" class="pm-btn pm-btn-outline">Our Story</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="pm-spotlight__media">
+      <img src="{{ url_for('static', filename='img/health.jpg') }}" alt="PodArticles Medical Stories" />
+    </div>
+  </div>
+</section>
+
+<!-- 4E: PodGuide Digital Campus Showcase (Pure Black #000000 matching podguide.org.zw) -->
+<section class="pm-podguide-band pm-dark" aria-label="PodGuide Digital Campus">
+  <div class="pm-container--wide">
+    <div class="pm-podguide-band__head">
+      <div class="pm-podguide-wordmark">ask <span>pod<strong>guide</strong></span></div>
+      <h2 class="pm-podguide-band__title">Your digital campus for medical and health sciences.</h2>
+      <p class="pm-podguide-band__sub">
+        Explore clinical cases, library shelves, and 10,000+ exam questions right away across MBChB, BDS, BMS, BPharm, BScN, and BVSc.
+      </p>
+      <div class="pm-cta-row" style="margin-top:24px;">
+        <a href="https://www.podguide.org.zw/" target="_blank" rel="noopener" class="pm-btn pm-btn-lg pm-podguide-cta-white">Open PodGuide &rsaquo;</a>
+        <a href="https://www.podguide.org.zw/register" target="_blank" rel="noopener" class="pm-btn pm-btn-lg pm-podguide-cta-red">Create Free Account &rsaquo;</a>
+        <a href="/podguide" class="pm-btn pm-btn-outline pm-btn-lg">Learn More</a>
+      </div>
+    </div>
+
+    <div class="pm-podguide-cards">
+      <a href="https://www.podguide.org.zw/brainstorm" target="_blank" rel="noopener" class="pm-podguide-card">
+        <span class="pm-podguide-card__eyebrow pm-podguide-card__eyebrow--red">brainstorm</span>
+        <strong>Case Reasoning</strong>
+        <span>Structure differentials and red flags with interactive clinical clerkings.</span>
+      </a>
+      <a href="https://www.podguide.org.zw/practise/questions" target="_blank" rel="noopener" class="pm-podguide-card">
+        <span class="pm-podguide-card__eyebrow">10,000+ questions</span>
+        <strong>Question Practice</strong>
+        <span>50+ subjects with balanced MCQ options and textbook explanations.</span>
+      </a>
+      <a href="https://www.podguide.org.zw/library" target="_blank" rel="noopener" class="pm-podguide-card">
+        <span class="pm-podguide-card__eyebrow">01 library</span>
+        <strong>Curated Library</strong>
+        <span>Textbooks, lecture slides, notes, and past papers organised by discipline.</span>
+      </a>
+      <a href="https://www.podguide.org.zw/practise/cases" target="_blank" rel="noopener" class="pm-podguide-card">
+        <span class="pm-podguide-card__eyebrow">02 simulations</span>
+        <strong>Clinical OSCE</strong>
+        <span>Structured OSCE examination checklists, history stations, and vignettes.</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- BAND 5: Minimal Apple Editorial Story & Impact Strip (#ffffff) -->
+<section style="background:var(--bg-white); padding: 80px 0 88px;">
+  <div class="pm-container" style="text-align:center;">
+    <h2 style="margin:0 auto 14px; max-width:680px; font-size:clamp(2rem, 4vw, 2.9rem); font-weight:600; letter-spacing:-0.03em; line-height:1.1;">
+      Founded at the University of Zimbabwe.
+    </h2>
+    <p style="margin:0 auto; max-width:660px; color:var(--ink-secondary); font-size:17px; line-height:1.58;">
+      Started by medical students Genius Chipfupa and Tafadzwa Dhedheya to counter health misinformation, PodMyth connects medical media, clinical apparel, event production, software engineering, and PodGuide mentorship.
+    </p>
+    <div style="margin-top:22px; display:flex; justify-content:center; gap:24px; flex-wrap:wrap;">
+      <a href="/ourstory" class="pm-link-arrow">Our Story &rsaquo;</a>
+      <a href="/team" class="pm-link-arrow">Leadership &amp; Team &rsaquo;</a>
+      <a href="https://podguide.org.zw" target="_blank" rel="noopener" class="pm-link-arrow">PodGuide &rsaquo;</a>
+    </div>
+
+    <div class="pm-stat-strip">
+      <div>
+        <div class="pm-stat-strip__val">2.08K+</div>
+        <div class="pm-stat-strip__lbl">YouTube subscribers on PodCast</div>
+      </div>
+      <div>
+        <div class="pm-stat-strip__val">2,000+</div>
+        <div class="pm-stat-strip__lbl">PodGuide mentorship participants</div>
+      </div>
+      <div>
+        <div class="pm-stat-strip__val">10,000+</div>
+        <div class="pm-stat-strip__lbl">Community reach across platforms</div>
+      </div>
+      <div>
+        <div class="pm-stat-strip__val">Harare</div>
+        <div class="pm-stat-strip__lbl">Zimbabwe headquarters</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

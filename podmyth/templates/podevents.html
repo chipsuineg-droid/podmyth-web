@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% block title %}PodEvents | Online Ticketing, Calendar &amp; Event Media | PodMyth{% endblock %}
+
+{% block page %}
+<!-- Split Event Discovery Hero (#ffffff) -->
+<section class="pm-events-hero">
+  <div class="pm-events-hero__grid">
+    <div>
+      <h1 class="pm-events-hero__title">
+        Online tickets for medical events across Zimbabwe.
+      </h1>
+      <p class="pm-events-hero__subtitle">
+        Discover walkathons, marathons, gala dinners, and wellness camps organized and recorded by PodEvents. Verified digital gate passes delivered the moment you book.
+      </p>
+
+      <form action="/podevents#events-directory" method="GET" class="pm-events-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-secondary); flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" name="q" value="{{ search_query or '' }}" placeholder="Search events, venues, or categories..." aria-label="Search events" />
+        <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Search</button>
+      </form>
+
+      <div class="pm-pill-group" style="margin-top:16px;">
+        <a href="/podevents#events-directory" class="pm-filter-pill {% if active_category == 'All' and not search_query %}is-active{% endif %}">All Events</a>
+        {% for cat in categories %}
+          <a href="/podevents?category={{ cat | urlencode }}#events-directory" class="pm-filter-pill {% if active_category|lower == cat|lower %}is-active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Column: Next Up on the Calendar -->
+    <div class="pm-events-next">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; font-weight:600; color:var(--ink-primary);">Next up on the calendar</span>
+        <button type="button" class="pm-link-arrow" data-open-calendar style="background:none; border:none; padding:0; font-size:13px;">Full calendar &rsaquo;</button>
+      </div>
+
+      {% if featured_event %}
+      <a href="/podevents/event/{{ featured_event.id }}" class="pm-events-next__lead">
+        <img src="{{ featured_event.image | event_img }}" alt="{{ featured_event.title }}" onerror="this.src='/static/img/team.jpg'" />
+        <div class="pm-events-next__scrim">
+          <div style="min-width:0;">
+            <div style="font-size:11px; color:var(--ink-light-muted);">{{ featured_event.category }} &middot; {{ featured_event.event_date }}</div>
+            <div style="font-size:17px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ featured_event.title }}</div>
+          </div>
+          <span class="pm-btn pm-btn-primary pm-btn-sm">{% if from_prices.get(featured_event.id, 0) == 0 %}Free{% else %}From ${{ "%.2f"|format(from_prices.get(featured_event.id, 0)) }}{% endif %}</span>
+        </div>
+      </a>
+      {% endif %}
+
+      {% if all_events|length > 1 %}
+      <div class="pm-events-next__row" style="grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));">
+        {% for ev in all_events[1:4] %}
+        <a href="/podevents/event/{{ ev.id }}" class="pm-events-next__mini">
+          <div style="font-size:11px; color:var(--ink-secondary); font-weight:500;">{{ ev.category }}</div>
+          <div style="font-size:13.5px; font-weight:600; line-height:1.3; color:var(--ink-primary);">{{ ev.title }}</div>
+          <div style="font-size:12px; color:var(--accent-blue); font-weight:500; margin-top:4px;">{{ ev.event_date }} &rsaquo;</div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Self-Service Utility Bar -->
+<div class="pm-events-utility">
+  <div class="pm-events-utility__inner">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <a href="#events-directory" class="pm-btn pm-btn-ghost pm-btn-sm">Browse Events</a>
+      <button type="button" class="pm-btn pm-btn-ghost pm-btn-sm" data-open-calendar>Event Calendar</button>
+      <a href="/podevents/lookup" class="pm-btn pm-btn-ghost pm-btn-sm">Find / Verify Ticket</a>
+      <a href="#media-portfolio" class="pm-btn pm-btn-ghost pm-btn-sm">Media Portfolio</a>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <a href="/podevents/create" class="pm-btn pm-btn-primary pm-btn-sm">Create an Event</a>
+      <a href="#book-events-team" class="pm-link-arrow" style="font-size:13px;">Book Media Crew &rsaquo;</a>
+    </div>
+  </div>
+</div>
+
+<!-- Online Ticketing Directory -->
+<section id="events-directory" style="padding: 56px 0 64px;">
+  <div class="pm-container--wide">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+      <div>
+        <h2 class="pm-shelf-heading" style="margin-bottom:6px;">Upcoming Events. <span>Select an event for tiers, countdown, and online checkout.</span></h2>
+        <p style="margin:0; font-size:15px; color:var(--ink-secondary);">
+          Showing {{ events|length }} event{% if events|length != 1 %}s{% endif %}{% if search_query %} matching "{{ search_query }}"{% endif %}.
+          {% if search_query or active_category != 'All' %}
+            <a href="/podevents" class="pm-link-arrow" style="font-size:14px; margin-left:6px;">Reset filters &rsaquo;</a>
+          {% endif %}
+        </p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="/podevents/create" class="pm-btn pm-btn-primary pm-btn-sm">Create an Event</a>
+        <a href="/podevents/lookup" class="pm-btn pm-btn-outline pm-btn-sm">Lost Ticket / Verify Pass</a>
+      </div>
+    </div>
+
+    {% if events %}
+      <div class="pm-grid-3">
+        {% for ev in events %}
+        <article class="pm-card pm-event-card">
+          <a href="/podevents/event/{{ ev.id }}" class="pm-card__media" style="display:block;">
+            <img src="{{ ev.image | event_img }}" alt="{{ ev.title }}" onerror="this.src='/static/img/team.jpg'" />
+          </a>
+          <div class="pm-card__body">
+            <div class="pm-event-badges">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="pm-eyebrow" style="margin:0;">{{ ev.category }}</span>
+                <span class="pm-badge-status">{{ ev.status }}</span>
+              </div>
+              <button type="button"
+                      class="pm-save-btn"
+                      data-save-event="{{ ev.id }}"
+                      aria-label="Save {{ ev.title }}"
+                      title="Save event">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+
+            <a href="/podevents/event/{{ ev.id }}">
+              <h3 class="pm-card__title">{{ ev.title }}</h3>
+            </a>
+            <p class="pm-card__text">{{ ev.subtitle if ev.subtitle else (ev.description | truncatewords(16)) }}</p>
+
+            <div class="pm-event-meta-list">
+              <div class="pm-meta-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>{{ ev.event_date }}</span>
+              </div>
+              <div class="pm-meta-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>{{ ev.location }}</span>
+              </div>
+            </div>
+
+            <div class="pm-card__meta">
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="/podevents/event/{{ ev.id }}" class="pm-btn pm-btn-primary pm-btn-sm">Get Tickets</a>
+                <button type="button" class="pm-btn pm-btn-outline pm-btn-sm"
+                        data-rsvp-id="{{ ev.id }}"
+                        data-rsvp-title="{{ ev.title }}"
+                        data-rsvp-meta="{{ ev.event_date }} | {{ ev.location }}">
+                  Quick RSVP
+                </button>
+              </div>
+              <strong style="font-size:15px;">{% if from_prices.get(ev.id, 0) == 0 %}Free{% else %}From ${{ "%.2f"|format(from_prices.get(ev.id, 0)) }}{% endif %}</strong>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pm-card" style="padding:48px; text-align:center;">
+        <h3 class="pm-card__title">No events listed in this category yet.</h3>
+        <p class="pm-card__text">Be the first person or organization to host a {{ active_category if active_category != 'All' else 'community' }} event on PodEvents.</p>
+        <div class="pm-cta-row">
+          <a href="/podevents/create" class="pm-btn pm-btn-primary pm-btn-sm">Create an Event</a>
+          <a href="/podevents" class="pm-btn pm-btn-outline pm-btn-sm">View All Events</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Interactive Event Calendar (Grid, List & Spotlight Workspace) -->
+<section id="events-calendar" style="background:var(--bg-white); padding: 64px 0; border-top:1px solid var(--hairline);">
+  <div class="pm-container--wide">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; margin-bottom:22px;">
+      <h2 class="pm-shelf-heading" style="margin:0;">Event Calendar. <span>Browse upcoming dates by month or category.</span></h2>
+      <button type="button" class="pm-btn pm-btn-outline pm-btn-sm" data-open-calendar>Open Pop-Up Calendar</button>
+    </div>
+
+    <div class="pm-cal" data-cal-root>
+      <div class="pm-cal__top">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="pm-shelf-arrow" id="pmCalPrev" data-cal-prev aria-label="Previous month">&lsaquo;</button>
+          <strong id="pmCalMonthTitle" data-cal-title style="font-size:19px; font-weight:600; min-width:165px; text-align:center;">Calendar</strong>
+          <button type="button" class="pm-shelf-arrow" id="pmCalNext" data-cal-next aria-label="Next month">&rsaquo;</button>
+        </div>
+
+        <div class="pm-cal__jumps" data-cal-jumps></div>
+
+        <div class="pm-tabs" style="margin:0;">
+          <button type="button" class="pm-tab is-active" data-cal-view="grid">Grid</button>
+          <button type="button" class="pm-tab" data-cal-view="list">List</button>
+        </div>
+      </div>
+
+      <div class="pm-pill-group" style="margin-bottom:18px;">
+        <button type="button" class="pm-filter-pill is-active" data-cal-cat="all">All</button>
+        {% for cat in categories %}
+          <button type="button" class="pm-filter-pill" data-cal-cat="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+
+      <div id="pmEventCalendar"
+           data-cal-stage
+           data-init-year="{{ calendar_initial_year }}"
+           data-init-month="{{ calendar_initial_month }}"></div>
+      <script id="pmCalendarData" type="application/json">{{ calendar_events_json | tojson }}</script>
+    </div>
+  </div>
+</section>
+
+<!-- What PodEvents Does -->
+<section style="padding: 64px 0; border-top:1px solid var(--hairline);" class="pm-reveal">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading">What We Deliver. <span>Full-service medical event execution.</span></h2>
+    <div class="pm-grid-3">
+      <div class="pm-card" style="background:var(--bg-white);">
+        <div class="pm-card__body">
+          <h3 class="pm-card__title">Organization &amp; Logistics</h3>
+          <p class="pm-card__text">Planning and on-ground coordination for walkathons, marathons, gala dinners, medical camps, and team hikes.</p>
+        </div>
+      </div>
+      <div class="pm-card" style="background:var(--bg-white);">
+        <div class="pm-card__body">
+          <h3 class="pm-card__title">Media &amp; Content Recording</h3>
+          <p class="pm-card__text">Event photography, multi-camera video production, highlight reels, and on-site podcast interviews.</p>
+        </div>
+      </div>
+      <div class="pm-card" style="background:var(--bg-white);">
+        <div class="pm-card__body">
+          <h3 class="pm-card__title">Online Ticketing</h3>
+          <p class="pm-card__text">Fast digital ticket issuance with Student, General, VIP, and Group tiers plus barcode gate verification.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Events We Have Covered (Media Services Portfolio) -->
+<section id="media-portfolio" style="background:var(--bg-white); padding: 64px 0; border-top:1px solid var(--hairline);" class="pm-reveal">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading">Media Coverage Portfolio. <span>Medical events we have filmed and documented.</span></h2>
+    <div class="pm-grid-3">
+      <article class="pm-card">
+        <div class="pm-media-slot">
+          <img src="{{ url_for('static', filename='img/health.jpg') }}" alt="Breast Cancer Awareness Media Coverage" />
+        </div>
+        <div class="pm-card__body">
+          <h3 class="pm-card__title">Breast Cancer Awareness</h3>
+          <p class="pm-card__text">On-site photography, screening awareness reels, and survivor storytelling recorded by the PodEvents media crew.</p>
+        </div>
+      </article>
+
+      <article class="pm-card">
+        <div class="pm-media-slot">
+          <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="Chace Up Media Coverage" />
+        </div>
+        <div class="pm-card__body">
+          <h3 class="pm-card__title">Chace Up</h3>
+          <p class="pm-card__text">Full event photography, participant highlights, and community documentary coverage for Chace Up.</p>
+        </div>
+      </article>
+
+      <article class="pm-card">
+        <div class="pm-media-slot">
+          <img src="{{ url_for('static', filename='img/contactTeam.jpg') }}" alt="ZiMSA Annual General Meeting" />
+        </div>
+        <div class="pm-card__body">
+          <h3 class="pm-card__title">ZiMSA Annual General Meeting</h3>
+          <p class="pm-card__text">Photography, keynote recording, and delegate media production for the Zimbabwe Medical Students Association AGM.</p>
+        </div>
+      </article>
+    </div>
+
+    <div id="health-expos" class="pm-card" style="margin-top:28px; padding:28px 32px; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; background:var(--bg-canvas); box-shadow:none;">
+      <div>
+        <h3 class="pm-card__title">Health Expos Archive Coming Soon</h3>
+        <p class="pm-card__text">We will be publishing our upcoming Health Expo schedules, exhibitor booths, and live coverage galleries here soon.</p>
+      </div>
+      <a href="#book-events-team" class="pm-btn pm-btn-outline pm-btn-sm">Invite PodEvents to Your Expo</a>
+    </div>
+  </div>
+</section>
+
+<!-- Host an Event / Book PodEvents Media Team -->
+<section id="book-events-team" style="padding: 64px 22px 80px; border-top:1px solid var(--hairline);">
+  <div class="pm-container" style="max-width:680px;">
+    <div class="pm-card" style="padding:36px;">
+      <h2 style="margin:0 0 8px; font-size:26px; font-weight:600; letter-spacing:-0.02em;">Host an Event or Book PodEvents Media</h2>
+      <p style="margin:0 0 24px; font-size:15px; color:var(--ink-secondary);">
+        Need online ticketing, event organization, or a media production crew for a walkathon, marathon, dinner, camp, or hike? Send your event details below.
+      </p>
+
+      <form action="/inquire" method="POST">
+        <input type="hidden" name="division" value="PodEvents Media" />
+        <input type="hidden" name="redirect_to" value="/podevents#book-events-team" />
+        <div class="pm-grid-2">
+          <div class="pm-form-group">
+            <label for="evBookName">Your Name</label>
+            <input id="evBookName" type="text" name="full_name" class="pm-input" required />
+          </div>
+          <div class="pm-form-group">
+            <label for="evBookEmail">Email Address</label>
+            <input id="evBookEmail" type="email" name="email" class="pm-input" required />
+          </div>
+        </div>
+        <div class="pm-grid-2">
+          <div class="pm-form-group">
+            <label for="evBookPhone">Phone / WhatsApp</label>
+            <input id="evBookPhone" type="tel" name="phone" class="pm-input" />
+          </div>
+          <div class="pm-form-group">
+            <label for="evBookOrg">Organization / Association</label>
+            <input id="evBookOrg" type="text" name="organization" class="pm-input" placeholder="e.g. ZiMSA, Hospital, NGO" />
+          </div>
+        </div>
+        <div class="pm-form-group">
+          <label for="evBookTopic">Event Type &amp; Target Date</label>
+          <input id="evBookTopic" type="text" name="topic" class="pm-input" placeholder="e.g. Walkathon, Gala Dinner, Health Expo" />
+        </div>
+        <div class="pm-form-group">
+          <label for="evBookDetails">Services Needed</label>
+          <textarea id="evBookDetails" name="details" rows="3" class="pm-textarea" placeholder="Tell us if you need full organization, online ticketing, photography/video, or all three." required></textarea>
+        </div>
+        <button type="submit" class="pm-btn pm-btn-primary">Submit Event Booking Request</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Apple Pop-Up Event Calendar Modal -->
+<div class="pm-modal-backdrop" id="pmCalendarModal" role="dialog" aria-modal="true" aria-labelledby="pmCalModalHeading">
+  <div class="pm-modal pm-modal--calendar">
+    <button type="button" class="pm-modal__close" id="pmCalModalClose" aria-label="Close Calendar">&times;</button>
+    <div style="margin-bottom:18px; padding-right:40px;">
+      <h2 id="pmCalModalHeading" style="margin:0; font-size:24px; font-weight:600; letter-spacing:-0.025em;">PodEvents Calendar.</h2>
+      <p style="margin:4px 0 0; font-size:14px; color:var(--ink-secondary);">Select a highlighted date to inspect event details and book tickets.</p>
+    </div>
+
+    <div class="pm-cal pm-cal--modal" data-cal-root>
+      <div class="pm-cal__top">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="pm-shelf-arrow" data-cal-prev aria-label="Previous month">&lsaquo;</button>
+          <strong data-cal-title style="font-size:19px; font-weight:600; min-width:165px; text-align:center;">Calendar</strong>
+          <button type="button" class="pm-shelf-arrow" data-cal-next aria-label="Next month">&rsaquo;</button>
+        </div>
+
+        <div class="pm-cal__jumps" data-cal-jumps></div>
+
+        <div class="pm-tabs" style="margin:0;">
+          <button type="button" class="pm-tab is-active" data-cal-view="grid">Grid</button>
+          <button type="button" class="pm-tab" data-cal-view="list">List</button>
+        </div>
+      </div>
+
+      <div class="pm-pill-group" style="margin-bottom:16px;">
+        <button type="button" class="pm-filter-pill is-active" data-cal-cat="all">All</button>
+        {% for cat in categories %}
+          <button type="button" class="pm-filter-pill" data-cal-cat="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+
+      <div id="pmModalEventCalendar"
+           data-cal-stage
+           data-init-year="{{ calendar_initial_year }}"
+           data-init-month="{{ calendar_initial_month }}"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

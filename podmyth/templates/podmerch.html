@@ -1,75 +1,653 @@
-{% extends "podmerchDesign.html"%}
-{% block title%}PodMech{% endblock %}
+{% extends "base.html" %}
+{% block title %}Store | PodMyth{% endblock %}
+
 {% block page %}
+<!-- TANC + Apple Visual Category Navbar (with product photos & Guides) -->
+<nav class="pm-store-top-nav" aria-label="TANC Store Categories">
+  <div class="pm-container--wide pm-store-top-nav__inner">
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="core-scrubs">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Mint_Core_Women-Category_Thumbnail-768x768.avif" alt="TANC Core Scrubs" />
+      </span>
+      <span class="pm-store-cat-item__label">TANC Core</span>
+    </button>
 
-<div class="row" style="margin-top: 30px; padding: 10px 30px; width: 115%;">
-     {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    {% if category == "error" %}
-                        <div class="card text-center">
-                            <div class="card-header">
-                                PodMerch Note
-                            </div>
-                            <div class="card-body">
-                            <h5 class="card-title">Results</h5>
-                            <p class="card-text"> 
-                                {{ message }}
-                            </p>
-                            <a href="/podmerch" class="read more">Back to All PodMerch</a>
-                            </div>
-                            <div class="card-footer text-muted">
-                                PodMerch
-                            </div>
-                        </div>
-                    {% endif %}    
-                {% endfor %}
-            {% endif %}
-    {% endwith %}
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="lite-scrubs">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Black_Lite-Scrubs_Men_01-768x768.avif" alt="TANC LITE Scrubs" />
+      </span>
+      <span class="pm-store-cat-item__label">TANC LITE</span>
+    </button>
 
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="scrublab" data-store-nav-subcat="all">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Thoko_Slate_01-300x300.avif" alt="ScrubLab" />
+      </span>
+      <span class="pm-store-cat-item__label">ScrubLab</span>
+    </button>
 
-    {% if products|length > 0%}
-            {% for product in products %}
-                
-                    <div class="card text-center mb-3" style="width: 18rem; margin-right: 40px; border: solid 5px rgb(255, 255, 255); border-radius: 20px; background: url( ' {{ url_for('static', filename= 'podmerch/'+ product['folder'] + product['image']) }}'); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; " >
-                        <a href="/podmerch/product/{{ product['link'] }}" style="text-decoration: none; color: white;">
-                            <div class="card-body" style=" max-width: 16rem;" align="left">
-                                <div style="width: 100%; height:240px; border-radius: 20px; margin-top: -10px; background:transparent;"></div>
-                                <p><b style = "max-width: 45%; text-shadow: 2px 2px 4px rgb(8, 8, 8);">{{ product['name'] }}</b><b style="margin-left: 45%; text-shadow: 2px 2px 4px rgb(8, 8, 8);" >Price</b></p>
-                                <div style="border: 2px solid rgb(255, 255, 255); margin-top: -15px; width: 100%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.5);"></div>
-                                <p><b style="margin-left: 65%; text-shadow: 5px 5px 8px rgb(8, 8, 8);" > ${{ product['price'] }} </b></p>
-                            </div>
-                        </a>
-                    </div>
-                
-            {% endfor %}
-    {% else %}
-        
-        <div style="width: 100%; height: 70vh; font-size: 1.82rem; color: white; margin-left: -10px; align-items: center; align-content: center;">
-            <p>There are no Podmerch products yet. We value your unwavering support as you wait. 🤍</p>
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="printed-tops">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Printed-Tops__Women-Category_Thumbnail-768x768.avif" alt="Printed Tops" />
+      </span>
+      <span class="pm-store-cat-item__label">Printed Tops</span>
+    </button>
+
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="lab-coats-jackets">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Lab-Coats_Men_03-768x768.avif" alt="Lab Coats" />
+      </span>
+      <span class="pm-store-cat-item__label">Lab Coats</span>
+    </button>
+
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="winter-wear">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Softshell_Black_Navy-Blue_02.avif" alt="Outerwear" />
+      </span>
+      <span class="pm-store-cat-item__label">Outerwear</span>
+    </button>
+
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="headwear-caps">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Purple_Men_Core-Caps_01-768x768.avif" alt="Headwear and Scrub Caps" />
+      </span>
+      <span class="pm-store-cat-item__label">Scrub Caps</span>
+    </button>
+
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="under-scrubs">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/07/Coral_Tanc-Underscrubs_Women-Category_Thumbnail.avif" alt="Underscrubs" />
+      </span>
+      <span class="pm-store-cat-item__label">Underscrubs</span>
+    </button>
+
+    <button type="button" class="pm-store-cat-item" data-store-nav-dept="equipment" data-store-nav-subcat="stethoscopes">
+      <span class="pm-store-cat-item__thumb">
+        <img src="https://tanc.co.za/wp-content/uploads/2026/08/TANC-Stethoscope-Black-1.avif" alt="Stethoscopes" />
+      </span>
+      <span class="pm-store-cat-item__label">Stethoscopes</span>
+    </button>
+
+    <div class="pm-store-guides-wrap">
+      <button type="button" class="pm-store-cat-item" id="pmStoreGuidesBtn" aria-expanded="false" aria-haspopup="true">
+        <span class="pm-store-cat-item__thumb" aria-hidden="true">
+          <span class="pm-store-cat-item__swatches">
+            <span style="background:#027965;"></span>
+            <span style="background:#e2306a;"></span>
+            <span style="background:#7aacd7;"></span>
+            <span style="background:#121b39;"></span>
+          </span>
+        </span>
+        <span class="pm-store-cat-item__label">Guides &#9662;</span>
+      </button>
+      <div class="pm-store-guides-menu" id="pmStoreGuidesMenu" role="menu">
+        <a href="/podmerch/colour-guide" class="pm-store-guides-menu__item" role="menuitem">
+          <span>Colour Guide ({{ core_colors|length }} Shades)</span>
+          <span>&rsaquo;</span>
+        </a>
+        <a href="/podmerch/size-guide" class="pm-store-guides-menu__item" role="menuitem">
+          <span>Size Guide (Official Charts)</span>
+          <span>&rsaquo;</span>
+        </a>
+        <a href="/podmerch/pricing-guide" class="pm-store-guides-menu__item" role="menuitem">
+          <span>Pricing Guide</span>
+          <span>&rsaquo;</span>
+        </a>
+        <a href="/podmerch/faqs" class="pm-store-guides-menu__item" role="menuitem">
+          <span>Frequently Asked Questions</span>
+          <span>&rsaquo;</span>
+        </a>
+        <button type="button" class="pm-store-guides-menu__item" data-store-nav-dept="all" data-store-nav-subcat="all" role="menuitem">
+          <span>Shop All {{ products|length }} Items</span>
+          <span>&rsaquo;</span>
+        </button>
+        <a href="/client/orders" class="pm-store-guides-menu__item" role="menuitem">
+          <span>Track Existing Order</span>
+          <span>&rsaquo;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- TANC Photographic Store Hero Slider -->
+<section class="pm-store-hero" aria-label="TANC Store Featured Highlights">
+  <div class="pm-store-hero__track" id="pmStoreHeroTrack">
+    {% for slide in hero_slides %}
+    <div class="pm-store-hero__slide {% if loop.first %}is-active{% endif %}" data-hero-slide="{{ loop.index0 }}">
+      <img src="{{ slide.image }}" alt="{{ slide.title }}" class="pm-store-hero__img" />
+      <div class="pm-store-hero__scrim pm-store-hero__scrim--{{ slide.align|default('left') }}">
+        <div class="pm-container--wide pm-store-hero__frame">
+          <div class="pm-store-hero__content">
+            <span class="pm-store-hero__eyebrow">{{ slide.eyebrow }}</span>
+            <h1 class="pm-store-hero__title">{{ slide.title }}</h1>
+            <p class="pm-store-hero__sub">{{ slide.subtitle }}</p>
+            <div class="pm-cta-row pm-cta-row--left" style="margin-top:16px;">
+              {% if slide.cta_dept %}
+                <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" data-hero-dept="{{ slide.cta_dept }}">{{ slide.cta_label }}</button>
+              {% else %}
+                <a href="{{ slide.cta_href or '#colour-guide' }}" class="pm-btn pm-btn-primary pm-btn-sm">{{ slide.cta_label }}</a>
+              {% endif %}
+              <a href="#pmStoreCatalog" class="pm-btn pm-btn-outline pm-btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.45);">Shop All</a>
+            </div>
+          </div>
         </div>
-            
-    {% endif %}
-    
-</div>
-{% if merchandise%}
-               
-               <!--  <div>
-                    
-                    {% if merchandise.has_prev %}
-                        <a href="{{ url_for(wherefrom , page=merchandise.prev_num) }}">Previous</a>
-                    {% endif %}
-                    
-                    <span>Page {{ merchandise.page }} of {{ merchandise.pages }}</span>
-                    
-                    {% if merchandise.has_next %}
-                    
-                        <a href="{{ url_for(wherefrom , page=merchandise.next_num) }}">Next</a>
-                    {% endif %}
-                </div> -->
-{% endif %}
-<div style="margin-bottom:20px; width: 80%; min-height: 140px; flex: wrap; border-radius: 20px; color: rgb(218, 218, 218); background-color:rgb(95, 93, 93); border-radius: 20px; font-size: 4vh; padding: 25px">
-    Explore Our New Collection of Pod<span style="color: #e70000;">Merch...</span>
-</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
 
-{% endblock%}
+  <button type="button" class="pm-store-hero__arrow pm-store-hero__arrow--prev" id="pmHeroPrev" aria-label="Previous slide">&lsaquo;</button>
+  <button type="button" class="pm-store-hero__arrow pm-store-hero__arrow--next" id="pmHeroNext" aria-label="Next slide">&rsaquo;</button>
+
+  <div class="pm-store-hero__dots" id="pmHeroDots" role="tablist" aria-label="Hero slides">
+    {% for slide in hero_slides %}
+      <button type="button" class="pm-store-hero__dot {% if loop.first %}is-active{% endif %}" data-hero-dot="{{ loop.index0 }}" aria-label="Slide {{ loop.index }}"></button>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Concise Store Concierge Bar -->
+<section class="pm-store-concierge">
+  <div class="pm-container--wide">
+    <div class="pm-store-concierge__row">
+      <div class="pm-concierge-item">
+        <span class="pm-concierge-item__icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <div>
+          <span style="font-weight:600; font-size:13.5px;">Sizing, group orders or embroidery?</span>
+          <a href="https://wa.me/263784881010" target="_blank" rel="noopener" class="pm-link-arrow" style="font-size:13px; margin-left:8px;">Chat on WhatsApp &rsaquo;</a>
+        </div>
+      </div>
+      <div class="pm-concierge-item">
+        <span class="pm-concierge-item__icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </span>
+        <div>
+          <span style="font-weight:600; font-size:13.5px;">Track an existing order</span>
+          <a href="/client/orders" class="pm-link-arrow" style="font-size:13px; margin-left:8px;">Check Order Status &rsaquo;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if not search_query and best_sellers %}
+<!-- Contained 6-Card Best Sellers Grid (Auto-Rotating Female & Male Colours) -->
+<section style="padding: 36px 0 40px;">
+  <div class="pm-container--wide">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+      <h2 class="pm-shelf-heading" style="margin-bottom:0;">
+        Best Sellers. <span>TANC Core, TANC LITE, Lab Coats, Soft Shell Jackets, Underscrubs, and Littmann.</span>
+      </h2>
+      <a href="#pmStoreCatalog" style="font-size:13px;font-weight:600;color:#0071e3;text-decoration:none;">Browse all {{ products|length }} items &rsaquo;</a>
+    </div>
+    <div class="pm-grid-3">
+      {% for product in best_sellers %}
+      {% set first_frame = product.rotation_frames[0] if product.rotation_frames else {'name': product.default_color, 'slug': product.default_color|lower|replace(' ', '-'), 'hex': '#121b39'} %}
+      <article class="pm-product-card pm-bestseller-card"
+               data-bs-card
+               data-bs-frames='{{ product.rotation_frames|tojson }}'
+               style="padding:18px;display:flex;flex-direction:column;">
+        <a href="/podmerch/product/{{ product.link }}?color={{ first_frame.slug }}"
+           data-quick-view="{{ product.id }}"
+           class="pm-product-card__media"
+           style="aspect-ratio:4/5;margin-bottom:14px;display:block;position:relative;overflow:hidden;border-radius:12px;background:#f5f5f7;">
+          <img src="{{ product.image_src }}"
+               alt="{{ product.display_name }}"
+               data-bs-img
+               loading="lazy"
+               onerror="this.src='/static/img/default.png'"
+               style="width:100%;height:100%;object-fit:cover;object-position:center top;">
+          <span class="pm-bestseller-colour-tag">
+            <span class="pm-bestseller-colour-tag__dot" data-bs-tag-dot style="background-color:{{ first_frame.hex }};"></span>
+            <span data-bs-tag-name>{{ first_frame.name }}</span>
+          </span>
+        </a>
+        <div style="font-size:11px;font-weight:600;color:#6e6e73;letter-spacing:0.03em;text-transform:uppercase;">{{ product.collection }}</div>
+        <h3 style="margin:6px 0 4px;font-size:16px;font-weight:600;color:#1d1d1f;line-height:1.25;">{{ product.display_name }}</h3>
+        <div style="font-size:14px;font-weight:600;color:#1d1d1f;margin-bottom:10px;">${{ "%.2f"|format(product.price) }}</div>
+        {% if product.unique_swatches %}
+        <div class="pm-swatch-dots" aria-label="Available colours for {{ product.display_name }}" style="margin-bottom:14px;">
+          {% for sw in product.unique_swatches[:6] %}
+            <button type="button"
+                    class="pm-swatch-dot pm-swatch-dot--btn {% if sw.slug == first_frame.slug %}is-selected{% endif %}"
+                    data-bs-swatch="{{ sw.slug }}"
+                    style="background-color:{{ sw.hex }};"
+                    title="{{ sw.name }}"
+                    aria-label="Preview {{ sw.name }} on {{ product.display_name }}"></button>
+          {% endfor %}
+          {% if product.unique_swatches|length > 6 %}
+            <span class="pm-swatch-more">+{{ product.unique_swatches|length - 6 }}</span>
+          {% endif %}
+        </div>
+        {% endif %}
+        <div style="margin-top:auto;display:flex;gap:8px;align-items:center;">
+          <a href="/podmerch/product/{{ product.link }}?color={{ first_frame.slug }}" data-quick-view="{{ product.id }}" class="pm-btn pm-btn-primary pm-btn-sm" style="flex:1;text-align:center;">Quick View</a>
+          <a href="/podmerch/product/{{ product.link }}" class="pm-btn pm-btn-ghost pm-btn-sm">Details</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Categorized TANC Store Catalog -->
+<section id="pmStoreCatalog" style="padding: 16px 0 72px;">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading" style="margin-bottom:18px;">
+      Shop by range. <span>Separated cleanly across TANC Scrubs, ScrubLab, and Equipment.</span>
+    </h2>
+
+    <!-- Department Tabs -->
+    <div class="pm-dept-tabs" role="tablist" aria-label="Store Departments">
+      <button type="button" class="pm-dept-tab is-active" data-merch-dept-btn="all" role="tab" aria-selected="true">
+        Shop All <span class="pm-dept-tab__count">{{ products|length }}</span>
+      </button>
+      {% for dept in departments %}
+        <button type="button" class="pm-dept-tab" data-merch-dept-btn="{{ dept.key }}" role="tab" aria-selected="false">
+          {{ dept.label }}
+        </button>
+      {% endfor %}
+      <a href="#colour-guide" class="pm-dept-tab pm-dept-tab--guide">
+        Colour Guide ({{ core_colors|length }}) &rsaquo;
+      </a>
+    </div>
+
+    <!-- Dynamic Subcategory Pill Bar -->
+    <div class="pm-subcat-bar" id="pmSubcatBar" style="display:none;">
+      <button type="button" class="pm-filter-pill is-active" data-merch-subcat-btn="all">All in Range</button>
+      {% for dept in departments %}
+        {% for sub in dept.subcategories %}
+          <button type="button"
+                  class="pm-filter-pill"
+                  data-merch-subcat-btn="{{ sub.slug }}"
+                  data-subcat-dept="{{ dept.key }}"
+                  style="display:none;">{{ sub.label }}</button>
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    <!-- Shop by Colour & Shop by Price Bar -->
+    <div class="pm-colour-strip" aria-label="Filter by colour and price">
+      <div class="pm-colour-strip__head">
+        <span style="font-size:13px; font-weight:600; color:var(--ink-primary);">Shop by colour:</span>
+        <span id="pmActiveColourBadge" class="pm-colour-badge" style="display:none;">
+          <span id="pmActiveColourText"></span>
+          <button type="button" id="pmClearColourBtn" aria-label="Clear colour filter">&times;</button>
+        </span>
+      </div>
+      <div class="pm-colour-strip__dots">
+        {% for col in core_colors %}
+          <button type="button"
+                  class="pm-colour-chip"
+                  data-colour-filter="{{ col.slug }}"
+                  data-colour-name="{{ col.name }}"
+                  title="{{ col.name }}"
+                  aria-label="Filter by {{ col.name }}"
+                  style="background-color:{{ col.hex }};"></button>
+        {% endfor %}
+      </div>
+
+      <div class="pm-price-bar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label for="pmPriceSlider" style="font-size:13px; font-weight:600; color:var(--ink-primary);">Shop by price:</label>
+          <span id="pmPriceReadout" style="font-size:13px; font-weight:600; color:#0071e3;">All prices (up to ${{ max_price|default(320) }})</span>
+          <button type="button" id="pmResetPriceBtn" class="pm-filter-pill" style="display:none; padding:4px 10px; font-size:11.5px;">Any price</button>
+        </div>
+        <div class="pm-price-slider-wrap">
+          <div class="pm-price-slider__track"></div>
+          <div class="pm-price-slider__fill" id="pmPriceFill"></div>
+          <input type="range"
+                 id="pmPriceSlider"
+                 class="pm-price-range"
+                 min="{{ min_price|default(8) }}"
+                 max="{{ max_price|default(320) }}"
+                 step="1"
+                 value="{{ max_price|default(320) }}"
+                 aria-label="Maximum price filter in USD" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Sort Toolbar -->
+    <div class="pm-toolbar" style="margin-bottom:18px;">
+      <div style="font-size:13px; color:var(--ink-secondary);">
+        <span id="pmMerchCount">Showing {{ products|length }} product{% if products|length != 1 %}s{% endif %}</span>
+        {% if search_query %}
+          <span style="margin-left:10px;">Results for "{{ search_query }}". <a href="/podmerch" class="pm-link-arrow" style="font-size:13px;">Clear search &rsaquo;</a></span>
+        {% endif %}
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select id="pmMerchSort" class="pm-select" style="width:auto; padding:8px 14px; border-radius:9999px; font-size:13px;" aria-label="Sort products">
+          <option value="featured">Sort: TANC Order</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+
+        <form action="/podmerch/find" method="POST" class="pm-search-inline">
+          <input type="text" name="title" value="{{ search_query or '' }}" placeholder="Search scrubs, ScrubLab, Littmann" />
+          <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Find</button>
+        </form>
+      </div>
+    </div>
+
+    {% if products %}
+      <div class="pm-grid-3" id="pmMerchGrid">
+        {% for product in products %}
+        {% set ns = namespace(cmap={}) %}
+        {% for col in product.colors %}
+          {% if col.image_url %}
+            {% set _ = ns.cmap.update({col.slug: col.image_url}) %}
+          {% endif %}
+        {% endfor %}
+        <article class="pm-store-card"
+                 data-merch-card
+                 data-product-id="{{ product.id }}"
+                 data-merch-dept="{{ product.department }}"
+                 data-merch-subcat="{{ product.subcategory_slug }}"
+                 data-merch-category="{{ product.category|lower|replace(' ', '-') }}"
+                 data-merch-colors="{{ product.color_slugs }}"
+                 data-merch-price="{{ product.price }}"
+                 data-merch-index="{{ loop.index0 }}"
+                 data-default-img="{{ product.image_src }}"
+                 data-base-url="/podmerch/product/{{ product.link }}"
+                 data-color-map='{{ ns.cmap|tojson }}'>
+          <a href="/podmerch/product/{{ product.link }}" class="pm-store-card__media" data-card-link data-quick-view="{{ product.id }}">
+            <img src="{{ product.image_src }}" alt="{{ product.name }}" loading="lazy" onerror="this.src='/static/img/default.png'" data-card-img />
+          </a>
+          <div class="pm-store-card__body">
+            {% if product.colors %}
+              <div class="pm-card-swatches" aria-label="Available colours for {{ product.name }}">
+                {% for col in product.colors[:8] %}
+                  <button type="button"
+                          class="pm-swatch-dot pm-swatch-dot--btn"
+                          style="background-color:{{ col.hex }};"
+                          title="{{ col.name }}"
+                          aria-label="Preview {{ col.name }} on {{ product.name }}"
+                          data-card-swatch="{{ col.slug }}"
+                          data-swatch-img="{{ col.image_url or '' }}"></button>
+                {% endfor %}
+                {% if product.colors|length > 8 %}
+                  <span class="pm-swatch-more">+{{ product.colors|length - 8 }} ({{ product.colors|length }})</span>
+                {% else %}
+                  <span class="pm-swatch-more">{{ product.colors|length }} colour{% if product.colors|length != 1 %}s{% endif %}</span>
+                {% endif %}
+              </div>
+            {% endif %}
+            <span class="pm-eyebrow">{{ product.department_label }} &middot; {{ product.subcategory }}</span>
+            <h2 class="pm-card__title" style="font-size:18px;">
+              <a href="/podmerch/product/{{ product.link }}" data-card-link data-quick-view="{{ product.id }}">{{ product.name }}</a>
+            </h2>
+            <p class="pm-store-card__spec">{{ product.fabric_badge }} &middot; {{ product.gender_fit }}</p>
+            <div class="pm-card__meta">
+              <strong style="font-size:16px;">${{ "%.2f"|format(product.price) }}</strong>
+              <a href="/podmerch/product/{{ product.link }}" class="pm-link-arrow" style="font-size:14px;" data-card-link data-quick-view="{{ product.id }}">Quick View &rsaquo;</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div id="pmMerchLoadMoreWrap" class="pm-loadmore-wrap" style="display:none;">
+        <p id="pmMerchLoadMoreStatus" class="pm-loadmore-status">Showing 9 of {{ products|length }} products</p>
+        <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button type="button" id="pmMerchLoadMoreBtn" class="pm-loadmore-btn">
+            <span>Looking for something else? Open 12 more products</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+          </button>
+          <button type="button" id="pmMerchShowAllBtn" class="pm-btn pm-btn-ghost pm-btn-sm">View all {{ products|length }} products</button>
+        </div>
+      </div>
+
+      <div id="pmMerchEmptyFilter" class="pm-card" style="display:none; padding:52px 24px; text-align:center; margin-top:20px;">
+        <h2 class="pm-card__title">No products match this filter combination.</h2>
+        <p class="pm-card__text">Reset your range or colour selection to view all TANC and ScrubLab gear.</p>
+        <div class="pm-cta-row">
+          <button type="button" id="pmResetStoreFilters" class="pm-btn pm-btn-primary pm-btn-sm">Reset Filters</button>
+        </div>
+      </div>
+    {% else %}
+      <div class="pm-card" style="padding:52px 24px; text-align:center;">
+        <h2 class="pm-card__title">No matching products found.</h2>
+        <p class="pm-card__text">Try another keyword or browse our full store collection.</p>
+        <div class="pm-cta-row">
+          <a href="/podmerch" class="pm-btn pm-btn-primary pm-btn-sm">View All Products</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- TANC "Everything You Need to Shop with Confidence" 4-Card Guides Hub -->
+<section class="pm-confidence-section">
+  <div class="pm-container--wide">
+    <div class="pm-confidence-head">
+      <h2 class="pm-confidence-head__title">Everything You Need to<br />Shop with Confidence</h2>
+      <p class="pm-confidence-head__copy">
+        Not sure about size, colour, or pricing? We have got you covered. Use these quick links to find answers quickly, so you can focus on getting the gear that keeps you comfortable, confident, and ready for every shift.
+      </p>
+    </div>
+
+    <div class="pm-grid-4">
+      {% for card in confidence_cards %}
+      <a href="{{ card.url }}" class="pm-confidence-card">
+        <div class="pm-confidence-card__media">
+          <img src="{{ card.image }}" alt="{{ card.alt }}" loading="lazy" />
+        </div>
+        <div class="pm-confidence-card__foot">
+          <span>{{ card.title }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Compact Official TANC Colour Guide Strip -->
+<section id="colour-guide" class="pm-cguide">
+  <div class="pm-container--wide">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:20px;">
+      <div>
+        <span class="pm-eyebrow">Official TANC Palette</span>
+        <h2 class="pm-shelf-heading" style="margin:4px 0 0;">
+          Colour Guide. <span>Select any shade to search all matching garments across the store.</span>
+        </h2>
+      </div>
+      <a href="/podmerch/colour-guide" class="pm-btn pm-btn-outline pm-btn-sm">Open All 9 Colour Collections &rsaquo;</a>
+    </div>
+
+    <div class="pm-cguide-grid">
+      {% for sw in core_colors %}
+      <button type="button"
+              class="pm-cguide-tile"
+              data-cguide-pick="{{ sw.slug }}"
+              data-cguide-name="{{ sw.name }}"
+              data-cguide-dept="all">
+        <span class="pm-cguide-tile__swatch" style="background-color:{{ sw.hex }};"></span>
+        <span class="pm-cguide-tile__name">{{ sw.name }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- TANC Photographic Support & Frequently Asked Questions Banner -->
+<section class="pm-guide-hero" aria-label="Frequently Asked Questions Banner">
+  <img src="{{ guide_banners.faq_hero }}" alt="Smiling clinician wearing TANC scrubs" class="pm-guide-hero__img" loading="lazy" />
+  <div class="pm-guide-hero__scrim">
+    <div class="pm-container--wide" style="text-align:center;">
+      <h2 class="pm-guide-hero__title">Questions? We Have Got<br />Answers</h2>
+      <p class="pm-guide-hero__sub">
+        From sizing to shipping, embroidery to exchanges, find quick answers to the questions that come up most. If you do not see what you need here, we are just a message away.
+      </p>
+      <div style="margin-top:22px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a href="/podmerch/faqs" class="pm-btn pm-btn-primary">Open Frequently Asked Questions</a>
+        <a href="/podmerch/pricing-guide" class="pm-btn pm-btn-outline" style="color:#ffffff; border-color:rgba(255,255,255,0.55);">Open Pricing Guide</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Slide-In Product Quick-View & Configurator Drawer (Never Leave Store) -->
+<div class="pm-drawer-backdrop" id="pmQuickViewBackdrop"></div>
+<aside class="pm-qv-drawer" id="pmQuickViewDrawer" aria-label="Product Quick View" role="dialog" aria-modal="true">
+  <div class="pm-qv-drawer__head">
+    <div style="min-width:0;">
+      <span class="pm-eyebrow" id="pmQvEyebrow">TANC Scrubs</span>
+      <h2 id="pmQvTitle" style="margin:2px 0 0; font-size:20px; font-weight:600; letter-spacing:-0.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Product</h2>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px; flex-shrink:0;">
+      <a id="pmQvFullLink" href="/podmerch" class="pm-link-arrow" style="font-size:13px;">Full Page &rsaquo;</a>
+      <button type="button" class="pm-modal__close" id="pmQvClose" style="position:static;" aria-label="Close Quick View">&times;</button>
+    </div>
+  </div>
+
+  <div class="pm-qv-drawer__body" id="pmQvBody">
+    <div class="pm-qv-grid">
+      <!-- Left: Multi-Angle Gallery Stage -->
+      <div class="pm-qv-gallery">
+        <div class="pm-qv-stage">
+          <img id="pmQvMainImg" src="/static/img/default.png" alt="Product preview" />
+          <button type="button" class="pm-qv-stage__arrow pm-qv-stage__arrow--prev" id="pmQvImgPrev" aria-label="Previous angle">&lsaquo;</button>
+          <button type="button" class="pm-qv-stage__arrow pm-qv-stage__arrow--next" id="pmQvImgNext" aria-label="Next angle">&rsaquo;</button>
+        </div>
+        <div class="pm-qv-thumbs" id="pmQvThumbs"></div>
+        <p id="pmQvDesc" style="margin:14px 0 0; font-size:13.5px; color:var(--ink-secondary); line-height:1.55;"></p>
+      </div>
+
+      <!-- Right: Live Configurator Form -->
+      <div>
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:18px;">
+          <strong id="pmQvPrice" style="font-size:24px; font-weight:600; letter-spacing:-0.02em;">$0.00</strong>
+          <span id="pmQvSpecBadge" style="font-size:12px; color:var(--ink-secondary); font-weight:500;"></span>
+        </div>
+
+        <form id="pmQvForm">
+          <div id="pmQvColorWrap" style="margin-bottom:22px;">
+            <div style="font-size:13px; font-weight:600; margin-bottom:6px;">
+              Colour: <span id="pmQvColorLabel" style="color:var(--ink-secondary); font-weight:500;">Standard</span>
+            </div>
+            <div class="pm-swatch-circle-row pm-swatch-circle-row--compact" id="pmQvSwatches"></div>
+          </div>
+
+          <div id="pmQvSizeWrap" style="margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:13px; font-weight:600;">Size</span>
+              <button type="button" class="pm-link-arrow" style="background:none; border:none; padding:0; font-size:12.5px; font-weight:600;" data-open-size-guide>Size Guide &rsaquo;</button>
+            </div>
+            <div id="pmQvSizeMount"></div>
+          </div>
+
+          <div id="pmQvSizingNote" class="pm-size-note" style="display:none; margin:0 0 18px;"></div>
+
+          <div id="pmQvEmbWrap" style="margin-bottom:20px; display:none;">
+            <div style="font-size:13px; font-weight:600; margin-bottom:8px;">Personalisation</div>
+            <div class="pm-choice-stack" style="gap:8px; margin-top:0;">
+              <button type="button" class="pm-choice-card is-selected" data-qv-emb="no" style="padding:11px 14px;">
+                <span style="font-size:13.5px; font-weight:600;">No embroidery</span>
+                <span style="font-size:12.5px; color:var(--ink-secondary);">Included</span>
+              </button>
+              <button type="button" class="pm-choice-card" data-qv-emb="yes" style="padding:11px 14px;">
+                <span style="font-size:13.5px; font-weight:600;">Custom name embroidery</span>
+                <span style="font-size:12.5px; font-weight:600;">+$3.00</span>
+              </button>
+            </div>
+            <div id="pmQvEmbField" style="display:none; margin-top:10px;">
+              <input type="text" id="pmQvEmbInput" maxlength="40" class="pm-input" placeholder="For example: Doctor T. Moyo / Medical Student" />
+            </div>
+          </div>
+
+          <div class="pm-buy-summary" style="margin-top:16px; padding:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+              <div>
+                <div style="font-size:12px; color:var(--ink-secondary);">Total</div>
+                <div id="pmQvTotal" style="font-size:22px; font-weight:600;">$0.00</div>
+              </div>
+              <div class="pm-qty-stepper">
+                <button type="button" id="pmQvQtyMinus" aria-label="Decrease quantity">&minus;</button>
+                <input type="number" id="pmQvQty" value="1" min="1" required />
+                <button type="button" id="pmQvQtyPlus" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <button type="submit" id="pmQvSubmitBtn" class="pm-btn pm-btn-primary" style="width:100%; border-radius:12px; padding:13px 20px; font-size:15px;">
+              Add to Bag
+            </button>
+          </div>
+        </form>
+
+        <!-- Added Confirmation Panel (Continue Shopping or Checkout without leaving Store) -->
+        <div id="pmQvSuccess" class="pm-qv-success" style="display:none;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#136f3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <strong style="font-size:16px; color:#1d1d1f;">Added to your Bag</strong>
+          </div>
+          <p id="pmQvSuccessText" style="margin:0 0 16px; font-size:13.5px; color:var(--ink-secondary);"></p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <a href="/podmerch/order" class="pm-btn pm-btn-primary" style="width:100%; text-align:center;">Checkout Now</a>
+            <button type="button" id="pmQvContinueBtn" class="pm-btn pm-btn-outline" style="width:100%;">Continue Shopping</button>
+            <button type="button" id="pmQvOpenBagBtn" class="pm-link-arrow" style="background:none; border:none; padding:6px; font-size:13.5px; font-weight:600;">Review Bag Drawer &rsaquo;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- TANC & ScrubLab Size Guide Modal (Comparative Table + Official PDF Viewer) -->
+<div class="pm-modal-backdrop" id="pmSizeGuideModal" role="dialog" aria-modal="true" aria-labelledby="pmSizeGuideTitle">
+  <div class="pm-modal" id="pmSizeGuideModalBox" style="max-width:760px;">
+    <button type="button" class="pm-modal__close" id="pmSizeGuideClose" aria-label="Close">&times;</button>
+    <span class="pm-eyebrow">Official TANC Fit Reference</span>
+    <h2 id="pmSizeGuideTitle" style="margin:4px 0 6px; font-size:22px; font-weight:600;">TANC Comparative Sizing Guide</h2>
+
+    <div id="pmSizeChartViewer" style="display:none; margin-top:14px;">
+      <div style="display:flex; gap:18px; align-items:center; padding:16px; background:#f5f5f7; border-radius:14px; margin-bottom:16px; flex-wrap:wrap;">
+        <img id="pmSizeChartThumb" src="/static/img/default.png" alt="Garment Fit Preview" style="width:88px; height:110px; object-fit:cover; object-position:center top; border-radius:10px; background:#ffffff;" />
+        <div style="flex:1; min-width:220px;">
+          <div style="font-size:15px; font-weight:600; color:#1d1d1f; margin-bottom:4px;" id="pmSizeChartHeading">Official TANC Garment Measurement Chart</div>
+          <p style="margin:0 0 12px; font-size:13px; color:var(--ink-secondary); line-height:1.5;">
+            Open the official TANC PDF garment chart for exact panel widths, length, and sleeve tolerances, or match your numeric size below.
+          </p>
+          <a id="pmSizeChartPdfLink" href="#" target="_blank" rel="noopener" class="pm-btn pm-btn-primary pm-btn-sm">Open / Download Official TANC PDF &rsaquo;</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="pmSizeGuideComparativeWrap">
+      <p style="margin:0 0 16px; font-size:13.5px; color:var(--ink-secondary); line-height:1.55;">
+        {{ comparative_sizes.note }}
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="pm-size-table">
+          <thead>
+            <tr>
+              {% for hdr in comparative_sizes.headers %}
+                <th>{{ hdr or "Fit Range" }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in comparative_sizes.rows %}
+            <tr>
+              <td><strong>{{ row.label }}</strong></td>
+              {% for cell in row.cells %}
+                <td>{{ cell or " " }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div id="pmSizeGuideBrowseWrap" style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <a href="/podmerch/size-guide" class="pm-btn pm-btn-outline pm-btn-sm">Browse All 36 Garment Size Charts &rsaquo;</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,63 +1,91 @@
 {% extends "base.html" %}
-{% block title %}Contact Us{% endblock %}
+{% block title %}Contact Us | PodMyth{% endblock %}
+
 {% block page %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/contact.css') }}">
-    <style>
-        body {
-            background: url("{{ url_for('static', filename='img/contactTeam.jpg') }}") no-repeat center center fixed;
-            background-size: cover;
-            overflow: auto; /* Allows scrolling */
-            
-            /* Fading effect */
-            position: relative;
-            min-height: 100vh; /* Ensures body is at least full screen height */
-        }
+<section class="pm-store-header" style="padding-bottom:28px;">
+  <div class="pm-container--wide">
+    <span class="pm-eyebrow">PodMyth Support &amp; Partnerships</span>
+    <h1 class="pm-store-header__title">
+      Get in touch. <span>Direct contact for partnerships and inquiries.</span>
+    </h1>
+  </div>
+</section>
 
-        body::before {
-            content: "";
-            position: fixed; /* Ensures the faded overlay stays in place */
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5); /* Adjust opacity for fading */
-            z-index: -1;
-        }
-    </style>
- <div style="display: flex; flex-direction: column; padding-top: 90px; justify-content: center; align-content: center; align-items: center; margin-top: 5px; width:100%;  border-radius: 10px;">
-    <div class="head" style="height:86vh;">
-        <div class="Contain">
-            <h1 class="title">Help bring important stories to light</h1>
-            <a  href="https://www.youtube.com/@podmedmyth" class="btn-subs">SUBSCRIBE</a>
-            <h6></h6>     
-        </div>
-    
-        <div class="container text-center">
-            <div class="row">
-              <div class="col">
-                <h4 class="headings"> Listen to us on</h4>
-                <a class="link-btn" href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64?si=dIpxyGHxRtKC5uSiM42Srg&nd=1&dlsi=8eeb873666bc461f">SPOTIFY</a>
-                <a class="link-btn" href="https://www.youtube.com/@podmedmyth">YOUTUBE</a>
-              </div>
-              <div class="col" style="padding: 0px;">
-                <h4 class="headings" style="margin-left: 50px;">Our Socials</h4>
-                <a href="https://www.youtube.com/@podmedmyth">
-                    <img src="{{ url_for('static', filename='icons/youtube.png')}}" alt="img" class="icon">
-                </a>
-                <a href="https://x.com/podmyth?s=21">
-                    <img src="{{ url_for('static', filename='icons/twitter.png')}}" alt="img" class="icon">
-                </a>
-                <a href="https://facebook.com/share/YyCv1dvaUZTCV7xK/?mibextid=LQQJ4d">
-                    <img src="{{ url_for('static', filename='icons/facebook.pn')}}g" alt="img"  class="icon">
-                </a>
-                <a href="https://instagram.com/podmyth/profilecard/?igsh=eHl5cHZneGFyNGU4"> 
-                    <img src="{{ url_for('static', filename='icons/instagram.p')}}ng" alt="img" class="icon">
-                </a>
-
-               
-              </div>      
+<section style="padding: 8px 0 80px;">
+  <div class="pm-container--wide">
+    <div class="pm-grid-3">
+      <!-- Direct Email & Leadership -->
+      <div class="pm-card pm-reveal" style="padding:28px;">
+        <span class="pm-eyebrow">Direct Contact</span>
+        <h2 class="pm-card__title">Email &amp; Phone</h2>
+        <p class="pm-card__text" style="margin-bottom:16px;">
+          Reach our leadership team for partnerships, PodEvents sponsorship, or press inquiries.
+        </p>
+        <div style="font-size:14px; display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <strong>Email:</strong><br />
+            <a href="mailto:info@podmyth.co.zw" class="pm-link-arrow" style="font-size:14px;">info@podmyth.co.zw</a>
           </div>
+          <div>
+            <strong>Genius Chipfupa:</strong><br />
+            <a href="tel:+263774874414" style="color:var(--ink-secondary);">+263 77 487 4414</a>
+          </div>
+          <div>
+            <strong>Shawn:</strong><br />
+            <a href="tel:+263714847417" style="color:var(--ink-secondary);">+263 71 484 7417</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listen & Subscribe -->
+      <div class="pm-card pm-reveal" style="padding:28px;">
+        <span class="pm-eyebrow">Podcast Platforms</span>
+        <h2 class="pm-card__title">Listen &amp; Watch</h2>
+        <p class="pm-card__text" style="margin-bottom:20px;">
+          Subscribe to PodMyth channels across video and audio platforms.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">
+            <img src="{{ url_for('static', filename='icons/youtube.png') }}" alt="" style="width:18px; height:18px;" />
+            Subscribe on YouTube
+          </a>
+          <a href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64?si=dIpxyGHxRtKC5uSiM42Srg&nd=1&dlsi=8eeb873666bc461f" target="_blank" rel="noopener" class="pm-btn pm-btn-outline">
+            Listen on Spotify
+          </a>
+          <a href="https://wa.me/263784881010" target="_blank" rel="noopener" class="pm-btn pm-btn-ghost">
+            <img src="{{ url_for('static', filename='icons/whatsapp.png') }}" alt="" style="width:18px; height:18px;" />
+            WhatsApp Concierge
+          </a>
+        </div>
+      </div>
+
+      <!-- Social Channels -->
+      <div class="pm-card pm-reveal" style="padding:28px;">
+        <span class="pm-eyebrow">Community</span>
+        <h2 class="pm-card__title">Follow Our Socials</h2>
+        <p class="pm-card__text" style="margin-bottom:20px;">
+          Follow updates on PodEvents, PodArticles, and PodMerch drops.
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;">
+          <a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener" class="pm-btn pm-btn-ghost pm-btn-sm">
+            <img src="{{ url_for('static', filename='icons/youtube.png') }}" alt="YouTube" style="width:18px; height:18px;" />
+            YouTube
+          </a>
+          <a href="https://x.com/podmyth?s=21" target="_blank" rel="noopener" class="pm-btn pm-btn-ghost pm-btn-sm">
+            <img src="{{ url_for('static', filename='icons/twitter.png') }}" alt="X" style="width:18px; height:18px;" />
+            X / Twitter
+          </a>
+          <a href="https://facebook.com/share/YyCv1dvaUZTCV7xK/?mibextid=LQQJ4d" target="_blank" rel="noopener" class="pm-btn pm-btn-ghost pm-btn-sm">
+            <img src="{{ url_for('static', filename='icons/facebook.png') }}" alt="Facebook" style="width:18px; height:18px;" />
+            Facebook
+          </a>
+          <a href="https://instagram.com/podmyth/profilecard/?igsh=eHl5cHZneGFyNGU4" target="_blank" rel="noopener" class="pm-btn pm-btn-ghost pm-btn-sm">
+            <img src="{{ url_for('static', filename='icons/instagram.png') }}" alt="Instagram" style="width:18px; height:18px;" />
+            Instagram
+          </a>
+        </div>
+      </div>
     </div>
-     </div>
-     </div>
-  {% endblock %}  
+  </div>
+</section>
+{% endblock %}

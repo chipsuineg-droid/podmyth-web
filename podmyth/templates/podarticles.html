@@ -1,89 +1,120 @@
-{% extends "podArticles.Design.html" %}
-{% block title %}PodArticles{% endblock %}
+{% extends "base.html" %}
+{% block title %}PodArticles | PodMyth{% endblock %}
+
 {% block page %}
-<div class="main-container">
-   <div class="latest update" onclick="ourstory()" >
-        <div class="card latest" style="background: linear-gradient(to right, rgba(255, 0, 0, 0) 0%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0.7) 80%, rgba(255, 0, 0, 0.7) 100%),
-                url('{{ url_for('static', filename='img/contactTeam.jpg')}}');
-                background-size: cover;
-                background-repeat: no-repeat;
-                background-position: center center;">
-            <div class="card-content">
-                
-                <div class="content-div">
-                    <div class="button">
-                        <button></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class ="info">
-            <h2>STORY BEHIND PODMYTH</h2>
-            <p>notes</p>
-        </div>
-   </div>
-    <div class="row">
-    
-        <div class="card" onclick="tech()" style="background: linear-gradient(to right, rgba(255, 0, 0, 0) 0%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0.7) 80%, rgba(255, 0, 0, 0.7) 100%),
-                url('{{ url_for('static', filename='img/tech.avif')}}');
-                background-size: cover;
-                background-repeat: no-repeat;
-                background-position: center center;">
-            <div class="number">01</div>
-            <div class="card-content">
-                
-                <div class="content-div">
-                    <div class ="info">
-                        <h2>Tech</h2>
-                        <p>Note</p>
-                    </div>
-                    <div class="button">
-                        <button onclick="tech()"></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card" onclick="health()" style="background: linear-gradient(to right, rgba(255, 0, 0, 0) 0%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0.7) 80%, rgba(255, 0, 0, 0.7) 100%),
-                url('{{ url_for('static', filename='img/health.jpg')}}');
-                background-size: cover;
-                background-repeat: no-repeat;
-                background-position: center center;">
-            <div class="number">02</div>
-            <div class="card-content">
-                
-                <div class="content-div">
-                    <div class ="info">
-                        <h2>Health</h2>
-                        <p>Note</p>
-                    </div>
-                    <div class="button">
-                        <button onclick="health()"></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card" onclick="lifestyle()" style="background: linear-gradient(to right, rgba(255, 0, 0, 0) 0%, rgba(255, 0, 0, 0) 60%, rgba(255, 0, 0, 0.7) 80%, rgba(255, 0, 0, 0.7) 100%),
-                url('{{ url_for('static', filename='img/style.jpg')}}');
-                background-size: cover;
-                background-repeat: no-repeat;
-                background-position: center center;">
-            <div class="number">03</div>
-            <div class="card-content">
-                
-                <div class="content-div">
-                    <div class ="info">
-                        <h2>Life Style</h2>
-                        <p>Note</p>
-                    </div>
-                    <div class="button">
-                        <button onclick="lifestyle()"></button>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section class="pm-store-header" style="padding-bottom:24px;">
+  <div class="pm-container--wide">
+    <div class="pm-toolbar" style="margin-bottom:18px;">
+      <h1 class="pm-store-header__title">
+        PodArticles. <span>Newsroom and medical insights.</span>
+      </h1>
+      <form action="/podarticles/find/article" method="POST" class="pm-search-inline">
+        <input type="text" name="search" placeholder="Search articles..." required />
+        <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Search</button>
+      </form>
     </div>
-</div>
-<script src="{{ url_for('static', filename="js/redirects.js")}}"></script>
+
+    <div class="pm-pill-group">
+      <a href="/podarticles/TECH" class="pm-filter-pill">TECH</a>
+      <a href="/podarticles/HEALTH" class="pm-filter-pill">HEALTH</a>
+      <a href="/podarticles/BLOG" class="pm-filter-pill">BLOG</a>
+      <a href="/podarticles/LIFE%20STYLE" class="pm-filter-pill">LIFE STYLE</a>
+      <a href="/podarticles/AMR%20NEWS" class="pm-filter-pill">AMR NEWS</a>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Story Behind PodMyth -->
+<section style="padding: 12px 0 40px;">
+  <div class="pm-container--wide">
+    <a href="/ourstory" class="pm-card pm-reveal" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));">
+      <div class="pm-card__media" style="aspect-ratio:auto; min-height:280px;">
+        <img src="{{ url_for('static', filename='img/contactTeam.jpg') }}" alt="Story Behind PodMyth" />
+      </div>
+      <div class="pm-card__body" style="padding:36px; justify-content:center;">
+        <span class="pm-eyebrow">Featured Story</span>
+        <h2 style="margin:6px 0 10px; font-size:clamp(1.6rem, 3vw, 2.2rem); font-weight:600; letter-spacing:-0.025em;">The Story Behind PodMyth</h2>
+        <p class="pm-card__text" style="font-size:16px;">
+          How medical students at the University of Zimbabwe built a platform reaching 10,000+ people across media, events, and technology.
+        </p>
+        <div class="pm-card__meta" style="margin-top:20px; padding-top:0;">
+          <span class="pm-link-arrow">Read Our Story &rsaquo;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Latest Published Articles -->
+{% if recent_articles %}
+<section style="padding: 12px 0 44px;">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading">Latest Stories. <span>From the editorial desk.</span></h2>
+    <div class="pm-grid-2">
+      {% for article in recent_articles %}
+      <a href="/podarticles/{{ article.category }}/{{ article.id }}" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='thumbnails/articles/' + article.image) }}" alt="{{ article.title }}" />
+        </div>
+        <div class="pm-card__body">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="pm-eyebrow" style="margin:0;">{{ article.category }}</span>
+            <span style="font-size:12px; color:var(--ink-secondary);">{{ article.date }}</span>
+          </div>
+          <h3 class="pm-card__title">{{ article.title }}</h3>
+          <p class="pm-card__text">{{ article.content | striptags }}</p>
+          <div class="pm-card__meta">
+            <span class="pm-link-arrow">Read Article &rsaquo;</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Topic Directories -->
+<section style="padding: 12px 0 76px;">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading">Browse by Topic. <span>Curated editorial sections.</span></h2>
+    <div class="pm-grid-3">
+      <a href="/podarticles/TECH" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/tech.avif') }}" alt="Health Tech" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Topic</span>
+          <h3 class="pm-card__title">Health Tech</h3>
+          <p class="pm-card__text">Artificial intelligence, digital diagnostics, and engineering breakthroughs in medicine.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Explore Tech &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <a href="/podarticles/HEALTH" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/health.jpg') }}" alt="Health" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Topic</span>
+          <h3 class="pm-card__title">Health &amp; Clinical Care</h3>
+          <p class="pm-card__text">Evidence-based medical articles, clinical briefs, and public health analysis.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Explore Health &rsaquo;</span></div>
+        </div>
+      </a>
+
+      <a href="/podarticles/LIFE%20STYLE" class="pm-card pm-reveal">
+        <div class="pm-card__media">
+          <img src="{{ url_for('static', filename='img/style.jpg') }}" alt="Lifestyle" />
+        </div>
+        <div class="pm-card__body">
+          <span class="pm-eyebrow">Topic</span>
+          <h3 class="pm-card__title">Lifestyle &amp; Student Life</h3>
+          <p class="pm-card__text">Wellness, medical student journeys, mentorship insights, and everyday balance.</p>
+          <div class="pm-card__meta"><span class="pm-link-arrow">Explore Lifestyle &rsaquo;</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
 {% endblock %}

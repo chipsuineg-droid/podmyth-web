@@ -1,27 +1,22 @@
 {% extends "base.html" %}
-{%block title %}About US{% endblock %}
+{% block title %}About | PodMyth{% endblock %}
+
 {% block page %}
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/whatsapp.png') }}">
-    <div class="row" style="padding-left: 28px; padding-right: 10px; width:100%; ">
-        <div class="col-md-4" style="height:100%; max-width: 450px; margin-top: 15px; margin-bottom: 15px;">
-            <div class="card" style="max-width: 26rem;  background-color: #302e2e; margin-top: 5px; margin-bottom: 15px; border:none;">
-                <div class="card-body">
-                    <p class="card-text" style="color:rgb(255, 11, 11); font-size:4.3vw; line-height: 0.8;">
-                        You're Part of our Story.
-                    </p>
-                </div>
-            </div>
-            <div class="card" style="max-width: 25rem; height:400px;  margin-top: 5px; margin-bottom: 15px; border:none; background-color: #302e2e;">
-                <div class="card-body">
-                  <p class="card-text" style="color: white">You are Part of our Story.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4" style="padding-left: 28px; padding-right: 10px; width: 50vw; margin:30px; color: white; " align="right">
-            
-           
-
-        </div>
+<section class="pm-hero pm-hero--light" style="min-height:auto; padding-bottom:64px;">
+  <div class="pm-hero__header">
+    <span class="pm-eyebrow">About PodMyth</span>
+    <h1 class="pm-hero__title">Medical truth, engineering, and community.</h1>
+    <p class="pm-hero__subtitle">
+      Founded by medical students at the University of Zimbabwe to advance health dialogue, clinical mentorship, and healthcare technology.
+    </p>
+    <div class="pm-cta-row">
+      <a href="/ourstory" class="pm-btn pm-btn-primary">Our Story</a>
+      <a href="/team" class="pm-btn pm-btn-outline">Leadership &amp; Team</a>
+      <a href="/contact" class="pm-btn pm-btn-ghost">Contact Us</a>
     </div>
+  </div>
+  <div class="pm-hero__media pm-hero__media--light" style="max-width:820px;">
+    <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="About PodMyth" />
+  </div>
+</section>
 {% endblock %}

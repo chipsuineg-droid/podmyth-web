@@ -1,0 +1,43 @@
+{% extends "admin.base.html" %}
+{% block title %}Event Ticket Bookings{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}/Tickets{% endblock %}
+
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+<div class="container" style="padding: 20px;">
+  <h2>Online Event Ticket Bookings ({{ bookings|length }})</h2>
+
+  <div class="table container">
+    <table id="Books">
+      <caption>Ticket Bookings</caption>
+      <tr>
+        <th>Ticket Code</th>
+        <th>Event</th>
+        <th>Attendee</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Tier</th>
+        <th>Qty</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Booked</th>
+      </tr>
+      {% for b in bookings %}
+      <tr>
+        <td><strong>{{ b.ticket_code }}</strong></td>
+        <td>{{ events_map.get(b.event_id, 'Event #' ~ b.event_id) }}</td>
+        <td>{{ b.full_name }}</td>
+        <td>{{ b.email }}</td>
+        <td>{{ b.phone }}</td>
+        <td>{{ b.tier }}</td>
+        <td>{{ b.quantity }}</td>
+        <td>${{ "%.2f"|format(b.total_price) }}</td>
+        <td>{{ b.status }}</td>
+        <td>{{ b.date_booked }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

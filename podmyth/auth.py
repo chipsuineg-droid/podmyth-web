@@ -1,4 +1,5 @@
 
+from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 import re
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -10,13 +11,41 @@ from werkzeug.utils import secure_filename
 
 
 auth = Blueprint("auth", __name__)
+
+
+def admin_required(f):
+    @wraps(f)
+    @login_required
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_admin:
+            flash("Administrator access is required for that page.", "error")
+            return redirect("/client")
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+def _home_context():
+    from .models import Episodes, Podmerch, Event, Article
+    from .views import _build_merch_list
+
+    return {
+        "user": current_user,
+        "latest_episodes": Episodes.query.order_by(Episodes.date_added.desc()).limit(3).all(),
+        "featured_products": _build_merch_list(
+            Podmerch.query.filter_by(is_active=True).order_by(Podmerch.id.desc()).limit(4).all()
+        ),
+        "upcoming_events": Event.query.order_by(Event.is_featured.desc(), Event.id.asc()).limit(3).all(),
+        "latest_articles": Article.query.order_by(Article.date_published.desc()).limit(3).all(),
+    }
+
+
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     message = {}
     
     if request.method == "POST":
-        email = request.form.get("email").strip()
-        password = request.form.get("password").strip()
+        email = (request.form.get("email") or "").strip()
+        password = (request.form.get("password") or "").strip()
         user = Account.query.filter_by(email=email).first()
 
         if not user:
@@ -34,9 +63,13 @@ def login():
             message["errors"] = True
             message["log-in"] = "Invalid email or password. Please try again."
 
-        return render_template("index.html", message=message)
+        return render_template("index.html", message=message, **_home_context())
     
-    return render_template("index.html", message={"errors": True, "log-in": "You have logged out."})
+    return render_template(
+        "index.html",
+        message={"errors": True, "log-in": "Please sign in to continue."},
+        **_home_context(),
+    )
 
 
 @auth.route("/logout")
@@ -45,7 +78,7 @@ def logout():
     logout_user()
     message = {}
     message["sign-out"] = True
-    return render_template("index.html", message= message)
+    return render_template("index.html", message=message, **_home_context())
 
 @auth.route("/auth/signup", methods=["GET", "POST"])
 def signup():
@@ -90,16 +123,16 @@ def signup():
                 message["account"] = True
             
         # Here you would typically save the user to the database
-    return render_template("index.html", message=message)
+    return render_template("index.html", message=message, **_home_context())
 
 @auth.route("/auth/home")
-@login_required
+@admin_required
 def home():
    
     return render_template("main.home.html", user=current_user)
 
 @auth.route("/auth/users")
-@login_required
+@admin_required
 def users():
     
      # Fetch all accounts from the database
@@ -112,12 +145,12 @@ def users():
     return render_template("main.users.html", user=current_user, accounts=accounts_list, positions=length)
 
 @auth.route("/auth/users/addnew")
-@login_required
+@admin_required
 def adduser():
     return render_template("main.adduser.html", user=current_user)
 
 @auth.route("/auth/user/add/new", methods=["POST"])
-@login_required
+@admin_required
 def newUser():
     if request.method =="POST":
          # Check if an image file is uploaded
@@ -260,7 +293,7 @@ def profileEdit(id):
 
 
 @auth.route("/auth/user/delete/<account_id>")
-@login_required
+@admin_required
 def delete(account_id):
     account = Account.query.get(account_id)
     if account:
@@ -273,7 +306,7 @@ def delete(account_id):
 
 
 @auth.route("/auth/user/find/", methods=["GET","POST"])
-@login_required
+@admin_required
 def findUser():
     if request.method == "POST":
         searchValue = request.form.get("search")
@@ -330,13 +363,13 @@ def changeProfilePassword():
 
 
 @auth.route("/auth/podcast/upload")
-@login_required
+@admin_required
 def podcast():
     return render_template("main.podcast.upload.html", user = current_user)
     
 
 @auth.route("/auth/podcast/upload/new", methods=["POST"])
-@login_required
+@admin_required
 def uploadpodcast():
     if request.method == "POST":
         if "file" in request.files:
@@ -386,7 +419,7 @@ def uploadpodcast():
 
                   
 @auth.route("/auth/podcast/episodes")
-@login_required
+@admin_required
 def episdesList():
     from .models import Episodes
     episodes = Episodes.query.all()
@@ -410,7 +443,7 @@ def episdesList():
 
 
 @auth.route("/auth/podcast/episode/edit/<id>")
-@login_required
+@admin_required
 def editEpisode(id):
     from .models import Episodes
     episode = Episodes.query.filter_by(id = id).first()
@@ -420,7 +453,7 @@ def editEpisode(id):
 
 
 @auth.route("/auth/podcast/episode/find", methods =["POST"])
-@login_required
+@admin_required
 def findepisode():
     if request.method == "POST":
         title = request.form.get("search")
@@ -468,7 +501,7 @@ def findepisode():
         
         
 @auth.route("/auth/podcast/episode/update/<id>", methods=["POST"])
-@login_required
+@admin_required
 def updatePodcastEpisode(id):
     if request.method == "POST":
         title = request.form.get("title").strip()
@@ -515,7 +548,7 @@ def updatePodcastEpisode(id):
 
 
 @auth.route("/auth/podcast/episode/delete/<id>")
-@login_required
+@admin_required
 def deleteEpisode(id):
     from .models import Episodes
     episode = Episodes.query.get(id)
@@ -527,12 +560,12 @@ def deleteEpisode(id):
 
 
 @auth.route("/auth/podmerch/upload")
-@login_required
+@admin_required
 def productsUpload():
     return render_template("main.podmerch.upload.html", user=current_user) 
 
 @auth.route("/auth/podmerch/upload/new", methods=["POST"])
-@login_required
+@admin_required
 def uploadMerch():
     if request.method == "POST":
         if "file" in request.files:
@@ -589,7 +622,7 @@ def uploadMerch():
 
 
 @auth.route("/auth/podmerch")
-@login_required
+@admin_required
 def podmerch():
     from .models import Podmerch
     from .models import image
@@ -613,8 +646,44 @@ def podmerch():
     
     return render_template("main.podmerch.products.html",user=current_user, products=products )
 
+
+@auth.route("/auth/podmerch/prices", methods=["GET", "POST"])
+@admin_required
+def podmerch_prices():
+    from .models import Podmerch
+    from .tanc_catalog import get_product_meta
+
+    if request.method == "POST":
+        updated = 0
+        for merch in Podmerch.query.filter_by(is_active=True).all():
+            raw_val = request.form.get(f"price_{merch.id}")
+            if raw_val is not None:
+                try:
+                    new_price = round(max(0.0, float(raw_val)), 2)
+                    if abs(float(merch.price) - new_price) > 0.001:
+                        merch.price = new_price
+                        updated += 1
+                except ValueError:
+                    continue
+        db.session.commit()
+        flash(f"Updated USD prices for {updated} store item(s).", "success")
+        return redirect(url_for("auth.podmerch_prices"))
+
+    items = []
+    for merch in Podmerch.query.filter_by(is_active=True).order_by(Podmerch.id.asc()).all():
+        meta = get_product_meta(merch.name)
+        items.append({
+            "id": merch.id,
+            "name": merch.name,
+            "price": merch.price,
+            "sizes": merch.sizes,
+            "department_label": meta.get("department_label", "Store"),
+            "subcategory": meta.get("subcategory", "General"),
+        })
+    return render_template("main.podmerch.prices.html", user=current_user, items=items)
+
 @auth.route("/auth/podmerch/delete/<id>")
-@login_required
+@admin_required
 def deletePodmerch(id):
     from .models import Podmerch, image
     import shutil
@@ -639,7 +708,7 @@ def deletePodmerch(id):
     return redirect("/auth/podmerch")
 
 @auth.route("/auth/podmerch/edit/<id>")
-@login_required
+@admin_required
 def editPodmerch(id):
     from .models import Podmerch, image
     podmerch = Podmerch.query.get(id)
@@ -658,7 +727,7 @@ def editPodmerch(id):
     return render_template("main.podmerch.edit.html", user=current_user, podmerch=podmerch, images=imglist, foldername=foldername)
 
 @auth.route("/auth/podmerch/edit/update/<id>", methods=["POST"])
-@login_required
+@admin_required
 def updatePodmerch(id):
     if request.method == "POST":
         name = request.form.get("name").strip()
@@ -708,7 +777,7 @@ def updatePodmerch(id):
     return redirect(f"/auth/podmerch/edit/{id}")
 
 @auth.route("/auth/podmerch/find", methods=["POST"])
-@login_required
+@admin_required
 def findPodmerch():
     if request.method == "POST":
         searchValue = request.form.get("search")
@@ -733,7 +802,7 @@ def findPodmerch():
     return render_template("main.podmerch.products.html",user=current_user, products=products )
 
 @auth.route("/auth/podarticle/upload/new", methods=["POST", "GET"])
-@login_required
+@admin_required
 def uploadArticle():
     if request.method == "POST":
         if "file" in request.files:
@@ -771,12 +840,12 @@ def uploadArticle():
 
 
 @auth.route("/podarticle/upload")
-@login_required
+@admin_required
 def uploadArticlePage():
     return render_template("main.podarticles.upload.html", user=current_user)
 
 @auth.route("/auth/podmerch/orders")
-@login_required
+@admin_required
 def podmerchOrders():
     from .models import Order
 
@@ -804,12 +873,12 @@ def podmerchOrders():
     return render_template("main.podmerch.orders.html", user=current_user, orders=orders_list,other_orders=other_orders_list)
 
 @auth.route("/auth/podmerch/orders/<id>")
-@login_required
+@admin_required
 def reviewOrder(id):
     return render_template("main.podmerch.order.review.html", user=current_user, order_id=id)
     
 @auth.route("/auth/podmerch/order/<order_id>")
-@login_required
+@admin_required
 def viewOrder(order_id):
     from .models import Order, Cart_item, Podmerch, Account
     
@@ -842,6 +911,7 @@ def viewOrder(order_id):
 
 
 @auth.route("/auth/podmerch/process-order/<order_id>")
+@admin_required
 def processOrder(order_id):
     from .models import Order
     from . import db
@@ -855,7 +925,7 @@ def processOrder(order_id):
         return jasonify({"status": "error", "message": "Order not found."})
     
 @auth.route("/auth/podmerch/order/pending/<order_id>")
-@login_required
+@admin_required
 def pendingOrder(order_id):
     from .models import Order
     from . import db
@@ -866,4 +936,96 @@ def pendingOrder(order_id):
         db.session.commit()
         return jasonify({"status": "success", "message": "Order set to pending successfully."})  
     else:
-        return jasonify({"status": "error", "message": "Order not found."})  
+        return jasonify({"status": "error", "message": "Order not found."})
+
+
+@auth.route("/auth/events", methods=["GET", "POST"])
+@admin_required
+def admin_events():
+    from .models import Event, EventRegistration
+
+    if request.method == "POST":
+        title = (request.form.get("title") or "").strip()
+        subtitle = (request.form.get("subtitle") or "").strip()
+        category = (request.form.get("category") or "Summit").strip()
+        description = (request.form.get("description") or "").strip()
+        event_date = (request.form.get("event_date") or "").strip()
+        location = (request.form.get("location") or "").strip()
+        price = (request.form.get("price") or "Free").strip() or "Free"
+        image_name = (request.form.get("image") or "contactTeam.jpg").strip() or "contactTeam.jpg"
+        is_featured = bool(request.form.get("is_featured"))
+
+        if not title or not description or not event_date or not location:
+            flash("Please complete all required event fields.", "error")
+        else:
+            if is_featured:
+                Event.query.update({Event.is_featured: False})
+            ev = Event(
+                title=title,
+                subtitle=subtitle,
+                category=category,
+                description=description,
+                event_date=event_date,
+                location=location,
+                price=price,
+                image=image_name,
+                is_featured=is_featured,
+            )
+            db.session.add(ev)
+            db.session.commit()
+            flash(f"Event '{title}' created.", "success")
+        return redirect("/auth/events")
+
+    events = Event.query.order_by(Event.is_featured.desc(), Event.id.desc()).all()
+    reg_counts = {
+        ev.id: EventRegistration.query.filter_by(event_id=ev.id).count() for ev in events
+    }
+    return render_template(
+        "main.events.html", user=current_user, events=events, reg_counts=reg_counts
+    )
+
+
+@auth.route("/auth/events/delete/<int:id>")
+@admin_required
+def delete_event(id):
+    from .models import Event, EventRegistration
+
+    ev = Event.query.get(id)
+    if ev:
+        EventRegistration.query.filter_by(event_id=id).delete()
+        db.session.delete(ev)
+        db.session.commit()
+        flash("Event deleted.", "success")
+    else:
+        flash("Event not found.", "error")
+    return redirect("/auth/events")
+
+
+@auth.route("/auth/podai/waitlist")
+@admin_required
+def admin_podai_waitlist():
+    from .models import PodAIWaitlist
+
+    entries = PodAIWaitlist.query.order_by(PodAIWaitlist.date_joined.desc()).all()
+    return render_template("main.podai.waitlist.html", user=current_user, entries=entries)
+
+
+@auth.route("/auth/tickets")
+@admin_required
+def admin_tickets():
+    from .models import TicketBooking, Event
+
+    bookings = TicketBooking.query.order_by(TicketBooking.date_booked.desc()).all()
+    events_map = {ev.id: ev.title for ev in Event.query.all()}
+    return render_template(
+        "main.tickets.html", user=current_user, bookings=bookings, events_map=events_map
+    )
+
+
+@auth.route("/auth/inquiries")
+@admin_required
+def admin_inquiries():
+    from .models import ServiceInquiry
+
+    inquiries = ServiceInquiry.query.order_by(ServiceInquiry.date_submitted.desc()).all()
+    return render_template("main.inquiries.html", user=current_user, inquiries=inquiries)

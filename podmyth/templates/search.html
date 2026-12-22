@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Search | PodMyth{% endblock %}
+
+{% block page %}
+<section class="pm-store-header" style="padding-bottom:24px;">
+  <div class="pm-container--wide">
+    <span class="pm-eyebrow">PodMyth Search</span>
+    <h1 class="pm-store-header__title">
+      {% if q %}Results for "{{ q }}".{% else %}Search PodMyth.{% endif %}
+    </h1>
+    <form action="/search" method="GET" style="margin-top:20px; display:flex; gap:10px; max-width:560px;">
+      <input type="text" name="q" value="{{ q }}" class="pm-input" placeholder="Search store, events, episodes, articles..." />
+      <button type="submit" class="pm-btn pm-btn-primary">Search</button>
+    </form>
+  </div>
+</section>
+
+<section style="padding: 12px 0 80px;">
+  <div class="pm-container--wide" style="display:flex; flex-direction:column; gap:40px;">
+    {% if q %}
+      {% if not episodes and not products and not events and not articles %}
+        <div class="pm-card" style="padding:48px; text-align:center;">
+          <h2 class="pm-card__title">No matches found for "{{ q }}".</h2>
+          <p class="pm-card__text">Try searching for "genetics", "hackathon", "lab coat", or browse a category from the top bar.</p>
+        </div>
+      {% endif %}
+
+      {% if events %}
+      <div>
+        <h2 class="pm-shelf-heading">PodEvents</h2>
+        <div class="pm-grid-3">
+          {% for ev in events %}
+          <a href="/podevents" class="pm-card">
+            <div class="pm-card__body">
+              <span class="pm-eyebrow">{{ ev.category }}</span>
+              <h3 class="pm-card__title">{{ ev.title }}</h3>
+              <p class="pm-card__text">{{ ev.event_date }} &middot; {{ ev.location }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if products %}
+      <div>
+        <h2 class="pm-shelf-heading">Store</h2>
+        <div class="pm-grid-3">
+          {% for p in products %}
+          <a href="/podmerch/product/{{ p.link }}" class="pm-card">
+            <div class="pm-card__body">
+              <span class="pm-eyebrow">PodMerch</span>
+              <h3 class="pm-card__title">{{ p.name }}</h3>
+              <p class="pm-card__text">${{ "%.2f"|format(p.price) }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if episodes %}
+      <div>
+        <h2 class="pm-shelf-heading">PodCast</h2>
+        <div class="pm-grid-3">
+          {% for ep in episodes %}
+          <a href="/review/addcomment/{{ ep.id }}" class="pm-card">
+            <div class="pm-card__body">
+              <span class="pm-eyebrow">Episode</span>
+              <h3 class="pm-card__title">{{ ep.title }}</h3>
+              <p class="pm-card__text">{{ ep.description | truncatewords(18) }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if articles %}
+      <div>
+        <h2 class="pm-shelf-heading">PodArticles</h2>
+        <div class="pm-grid-3">
+          {% for art in articles %}
+          <a href="/podarticles/{{ art.category }}/{{ art.id }}" class="pm-card">
+            <div class="pm-card__body">
+              <span class="pm-eyebrow">{{ art.category }}</span>
+              <h3 class="pm-card__title">{{ art.title }}</h3>
+              <p class="pm-card__text">{{ art.sub_title }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

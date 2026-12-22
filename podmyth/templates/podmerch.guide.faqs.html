@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Frequently Asked Questions | Store | PodMyth{% endblock %}
+
+{% block page %}
+<!-- Guide Top Sub-Navigation -->
+<nav class="pm-guide-subnav" aria-label="Store Guides Navigation">
+  <div class="pm-container--wide pm-guide-subnav__inner">
+    <a href="/podmerch" class="pm-guide-subnav__back">&lsaquo; Back to Store</a>
+    <div class="pm-guide-subnav__links">
+      <a href="/podmerch/colour-guide" class="pm-guide-subnav__link">Colour Guide</a>
+      <a href="/podmerch/size-guide" class="pm-guide-subnav__link">Size Guide</a>
+      <a href="/podmerch/pricing-guide" class="pm-guide-subnav__link">Pricing Guide</a>
+      <a href="/podmerch/faqs" class="pm-guide-subnav__link is-active">Frequently Asked Questions</a>
+    </div>
+  </div>
+</nav>
+
+<!-- TANC Photographic Hero Header (Questions? We Have Got Answers) -->
+<section class="pm-guide-hero" aria-label="Frequently Asked Questions Hero">
+  <img src="{{ guide_banners.faq_hero }}" alt="Smiling clinician in TANC scrubs" class="pm-guide-hero__img" />
+  <div class="pm-guide-hero__scrim">
+    <div class="pm-container--wide" style="text-align:center;">
+      <h1 class="pm-guide-hero__title">Questions? We Have Got<br />Answers</h1>
+      <p class="pm-guide-hero__sub">
+        From sizing to shipping, embroidery to exchanges, find quick answers to the questions that come up most. If you do not see what you need here, we are just a message away.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Common Questions We Hear -->
+<section class="pm-guide-section">
+  <div class="pm-container--wide">
+    <div class="pm-faq-split">
+      <div>
+        <span class="pm-eyebrow">Ordering and Support</span>
+        <h2 class="pm-shelf-heading" style="margin:6px 0 12px;">Common Questions We Hear</h2>
+        <p style="margin:0 0 20px; font-size:14.5px; color:var(--ink-secondary); line-height:1.55;">
+          Clear guidance on colours, mixed top and pants sizing, payment options, and order tracking.
+        </p>
+        <div class="pm-faq-photo-card">
+          <img src="{{ guide_banners.faq_common }}" alt="TANC clinical team apparel" loading="lazy" />
+        </div>
+      </div>
+
+      <div class="pm-faq-list">
+        {% for item in store_faqs[0]["items"] %}
+        <div class="pm-faq-item {% if loop.first %}is-open{% endif %}">
+          <button type="button" class="pm-faq-btn" data-faq-btn aria-expanded="{{ 'true' if loop.first else 'false' }}">
+            <span>{{ item.q }}</span>
+            <span class="pm-faq-btn__icon" aria-hidden="true">+</span>
+          </button>
+          <div class="pm-faq-panel">{{ item.a }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Support You Can Count On Photographic Section -->
+<section class="pm-guide-banner-band" aria-label="Support You Can Count On">
+  <img src="{{ guide_banners.faq_support_bg }}" alt="TANC support background" class="pm-guide-banner-band__img" loading="lazy" />
+  <div class="pm-guide-banner-band__scrim">
+    <div class="pm-container--wide">
+      <div style="text-align:center; max-width:640px; margin:0 auto 28px;">
+        <h2 style="margin:0 0 8px; font-size:clamp(1.6rem, 3vw, 2.3rem); font-weight:600; color:#ffffff;">Support You Can Count On</h2>
+        <p style="margin:0; font-size:15px; color:#f5f5f7;">Dedicated customer assistance before checkout and after delivery.</p>
+      </div>
+      <div class="pm-grid-3">
+        <div class="pm-support-glass-card">
+          <h3>Support That Has Your Back</h3>
+          <p>Direct guidance from our Harare team on sizing, mixed sets, custom embroidery, and clinic group orders.</p>
+        </div>
+        <div class="pm-support-glass-card">
+          <h3>Nationwide Delivery</h3>
+          <p>Reliable dispatch across Harare and nationwide courier delivery to clinical teams across Zimbabwe.</p>
+        </div>
+        <div class="pm-support-glass-card">
+          <h3>Confidence in Every Order</h3>
+          <p>Clear receipts, instant order tracking codes, and straightforward size or shade exchanges on unworn items.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sizing, Shipping and Exchanges -->
+<section class="pm-guide-section pm-guide-section--alt">
+  <div class="pm-container--wide">
+    <div style="margin-bottom:24px;">
+      <span class="pm-eyebrow">Delivery and Care</span>
+      <h2 class="pm-shelf-heading" style="margin:6px 0 0;">Sizing, Shipping and Exchanges</h2>
+    </div>
+    <div class="pm-faq-list" style="max-width:920px;">
+      {% for item in store_faqs[1]["items"] %}
+      <div class="pm-faq-item">
+        <button type="button" class="pm-faq-btn" data-faq-btn aria-expanded="false">
+          <span>{{ item.q }}</span>
+          <span class="pm-faq-btn__icon" aria-hidden="true">+</span>
+        </button>
+        <div class="pm-faq-panel">{{ item.a }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Still Have Questions Photographic Banner -->
+<section class="pm-guide-cta-band">
+  <img src="{{ guide_banners.faq_cta }}" alt="PodMyth and TANC Care Team" class="pm-guide-cta-band__img" loading="lazy" />
+  <div class="pm-guide-cta-band__scrim">
+    <div class="pm-container--wide" style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+      <div style="max-width:520px; color:#ffffff;">
+        <h2 style="margin:0 0 8px; font-size:clamp(1.6rem, 3vw, 2.2rem); font-weight:600;">Still Have Questions?</h2>
+        <p style="margin:0; font-size:15px; color:#f5f5f7; line-height:1.5;">
+          Message our Store Concierge on WhatsApp or send an electronic mail message and our team will assist promptly.
+        </p>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="https://wa.me/263784881010" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Message on WhatsApp</a>
+        <a href="/contact" class="pm-btn pm-btn-outline" style="color:#ffffff; border-color:rgba(255,255,255,0.55);">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Everything You Need to Shop with Confidence -->
+<section class="pm-confidence-section">
+  <div class="pm-container--wide">
+    <div class="pm-confidence-head">
+      <h2 class="pm-confidence-head__title">Everything You Need to<br />Shop with Confidence</h2>
+      <p class="pm-confidence-head__copy">
+        Explore our official colour, size, and pricing guides so you can focus on clinical gear that fits well and lasts through every shift.
+      </p>
+    </div>
+    <div class="pm-grid-4">
+      {% for card in confidence_cards %}
+      <a href="{{ card.url }}" class="pm-confidence-card">
+        <div class="pm-confidence-card__media">
+          <img src="{{ card.image }}" alt="{{ card.alt }}" loading="lazy" />
+        </div>
+        <div class="pm-confidence-card__foot">
+          <span>{{ card.title }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

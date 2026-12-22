@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Chengeto by PodAI | PodMyth{% endblock %}
+
+{% block page %}
+<!-- Chengeto Dark Launch Hero -->
+<section class="pm-hero pm-hero--dark pm-dark" style="margin-bottom:0; padding-bottom:48px;">
+  <div class="pm-hero__header">
+    <span class="pm-eyebrow pm-eyebrow--light">PodAI &middot; Healthcare Support</span>
+    <h1 class="pm-hero__title">Chengeto</h1>
+    <p class="pm-hero__subtitle">
+      A health tutoring and health information app built to track medication reminders, record symptoms, and connect guidance with doctors on board.
+    </p>
+    <div class="pm-cta-row">
+      <a href="#waitlist" class="pm-btn pm-btn-primary">Join Early Access</a>
+      <a href="#capabilities" class="pm-btn pm-btn-outline">Explore Features</a>
+    </div>
+  </div>
+
+  <div class="pm-hero-hardware">
+    <img src="{{ url_for('static', filename='img/chengeto-preview.jpg') }}" alt="Chengeto Mobile Health App" />
+  </div>
+</section>
+
+<!-- Capabilities Bento (Flat #161617 Cards) -->
+<section id="capabilities" class="pm-dark" style="background:#000000; color:#f5f5f7; padding: 56px 0 72px; border-top:1px solid var(--hairline-dark);">
+  <div class="pm-container--wide">
+    <h2 class="pm-shelf-heading" style="color:#f5f5f7;">Built for everyday care. <span style="color:var(--ink-light-muted);">What Chengeto helps you manage.</span></h2>
+    <div class="pm-grid-2">
+      <div class="pm-card pm-card--dark pm-reveal">
+        <div class="pm-card__body" style="padding:32px;">
+          <span class="pm-eyebrow pm-eyebrow--light">Adherence</span>
+          <h3 class="pm-card__title" style="font-size:24px;">Medication and Pill Reminders</h3>
+          <p class="pm-card__text" style="font-size:15px;">
+            Set daily medication schedules, track completed doses, and get timely reminders so important prescriptions and supplements are never missed.
+          </p>
+        </div>
+      </div>
+
+      <div class="pm-card pm-card--dark pm-reveal">
+        <div class="pm-card__body" style="padding:32px;">
+          <span class="pm-eyebrow pm-eyebrow--light">Personal Log</span>
+          <h3 class="pm-card__title" style="font-size:24px;">Symptom Tracking</h3>
+          <p class="pm-card__text" style="font-size:15px;">
+            Record symptoms, onset dates, and severity over time to build a clear personal health timeline ready to share during clinical visits.
+          </p>
+        </div>
+      </div>
+
+      <div class="pm-card pm-card--dark pm-reveal">
+        <div class="pm-card__body" style="padding:32px;">
+          <span class="pm-eyebrow pm-eyebrow--light">Learning</span>
+          <h3 class="pm-card__title" style="font-size:24px;">Health Tutoring and Information</h3>
+          <p class="pm-card__text" style="font-size:15px;">
+            Clear, structured explanations on conditions, diagnostics, and preventive habits designed for both everyday patients and health students.
+          </p>
+        </div>
+      </div>
+
+      <div class="pm-card pm-card--dark pm-reveal">
+        <div class="pm-card__body" style="padding:32px;">
+          <span class="pm-eyebrow pm-eyebrow--light">Clinical Review</span>
+          <h3 class="pm-card__title" style="font-size:24px;">Doctors on Board</h3>
+          <p class="pm-card__text" style="font-size:15px;">
+            Medical guidance backed by doctors on the board reviewing educational pathways and clinical safety protocols for African healthcare realities.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Early Access Waitlist -->
+<section id="waitlist" class="pm-dark" style="background:#000000; color:#f5f5f7; padding: 64px 22px 84px; border-top:1px solid var(--hairline-dark);">
+  <div class="pm-container" style="max-width:640px;">
+    <div class="pm-card pm-card--dark" style="padding:38px;">
+      <div style="text-align:center; margin-bottom:24px;">
+        <span class="pm-eyebrow pm-eyebrow--light">Chengeto Early Access</span>
+        <h2 style="margin:4px 0 8px; font-size:clamp(1.8rem, 3vw, 2.3rem); font-weight:600; letter-spacing:-0.025em;">
+          Get early access to Chengeto.
+        </h2>
+        <p style="margin:0; font-size:15px; color:var(--ink-light-muted);">
+          {{ waitlist_count }} user{% if waitlist_count != 1 %}s{% endif %} currently registered for beta access.
+        </p>
+      </div>
+
+      <form action="/podai/waitlist" method="POST">
+        <div class="pm-form-group">
+          <label for="aiName">Full Name</label>
+          <input id="aiName" type="text" name="full_name" class="pm-input" placeholder="Your full name" required />
+        </div>
+        <div class="pm-form-group">
+          <label for="aiEmail">Email Address</label>
+          <input id="aiEmail" type="email" name="email" class="pm-input" placeholder="you@example.com" required />
+        </div>
+        <div class="pm-form-group">
+          <label for="aiRole">Role</label>
+          <select id="aiRole" name="role" class="pm-select">
+            <option value="Patient / Community Member">Patient / Community Member</option>
+            <option value="Medical Student">Medical / Health Sciences Student</option>
+            <option value="Clinician">Doctor / Nurse / Clinician</option>
+            <option value="Partner / Researcher">Partner / Researcher</option>
+          </select>
+        </div>
+        <div class="pm-form-group">
+          <label for="aiInterest">Which Chengeto feature matters most to you? (Optional)</label>
+          <textarea id="aiInterest" name="interest" rows="3" class="pm-textarea" placeholder="e.g. Medication reminders, symptom tracking, health tutoring..."></textarea>
+        </div>
+        <button type="submit" class="pm-btn pm-btn-primary" style="width:100%; margin-top:6px;">Join Chengeto Waitlist</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

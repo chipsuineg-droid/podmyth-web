@@ -26,6 +26,9 @@
             <a href="/auth/home">Home{% block activepage %}{% endblock %}</a>
           </li>
           <li class="item">
+            <a href="/" target="_blank">View Public Website</a>
+          </li>
+          <li class="item">
             <div class="submenu-item">
               <span>User Profiles Dashboard</span>
               <i class="fa-solid fa-chevron-right"></i>
@@ -86,6 +89,9 @@
               </div>
               <li class="item">
                 <a href="/auth/podmerch">View All PodMerch Products</a>
+              </li>
+              <li class="item">
+                <a href="/auth/podmerch/prices">Zimbabwe USD Price Sheet</a>
               </li>
               <li class="item">
                 <a href="/auth/podmerch/upload">Upload PodMerch Product</a>
@@ -149,6 +155,19 @@
                 <a href="#">PodArticle Notifications</a>
               </li>
             </ul>
+          </li>
+
+          <li class="item">
+            <a href="/auth/events">PodEvents Dashboard</a>
+          </li>
+          <li class="item">
+            <a href="/auth/tickets">Event Ticket Bookings</a>
+          </li>
+          <li class="item">
+            <a href="/auth/inquiries">Partner &amp; Guest Inquiries</a>
+          </li>
+          <li class="item">
+            <a href="/auth/podai/waitlist">PodAI Waitlist</a>
           </li>
 
           {% block links %}{% endblock %}

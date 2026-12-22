@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Find or Verify Ticket | PodEvents | PodMyth{% endblock %}
+{% block body_class %}pm-page-white{% endblock %}
+
+{% block page %}
+<section style="padding: 52px 24px 88px; background:#ffffff;">
+  <div class="pm-container" style="max-width:780px;">
+    <div style="margin-bottom:20px;">
+      <a href="/podevents" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Back to PodEvents</a>
+    </div>
+
+    <h1 style="margin:0 0 10px; font-size:clamp(2rem, 3.8vw, 2.8rem); font-weight:600; letter-spacing:-0.03em;">
+      Find or Verify Your Ticket.
+    </h1>
+    <p style="margin:0 0 28px; font-size:16px; color:var(--ink-secondary);">
+      Recover lost digital tickets using your email or WhatsApp number, or verify any gate reference code instantaneously.
+    </p>
+
+    <!-- Two-Tab Switcher -->
+    <div class="pm-tabs" style="margin-bottom:24px;">
+      <a href="/podevents/lookup?tab=recover" class="pm-tab {% if active_tab == 'recover' %}is-active{% endif %}">Recover Lost Ticket</a>
+      <a href="/podevents/lookup?tab=verify" class="pm-tab {% if active_tab == 'verify' %}is-active{% endif %}">Verify Gate Pass</a>
+    </div>
+
+    <form action="/podevents/lookup" method="POST" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:32px;">
+      <input type="hidden" name="tab" value="{{ active_tab }}" />
+      <input type="text"
+             name="query"
+             value="{{ query_val or '' }}"
+             class="pm-input"
+             style="flex:1; min-width:240px;"
+             placeholder="{% if active_tab == 'verify' %}Enter gate code e.g. PM-2026-A1B2C3{% else %}Enter ticket code, email address, or phone number{% endif %}"
+             required />
+      <button type="submit" class="pm-btn pm-btn-primary">
+        {% if active_tab == 'verify' %}Verify Pass{% else %}Find Tickets{% endif %}
+      </button>
+    </form>
+
+    {% if searched %}
+      {% if results %}
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          {% for item in results %}
+          <div style="border:1px solid var(--border-subtle); border-radius:18px; padding:24px; background:var(--bg-canvas);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <span class="pm-badge-status">Verified Authentic Ticket</span>
+              <span class="pm-ticket-pass__code" style="font-size:14px; background:#ffffff;">{{ item.booking.ticket_code }}</span>
+            </div>
+
+            <h2 style="margin:0 0 4px; font-size:20px; font-weight:600;">
+              {{ item.event.title if item.event else 'PodMyth Event' }}
+            </h2>
+            {% if item.event %}
+              <p style="margin:0 0 16px; font-size:13.5px; color:var(--ink-secondary);">
+                {{ item.event.event_date }} &middot; {{ item.event.location }}
+              </p>
+            {% endif %}
+
+            <div class="pm-grid-2" style="gap:12px; font-size:14px; padding:14px 0; border-top:1px solid var(--border-subtle); border-bottom:1px solid var(--border-subtle);">
+              <div>
+                <div style="color:var(--ink-secondary); font-size:12px;">Attendee</div>
+                <strong>{{ item.booking.full_name }}</strong>
+              </div>
+              <div>
+                <div style="color:var(--ink-secondary); font-size:12px;">Tier &amp; Quantity</div>
+                <strong>{{ item.booking.tier }} &times; {{ item.booking.quantity }}</strong>
+              </div>
+              <div>
+                <div style="color:var(--ink-secondary); font-size:12px;">Payment Method</div>
+                <strong>{{ item.meta.payment_method if item.meta else 'EcoCash' }}</strong>
+              </div>
+              <div>
+                <div style="color:var(--ink-secondary); font-size:12px;">Status &amp; Total</div>
+                <strong>{{ item.booking.status }} &middot; {% if item.booking.total_price == 0 %}Free{% else %}${{ "%.2f"|format(item.booking.total_price) }}{% endif %}</strong>
+              </div>
+            </div>
+
+            <div class="pm-cta-row pm-cta-row--left" style="margin-top:16px;">
+              <a href="/podevents/ticket/{{ item.booking.ticket_code }}" class="pm-btn pm-btn-primary pm-btn-sm">Open Digital Gate Pass</a>
+              <a href="https://wa.me/263784881010" target="_blank" rel="noopener" class="pm-btn pm-btn-outline pm-btn-sm">Support on WhatsApp</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="background:var(--bg-canvas); border-radius:18px; padding:36px; text-align:center;">
+          <h2 style="margin:0 0 8px; font-size:20px; font-weight:600;">No matching ticket found for "{{ query_val }}"</h2>
+          <p style="margin:0 0 18px; font-size:14px; color:var(--ink-secondary);">
+            Double-check your spelling or reach our support team on WhatsApp with your EcoCash or InnBucks payment reference.
+          </p>
+          <a href="https://wa.me/263784881010" target="_blank" rel="noopener" class="pm-btn pm-btn-outline pm-btn-sm">Message PodEvents Support</a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

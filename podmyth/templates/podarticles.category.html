@@ -1,58 +1,66 @@
-{% extends "podArticles.Design.html" %}
-{% block title %}Articles{% endblock %}
-{% block page %}
-<link rel="stylesheet" href="{{ url_for('static', filename="css/articles.list.css") }}">
-<div class="container" style="min-height: 70vh; ">
-<div class="articles-lists">
-{% if articles %}
-    {% for article in articles %}
-        <div class="article-card" style="color:white; background: rgba(0, 0, 0, 0.8);">
-            <div class="article-image">
-                <img class="article-image" src="{{ url_for('static', filename="thumbnails/articles/" + article.image ) }}">
-            </div>
-            <div class="article-content">
-                <div class="title">
-                    {{ article.title }}
-                </div>
-                <div class="date">
-                    {{ article.date }}
-                </div>
-                <div class="content">
-                    {{ article.content|safe}}............
-                </div>
-                <div class="article-subcard">
-                    <div class="Post comment">
-                        <a href="/podarticles/{{ article.category }}/{{ article.id }}">Post Comment</a>
-                    </div>
-                    <div class="readmore">
-                        <a href="/podarticles/{{ article.category }}/{{ article.id }}">Read More</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-    {% endfor %}
-                
+{% extends "base.html" %}
+{% block title %}{{ category }} | PodArticles{% endblock %}
 
-{% else %}
-        <div class="meassage">
-            There are no Posted Articles in this category.
+{% block page %}
+<section class="pm-store-header" style="padding-bottom:24px;">
+  <div class="pm-container--wide">
+    <div style="margin-bottom:14px;">
+      <a href="/podarticles" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Back to PodArticles Newsroom</a>
+    </div>
+    <div class="pm-toolbar" style="margin-bottom:0;">
+      <h1 class="pm-store-header__title">{{ category }}. <span>Published articles and briefs.</span></h1>
+      <form action="/podarticles/find/article" method="POST" class="pm-search-inline">
+        <input type="text" name="search" value="{{ search_term or '' }}" placeholder="Search articles..." required />
+        <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Search</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section style="padding: 12px 0 76px;">
+  <div class="pm-container--wide">
+    {% if articles %}
+      <div class="pm-grid-2">
+        {% for article in articles %}
+        <a href="/podarticles/{{ article.category }}/{{ article.id }}" class="pm-card pm-reveal">
+          <div class="pm-card__media">
+            <img src="{{ url_for('static', filename='thumbnails/articles/' + article.image) }}" alt="{{ article.title }}" />
+          </div>
+          <div class="pm-card__body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="pm-eyebrow" style="margin:0;">{{ article.category }}</span>
+              <span style="font-size:12px; color:var(--ink-secondary);">{{ article.date }}</span>
+            </div>
+            <h2 class="pm-card__title">{{ article.title }}</h2>
+            <p class="pm-card__text">{{ article.content | striptags }}...</p>
+            <div class="pm-card__meta">
+              <span class="pm-link-arrow">Read More &rsaquo;</span>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      {% if pages and pages.pages > 1 %}
+      <div style="display:flex; justify-content:center; align-items:center; gap:14px; margin-top:40px;">
+        {% if pages.has_prev %}
+          <a href="{{ url_for(wherefrom, page=pages.prev_num, category=category, search=search_term) }}" class="pm-btn pm-btn-outline pm-btn-sm">&lsaquo; Previous</a>
+        {% endif %}
+        <span style="font-size:14px; color:var(--ink-secondary);">Page {{ pages.page }} of {{ pages.pages }}</span>
+        {% if pages.has_next %}
+          <a href="{{ url_for(wherefrom, page=pages.next_num, category=category, search=search_term) }}" class="pm-btn pm-btn-outline pm-btn-sm">Next &rsaquo;</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="pm-card" style="padding:52px; text-align:center;">
+        <h2 class="pm-card__title">No articles in {{ category }} yet.</h2>
+        <p class="pm-card__text">Explore other topics in PodArticles Newsroom.</p>
+        <div class="pm-cta-row">
+          <a href="/podarticles" class="pm-btn pm-btn-primary pm-btn-sm">Back to Newsroom</a>
         </div>
-{% endif %}
-</div>
-            <!--
-                <div>
-                    
-                    {% if pages.has_prev %}
-                        <a href="{{ url_for(wherefrom , page=pages.prev_num, category=category) }}">Previous</a>
-                    {% endif %}
-                    
-                    <span>Page {{ pages.page }} of {{ pages.pages }}</span>
-                    
-                    {% if pages.has_next %}
-                    
-                        <a href="{{ url_for(wherefrom, page=pages.next_num, category=category) }}">Next</a>
-                    {% endif %}
-                </div> -->
-</div> 
+      </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

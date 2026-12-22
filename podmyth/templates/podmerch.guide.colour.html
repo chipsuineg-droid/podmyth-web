@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Colour Guide | Store | PodMyth{% endblock %}
+
+{% block page %}
+<nav class="pm-guide-subnav" aria-label="Store Guides Navigation">
+  <div class="pm-container--wide pm-guide-subnav__inner">
+    <a href="/podmerch" class="pm-guide-subnav__back">&lsaquo; Back to Store</a>
+    <div class="pm-guide-subnav__links">
+      <a href="/podmerch/colour-guide" class="pm-guide-subnav__link is-active">Colour Guide</a>
+      <a href="/podmerch/size-guide" class="pm-guide-subnav__link">Size Guide</a>
+      <a href="/podmerch/pricing-guide" class="pm-guide-subnav__link">Pricing Guide</a>
+      <a href="/podmerch/faqs" class="pm-guide-subnav__link">Frequently Asked Questions</a>
+    </div>
+  </div>
+</nav>
+
+<section class="pm-guide-hero" aria-label="Colour Guide Hero">
+  <img src="{{ guide_banners.colour_hero }}" alt="TANC Colour Guide Collection" class="pm-guide-hero__img" />
+  <div class="pm-guide-hero__scrim">
+    <div class="pm-container--wide" style="text-align:center;">
+      <h1 class="pm-guide-hero__title">Find Your Perfect Shade</h1>
+      <p class="pm-guide-hero__sub">
+        Every clinical colour in one place. Select any shade below to search the Store and display all matching garments.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="pm-cguide">
+  <div class="pm-container--wide">
+    <div class="pm-cguide-tabs" role="tablist" aria-label="Colour Collections">
+      {% for col_group in colour_guide %}
+        <button type="button"
+                class="pm-filter-pill {% if loop.first %}is-active{% endif %}"
+                data-cguide-tab="{{ col_group.id }}"
+                role="tab"
+                aria-selected="{{ 'true' if loop.first else 'false' }}">
+          {{ col_group.title }} ({{ col_group.count_label }})
+        </button>
+      {% endfor %}
+    </div>
+
+    {% for col_group in colour_guide %}
+    <div class="pm-cguide-panel" data-cguide-panel="{{ col_group.id }}" {% if not loop.first %}style="display:none;"{% endif %}>
+      <p style="margin:0 0 18px; font-size:14.5px; color:var(--ink-secondary);">{{ col_group.subtitle }}</p>
+      <div class="pm-cguide-grid">
+        {% for sw in col_group.colors %}
+        <a href="/podmerch?color={{ sw.slug|urlencode }}#pmStoreCatalog" class="pm-cguide-tile" style="text-decoration:none;">
+          {% if sw.image_url %}
+            <span class="pm-cguide-tile__swatch pm-cguide-tile__swatch--img">
+              <img src="{{ sw.image_url }}" alt="{{ sw.name }}" loading="lazy" />
+            </span>
+          {% else %}
+            <span class="pm-cguide-tile__swatch" style="background-color:{{ sw.hex }};"></span>
+          {% endif %}
+          <span class="pm-cguide-tile__name">{{ sw.name }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="pm-guide-cta-band">
+  <img src="{{ guide_banners.colour_cta }}" alt="Shop TANC shades" class="pm-guide-cta-band__img" loading="lazy" />
+  <div class="pm-guide-cta-band__scrim">
+    <div class="pm-container--wide" style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+      <div style="max-width:520px; color:#ffffff;">
+        <h2 style="margin:0 0 8px; font-size:clamp(1.6rem, 3vw, 2.2rem); font-weight:600;">Still Not Sure Which Colour Works Best?</h2>
+        <p style="margin:0; font-size:15px; color:#f5f5f7; line-height:1.5;">
+          Contact our Store team for hospital department shade matching and fabric recommendations.
+        </p>
+      </div>
+      <a href="/podmerch#pmStoreCatalog" class="pm-btn pm-btn-primary">Return to Store Catalog</a>
+    </div>
+  </div>
+</section>
+
+<section class="pm-confidence-section">
+  <div class="pm-container--wide">
+    <div class="pm-confidence-head">
+      <h2 class="pm-confidence-head__title">Everything You Need to<br />Shop with Confidence</h2>
+      <p class="pm-confidence-head__copy">
+        Not sure about size, colour, or pricing? Explore our complete official guides before placing your order.
+      </p>
+    </div>
+    <div class="pm-grid-4">
+      {% for card in confidence_cards %}
+      <a href="{{ card.url }}" class="pm-confidence-card">
+        <div class="pm-confidence-card__media">
+          <img src="{{ card.image }}" alt="{{ card.alt }}" loading="lazy" />
+        </div>
+        <div class="pm-confidence-card__foot">
+          <span>{{ card.title }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
