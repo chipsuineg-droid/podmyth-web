@@ -3,84 +3,110 @@
 {% block body_class %}pm-page-white{% endblock %}
 
 {% block page %}
-<section style="padding: 48px 22px 84px; background:#ffffff;">
-  <div class="pm-container">
-    <div style="margin-bottom:20px; text-align:center;">
+<section style="padding: 44px 20px 84px; background:#f5f5f7;">
+  <div class="pm-container" style="max-width:760px;">
+    <div class="pm-no-print" style="margin-bottom:20px; text-align:center;">
       <a href="/podevents" class="pm-link-arrow" style="font-size:14px;">&lsaquo; Back to PodEvents</a>
     </div>
 
-    <div class="pm-steps" aria-label="Completed Checkout Steps">
+    <div class="pm-steps pm-no-print" aria-label="Completed Checkout Steps">
       <div class="pm-step is-done">1. Your Details</div>
-      <div class="pm-step is-done">2. Payment Method</div>
-      <div class="pm-step is-done">3. Digital Tickets</div>
+      <div class="pm-step is-done">2. Payment &amp; POP</div>
+      <div class="pm-step is-done">3. Digital Pass</div>
     </div>
 
-    <div class="pm-ticket-pass" style="border:1px solid var(--border-subtle);">
-      <div class="pm-ticket-pass__head">
-        <span class="pm-eyebrow pm-eyebrow--light" style="margin:0;">Digital Ticket</span>
-        <h1 style="margin:8px 0 4px; font-size:26px; font-weight:600;">{{ event.title if event else 'PodMyth Event' }}</h1>
+    <div class="pm-ticket-pass" style="border:1px solid #d2d2d7; border-radius:22px; overflow:hidden; background:#ffffff; box-shadow:0 18px 48px rgba(0,0,0,0.08);">
+      <!-- Full-Bleed Event Photo Banner -->
+      <div style="position:relative; height:220px; background:#141416; overflow:hidden;">
         {% if event %}
-          <p style="margin:0; font-size:14px; color:var(--ink-light-muted);">{{ event.event_date }} &middot; {{ event.location }}</p>
+          <img src="{{ event.image | event_img }}" alt="{{ event.title }}" onerror="this.src='/static/img/team.jpg'" style="width:100%; height:100%; object-fit:cover; object-position:center center; display:block;" />
+        {% else %}
+          <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodMyth Event" style="width:100%; height:100%; object-fit:cover; display:block;" />
         {% endif %}
+        <div style="position:absolute; inset:0; background:rgba(12,12,16,0.58); display:flex; flex-direction:column; justify-content:space-between; padding:22px 26px; color:#ffffff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <span style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#e5e5ea;">PodMYTH &middot; PodEvents Pass</span>
+            <span style="padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; background:{% if booking.status == 'Confirmed' %}#198754{% elif booking.status == 'Pending Verification' %}#d97706{% else %}#0071e3{% endif %}; color:#ffffff;">
+              {{ booking.status }}
+            </span>
+          </div>
+          <div>
+            {% if event %}
+              <div style="font-size:12px; font-weight:600; color:#d2d2d7; margin-bottom:4px;">{{ event.category }}</div>
+              <h1 style="margin:0 0 4px; font-size:clamp(1.45rem, 3vw, 2rem); font-weight:700; color:#ffffff; line-height:1.15;">{{ event.title }}</h1>
+              <p style="margin:0; font-size:13.5px; color:#e5e5ea;">{{ event.event_date }} &middot; {{ event.location }}</p>
+            {% else %}
+              <h1 style="margin:0; font-size:24px; font-weight:700; color:#ffffff;">PodMyth Event</h1>
+            {% endif %}
+          </div>
+        </div>
       </div>
 
-      <div class="pm-ticket-pass__body">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div class="pm-ticket-pass__body" style="padding:26px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
           <div>
-            <div style="font-size:12px; color:var(--ink-secondary); margin-bottom:4px;">Ticket Reference</div>
-            <div class="pm-ticket-pass__code">{{ booking.ticket_code }}</div>
+            <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:#6e6e73; margin-bottom:4px;">Ticket Code</div>
+            <div class="pm-ticket-pass__code" style="font-size:22px; font-weight:700; letter-spacing:0.04em; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#1d1d1f;">{{ booking.ticket_code }}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:12px; color:var(--ink-secondary);">Status</div>
-            <div style="font-size:16px; font-weight:600; color:var(--accent-blue);">{{ booking.status }}</div>
+            <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:#6e6e73; margin-bottom:4px;">Booking No.</div>
+            <div style="font-size:18px; font-weight:600; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#1d1d1f;">#PM-{{ "%04d"|format(booking.id) }}</div>
           </div>
         </div>
 
-        {% if barcode %}
-        <div class="pm-barcode-box">
-          <svg viewBox="0 0 {{ barcode.width }} 54" width="{{ barcode.width }}" height="54" role="img" aria-label="Gate barcode for {{ booking.ticket_code }}">
-            {% for bx, bw in barcode.bars %}
-              <rect x="{{ bx }}" y="2" width="{{ bw }}" height="50" fill="#1d1d1f" />
-            {% endfor %}
-          </svg>
-          <div style="margin-top:8px; font-size:12px; color:var(--ink-secondary); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
-            Scan at gate check-in &middot; {{ booking.ticket_code }}
-          </div>
-        </div>
-        {% else %}
-          <div class="pm-ticket-pass__divider"></div>
-        {% endif %}
-
-        <div class="pm-grid-2" style="gap:16px; font-size:14px;">
+        <div class="pm-grid-2" style="gap:16px; font-size:14px; padding-bottom:22px; border-bottom:2px dashed #d2d2d7;">
           <div>
-            <div style="color:var(--ink-secondary);">Attendee</div>
+            <div style="font-size:12px; color:#6e6e73;">Attendee</div>
             <strong>{{ booking.full_name }}</strong>
           </div>
           <div>
-            <div style="color:var(--ink-secondary);">Email</div>
+            <div style="font-size:12px; color:#6e6e73;">WhatsApp / Phone</div>
+            <strong>{{ booking.phone }}</strong>
+          </div>
+          <div>
+            <div style="font-size:12px; color:#6e6e73;">Email</div>
             <strong>{{ booking.email }}</strong>
           </div>
           <div>
-            <div style="color:var(--ink-secondary);">Tier &amp; Quantity</div>
+            <div style="font-size:12px; color:#6e6e73;">Tier &amp; Quantity</div>
             <strong>{{ booking.tier }} &times; {{ booking.quantity }}</strong>
           </div>
           <div>
-            <div style="color:var(--ink-secondary);">Payment Method</div>
+            <div style="font-size:12px; color:#6e6e73;">Payment Method</div>
             <strong>{{ ticket_meta.payment_method if ticket_meta else 'EcoCash' }}</strong>
           </div>
+          {% if ticket_meta and ticket_meta.payment_ref %}
+          <div>
+            <div style="font-size:12px; color:#6e6e73;">EcoCash / Payment Ref</div>
+            <strong style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">{{ ticket_meta.payment_ref }}</strong>
+          </div>
+          {% endif %}
           {% if ticket_meta and ticket_meta.promo_code %}
           <div>
-            <div style="color:var(--ink-secondary);">Promo Savings</div>
+            <div style="font-size:12px; color:#6e6e73;">Promo Savings</div>
             <strong style="color:#136f3a;">{{ ticket_meta.promo_code }} (-${{ "%.2f"|format(ticket_meta.discount_amount) }})</strong>
           </div>
           {% endif %}
           <div>
-            <div style="color:var(--ink-secondary);">Total</div>
+            <div style="font-size:12px; color:#6e6e73;">Total</div>
             <strong>{% if booking.total_price == 0 %}Free{% else %}${{ "%.2f"|format(booking.total_price) }}{% endif %}</strong>
           </div>
         </div>
 
-        <div class="pm-cta-row pm-cta-row--left" style="margin-top:28px;">
+        {% if barcode %}
+        <div class="pm-barcode-box" style="margin:22px 0 0; text-align:center; background:#f5f5f7; padding:18px; border-radius:14px;">
+          <svg viewBox="0 0 {{ barcode.width }} 58" width="{{ barcode.width }}" height="58" style="max-width:100%;" role="img" aria-label="Gate barcode for {{ booking.ticket_code }}">
+            {% for bx, bw in barcode.bars %}
+              <rect x="{{ bx }}" y="2" width="{{ bw }}" height="54" fill="#1d1d1f" />
+            {% endfor %}
+          </svg>
+          <div style="margin-top:8px; font-size:12px; color:#6e6e73; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+            GATE PASS &middot; {{ booking.ticket_code }} &middot; #PM-{{ "%04d"|format(booking.id) }}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="pm-cta-row pm-cta-row--left pm-no-print" style="margin-top:24px;">
           <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Confirm via WhatsApp</a>
           <button type="button" onclick="window.print()" class="pm-btn pm-btn-outline">Print / Save Pass</button>
           {% if event %}

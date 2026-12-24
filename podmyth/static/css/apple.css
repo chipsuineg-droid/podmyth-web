@@ -27,7 +27,9 @@
   --shadow-card: 2px 4px 16px rgba(0, 0, 0, 0.05);
   --shadow-card-hover: 2px 10px 26px rgba(0, 0, 0, 0.1);
   --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.16);
+  --ticker-height: 34px;
   --nav-height: 44px;
+  --header-height: calc(var(--ticker-height) + var(--nav-height));
   --container-max: 1024px;
   --container-wide: 1240px;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
@@ -227,12 +229,103 @@ button {
 }
 
 /* ---------- 44px Frosted-Glass Navbar ---------- */
-.pm-nav-wrap {
+/* ---------- Sticky Header: Top Notification Ticker + 44px Nav ---------- */
+.pm-site-header {
   position: sticky;
   top: 0;
   z-index: 900;
   width: 100%;
-  background-color: rgba(251, 251, 253, 0.8);
+}
+
+.pm-top-ticker {
+  background-color: #111114;
+  color: #f5f5f7;
+  height: var(--ticker-height);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+
+.pm-top-ticker.is-hidden {
+  display: none;
+}
+
+.pm-top-ticker__inner {
+  width: 100%;
+  max-width: var(--container-wide);
+  margin: 0 auto;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pm-top-ticker__viewport {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.pm-top-ticker__link {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #f5f5f7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  transition: opacity 0.25s ease;
+}
+
+.pm-top-ticker__link.is-active {
+  display: inline-flex;
+}
+
+.pm-top-ticker__link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.pm-top-ticker__badge {
+  background-color: #e11d48;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.pm-top-ticker__nav,
+.pm-top-ticker__close {
+  background: none;
+  border: none;
+  color: #a1a1a6;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 6px;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.pm-top-ticker__nav:hover,
+.pm-top-ticker__close:hover {
+  color: #ffffff;
+}
+
+.pm-nav-wrap {
+  position: relative;
+  width: 100%;
+  background-color: rgba(251, 251, 253, 0.84);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
@@ -261,10 +354,11 @@ button {
 }
 
 .pm-nav__logo img {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  object-fit: cover;
+  height: 23px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  display: block;
 }
 
 .pm-nav__links {
@@ -345,7 +439,7 @@ button {
 /* ---------- Flyout Curtain ---------- */
 .pm-flyout-backdrop {
   position: fixed;
-  inset: var(--nav-height) 0 0 0;
+  inset: var(--header-height) 0 0 0;
   background: rgba(232, 232, 237, 0.55);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -362,7 +456,7 @@ button {
 
 .pm-flyout {
   position: fixed;
-  top: var(--nav-height);
+  top: var(--header-height);
   left: 0;
   right: 0;
   z-index: 890;
@@ -2491,7 +2585,7 @@ button {
 /* ---------- Search Overlay ---------- */
 .pm-search-overlay {
   position: fixed;
-  top: var(--nav-height);
+  top: var(--header-height);
   left: 0;
   right: 0;
   background: rgba(251, 251, 253, 0.97);
@@ -2514,7 +2608,7 @@ button {
 /* ---------- Mobile Navigation Sheet ---------- */
 .pm-mobile-menu {
   position: fixed;
-  inset: var(--nav-height) 0 0 0;
+  inset: var(--header-height) 0 0 0;
   background: rgba(251, 251, 253, 0.98);
   backdrop-filter: blur(22px);
   z-index: 892;
@@ -4670,6 +4764,25 @@ button {
 }
 
 @media (max-width: 680px) {
+  .pm-top-ticker__inner {
+    padding: 0 10px;
+    gap: 4px;
+  }
+  .pm-top-ticker__viewport {
+    justify-content: flex-start;
+  }
+  .pm-top-ticker__link {
+    font-size: 11px;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .pm-top-ticker__link span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pm-nav__logo img {
+    height: 20px;
+  }
   /* 1. Mobile Search Overlay & Polished Drawer */
   .pm-search-overlay {
     padding: 18px 16px 24px;
@@ -5008,5 +5121,20 @@ button {
     border-radius: 50% !important;
     margin: 3px auto 0 !important;
     display: block !important;
+  }
+}
+
+@media print {
+  .pm-nav-wrap,
+  .pm-footer,
+  .pm-no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .pm-ticket-pass {
+    box-shadow: none !important;
+    border: 1px solid #d2d2d7 !important;
   }
 }

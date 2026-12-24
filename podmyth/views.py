@@ -3,7 +3,7 @@ import re
 import secrets
 from datetime import datetime
 from urllib.parse import quote, parse_qs, urlparse
-from flask import Blueprint, Response, render_template, request, flash, redirect, url_for, session, jsonify
+from flask import Blueprint, Response, current_app, render_template, request, flash, redirect, url_for, session, jsonify
 from flask_login import current_user
 from sqlalchemy import or_, func, desc
 from werkzeug.utils import secure_filename
@@ -687,6 +687,91 @@ def podevents_detail(event_id):
     )
 
 
+def _podev_settings_path():
+    return os.path.join(current_app.root_path, "..", "instance", "podev_settings.json")
+
+
+def get_ecocash_merchant():
+    import json
+
+    default = {"merchant_code": "028776", "merchant_name": "PodMyth Group"}
+    p = _podev_settings_path()
+    try:
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                data = json.load(f)
+            return {
+                "merchant_code": (data.get("merchant_code") or "028776").strip(),
+                "merchant_name": (data.get("merchant_name") or "PodMyth Group").strip(),
+            }
+    except Exception:
+        pass
+    return default
+
+
+def set_ecocash_merchant(code, name):
+    import json
+
+    p = _podev_settings_path()
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    data = {
+        "merchant_code": (code or "028776").strip(),
+        "merchant_name": (name or "PodMyth Group").strip(),
+    }
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    return data
+
+
+def _announcements_path():
+    return os.path.join(current_app.root_path, "..", "instance", "podev_announcements.json")
+
+
+def get_top_announcements():
+    import json
+
+    defaults = [
+        {
+            "badge": "PodEvents",
+            "text": "Soup Kitchen Outreach (Jan 2) & ZSE Investing Coffee Date (Jan 16) now open for registration",
+            "href": "/podevents",
+            "external": False,
+        },
+        {
+            "badge": "Med Store",
+            "text": "Use code STUDENT10 or PODMYTH10 for 10% off clinical scrubs & event tickets",
+            "href": "/podmerch",
+            "external": False,
+        },
+        {
+            "badge": "PodGuide",
+            "text": "Access 10,000+ medical MCQs, Brainstorm cases & OSCE prep free",
+            "href": "https://www.podguide.org.zw/",
+            "external": True,
+        },
+    ]
+    p = _announcements_path()
+    try:
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                items = json.load(f)
+            if isinstance(items, list) and items:
+                return items
+    except Exception:
+        pass
+    return defaults
+
+
+def save_top_announcements(items):
+    import json
+
+    p = _announcements_path()
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=2)
+    return items
+
+
 @views.route("/podevents/checkout/<int:event_id>")
 def podevents_checkout(event_id):
     from .models import Event
@@ -731,6 +816,7 @@ def podevents_checkout(event_id):
         subtotal=subtotal,
         cal_info=cal_info,
         payment_methods=payment_methods,
+        merchant_settings=get_ecocash_merchant(),
     )
 
 
@@ -858,6 +944,7 @@ def book_event_ticket(event_id):
     phone = (request.form.get("phone") or "").strip()
     tier = (request.form.get("tier") or "General").strip()
     payment_method = (request.form.get("payment_method") or "EcoCash").strip()
+    payment_ref = (request.form.get("payment_ref") or "").strip()
     raw_promo = (request.form.get("promo_code") or "").strip()
     raw_qty = (request.form.get("quantity") or "1").strip()
 
@@ -886,7 +973,24 @@ def book_event_ticket(event_id):
     while TicketBooking.query.filter_by(ticket_code=ticket_code).first():
         ticket_code = f"PM-2026-{secrets.token_hex(3).upper()}"
 
-    status_label = "Confirmed" if payment_method != "Pay at Venue" else "Reserved"
+    pop_rel_path = None
+    pop_file = request.files.get("pop_file")
+    if pop_file and pop_file.filename:
+        ext = os.path.splitext(pop_file.filename)[1].lower()
+        if ext in {".png", ".jpg", ".jpeg", ".webp", ".pdf"}:
+            pop_dir = os.path.join(current_app.root_path, "static", "uploads", "pop")
+            os.makedirs(pop_dir, exist_ok=True)
+            safe_name = f"{ticket_code}_{secure_filename(pop_file.filename)}"
+            pop_file.save(os.path.join(pop_dir, safe_name))
+            pop_rel_path = f"uploads/pop/{safe_name}"
+
+    if total_price == 0:
+        status_label = "Confirmed"
+    elif payment_method == "Pay at Venue":
+        status_label = "Reserved"
+    else:
+        status_label = "Pending Verification"
+
     booking = TicketBooking(
         ticket_code=ticket_code,
         event_id=event.id,
@@ -907,6 +1011,8 @@ def book_event_ticket(event_id):
         payment_method=payment_method,
         promo_code=promo_code or None,
         discount_amount=discount_amount,
+        payment_ref=payment_ref or None,
+        pop_image=pop_rel_path,
     )
     db.session.add(meta)
     db.session.commit()

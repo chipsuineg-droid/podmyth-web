@@ -942,7 +942,16 @@ def pendingOrder(order_id):
 @auth.route("/auth/events", methods=["GET", "POST"])
 @admin_required
 def admin_events():
-    from .models import Event, EventRegistration
+    import os
+    from flask import current_app
+    from werkzeug.utils import secure_filename
+    from .models import Event, EventRegistration, TicketBooking
+    from .views import get_ecocash_merchant, get_top_announcements
+
+    categories = [
+        "Outreach", "Coffee", "Hike", "Picnic", "Symposium",
+        "Conference", "Lunch", "Walkathon", "Marathon", "Dinner", "Summit",
+    ]
 
     if request.method == "POST":
         title = (request.form.get("title") or "").strip()
@@ -952,8 +961,19 @@ def admin_events():
         event_date = (request.form.get("event_date") or "").strip()
         location = (request.form.get("location") or "").strip()
         price = (request.form.get("price") or "Free").strip() or "Free"
+        status = (request.form.get("status") or "Upcoming").strip() or "Upcoming"
         image_name = (request.form.get("image") or "contactTeam.jpg").strip() or "contactTeam.jpg"
         is_featured = bool(request.form.get("is_featured"))
+
+        up_file = request.files.get("image_file")
+        if up_file and up_file.filename:
+            ext = os.path.splitext(up_file.filename)[1].lower()
+            if ext in {".png", ".jpg", ".jpeg", ".webp", ".avif"}:
+                up_dir = os.path.join(current_app.root_path, "static", "uploads", "events")
+                os.makedirs(up_dir, exist_ok=True)
+                fname = secure_filename(up_file.filename)
+                up_file.save(os.path.join(up_dir, fname))
+                image_name = f"uploads/events/{fname}"
 
         if not title or not description or not event_date or not location:
             flash("Please complete all required event fields.", "error")
@@ -968,6 +988,7 @@ def admin_events():
                 event_date=event_date,
                 location=location,
                 price=price,
+                status=status,
                 image=image_name,
                 is_featured=is_featured,
             )
@@ -980,18 +1001,207 @@ def admin_events():
     reg_counts = {
         ev.id: EventRegistration.query.filter_by(event_id=ev.id).count() for ev in events
     }
+    ticket_counts = {
+        ev.id: TicketBooking.query.filter_by(event_id=ev.id).count() for ev in events
+    }
     return render_template(
-        "main.events.html", user=current_user, events=events, reg_counts=reg_counts
+        "main.events.html",
+        user=current_user,
+        events=events,
+        reg_counts=reg_counts,
+        ticket_counts=ticket_counts,
+        categories=categories,
+        merchant_settings=get_ecocash_merchant(),
+        announcements=get_top_announcements(),
     )
+
+
+@auth.route("/auth/events/edit/<int:id>", methods=["POST"])
+@admin_required
+def edit_event(id):
+    import os
+    from flask import current_app
+    from werkzeug.utils import secure_filename
+    from .models import Event
+
+    ev = Event.query.get(id)
+    if not ev:
+        flash("Event not found.", "error")
+        return redirect("/auth/events")
+
+    ev.title = (request.form.get("title") or ev.title).strip()
+    ev.subtitle = (request.form.get("subtitle") or "").strip()
+    ev.category = (request.form.get("category") or ev.category).strip()
+    ev.event_date = (request.form.get("event_date") or ev.event_date).strip()
+    ev.location = (request.form.get("location") or ev.location).strip()
+    ev.price = (request.form.get("price") or ev.price).strip() or "Free"
+    ev.status = (request.form.get("status") or ev.status).strip() or "Upcoming"
+    ev.description = (request.form.get("description") or ev.description).strip()
+    custom_img = (request.form.get("image") or "").strip()
+    if custom_img:
+        ev.image = custom_img
+
+    up_file = request.files.get("image_file")
+    if up_file and up_file.filename:
+        ext = os.path.splitext(up_file.filename)[1].lower()
+        if ext in {".png", ".jpg", ".jpeg", ".webp", ".avif"}:
+            up_dir = os.path.join(current_app.root_path, "static", "uploads", "events")
+            os.makedirs(up_dir, exist_ok=True)
+            fname = f"ev_{ev.id}_{secure_filename(up_file.filename)}"
+            up_file.save(os.path.join(up_dir, fname))
+            ev.image = f"uploads/events/{fname}"
+
+    is_featured = bool(request.form.get("is_featured"))
+    if is_featured:
+        Event.query.update({Event.is_featured: False})
+    ev.is_featured = is_featured
+
+    db.session.commit()
+    flash(f"Event '{ev.title}' updated.", "success")
+    return redirect("/auth/events")
+
+
+@auth.route("/auth/events/merchant", methods=["POST"])
+@admin_required
+def update_ecocash_merchant():
+    from .views import set_ecocash_merchant
+
+    code = (request.form.get("merchant_code") or "").strip()
+    name = (request.form.get("merchant_name") or "PodMyth Group").strip()
+    if not code:
+        flash("Please enter a valid EcoCash merchant code.", "error")
+    else:
+        set_ecocash_merchant(code, name)
+        flash(f"EcoCash Merchant Code updated to {code} ({name}).", "success")
+    return redirect("/auth/events")
+
+
+@auth.route("/auth/announcements/add", methods=["POST"])
+@admin_required
+def add_top_announcement():
+    from .views import get_top_announcements, save_top_announcements
+
+    badge = (request.form.get("badge") or "").strip()
+    text = (request.form.get("text") or "").strip()
+    href = (request.form.get("href") or "/podevents").strip()
+    if not text:
+        flash("Please enter an announcement message.", "error")
+        return redirect("/auth/events")
+
+    items = list(get_top_announcements())
+    items.insert(0, {
+        "badge": badge,
+        "text": text,
+        "href": href,
+        "external": href.startswith("http"),
+    })
+    save_top_announcements(items)
+    flash("Top bar announcement added.", "success")
+    return redirect("/auth/events")
+
+
+@auth.route("/auth/announcements/delete/<int:idx>", methods=["POST"])
+@admin_required
+def delete_top_announcement(idx):
+    from .views import get_top_announcements, save_top_announcements
+
+    items = list(get_top_announcements())
+    if 0 <= idx < len(items):
+        items.pop(idx)
+        save_top_announcements(items)
+        flash("Announcement removed.", "success")
+    return redirect("/auth/events")
+
+
+@auth.route("/auth/events/import-csv/<int:id>", methods=["POST"])
+@admin_required
+def import_google_form_csv(id):
+    import csv
+    import io
+    import secrets
+    from .models import Event, TicketBooking, TicketMeta
+    from .views import _parse_base_price, _compute_tier_price
+
+    ev = Event.query.get(id)
+    if not ev:
+        flash("Event not found.", "error")
+        return redirect("/auth/events")
+
+    csv_file = request.files.get("csv_file")
+    if not csv_file or not csv_file.filename:
+        flash("Please choose a Google Forms CSV file to import.", "error")
+        return redirect("/auth/events")
+
+    try:
+        raw = csv_file.read().decode("utf-8-sig", errors="replace")
+        reader = csv.DictReader(io.StringIO(raw))
+        base_price = _parse_base_price(ev.price)
+        imported = 0
+
+        for row in reader:
+            norm = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+            full_name = next((v for k, v in norm.items() if "name" in k and v), "")
+            email = next((v for k, v in norm.items() if "email" in k and v), "")
+            phone = next((v for k, v in norm.items() if ("phone" in k or "whatsapp" in k or "mobile" in k or "contact" in k) and v), "N/A")
+            tier = next((v for k, v in norm.items() if "tier" in k and v), "General")
+            pay_ref = next((v for k, v in norm.items() if ("ref" in k or "ecocash" in k or "proof" in k or "transaction" in k) and v), "")
+            qty_raw = next((v for k, v in norm.items() if ("qty" in k or "quantity" in k or "tickets" in k) and v), "1")
+            try:
+                qty = max(1, min(20, int(qty_raw)))
+            except ValueError:
+                qty = 1
+
+            if not full_name or not email:
+                continue
+
+            unit_price = _compute_tier_price(base_price, tier)
+            total_price = round(unit_price * qty, 2)
+            code = f"PM-2026-{secrets.token_hex(3).upper()}"
+            while TicketBooking.query.filter_by(ticket_code=code).first():
+                code = f"PM-2026-{secrets.token_hex(3).upper()}"
+
+            booking = TicketBooking(
+                ticket_code=code,
+                event_id=ev.id,
+                full_name=full_name,
+                email=email,
+                phone=phone,
+                tier=tier,
+                quantity=qty,
+                unit_price=unit_price,
+                total_price=total_price,
+                status="Confirmed",
+            )
+            db.session.add(booking)
+            db.session.flush()
+            db.session.add(
+                TicketMeta(
+                    booking_id=booking.id,
+                    payment_method="Google Form Import",
+                    payment_ref=pay_ref or None,
+                )
+            )
+            imported += 1
+
+        db.session.commit()
+        flash(f"Imported {imported} Google Form attendee(s) into '{ev.title}'.", "success")
+    except Exception as exc:
+        db.session.rollback()
+        flash(f"Could not import CSV: {exc}", "error")
+    return redirect("/auth/events")
 
 
 @auth.route("/auth/events/delete/<int:id>")
 @admin_required
 def delete_event(id):
-    from .models import Event, EventRegistration
+    from .models import Event, EventRegistration, TicketBooking, TicketMeta
 
     ev = Event.query.get(id)
     if ev:
+        booking_ids = [b.id for b in TicketBooking.query.filter_by(event_id=id).all()]
+        if booking_ids:
+            TicketMeta.query.filter(TicketMeta.booking_id.in_(booking_ids)).delete(synchronize_session=False)
+            TicketBooking.query.filter_by(event_id=id).delete()
         EventRegistration.query.filter_by(event_id=id).delete()
         db.session.delete(ev)
         db.session.commit()
@@ -1013,13 +1223,50 @@ def admin_podai_waitlist():
 @auth.route("/auth/tickets")
 @admin_required
 def admin_tickets():
-    from .models import TicketBooking, Event
+    from .models import TicketBooking, TicketMeta, Event
 
     bookings = TicketBooking.query.order_by(TicketBooking.date_booked.desc()).all()
     events_map = {ev.id: ev.title for ev in Event.query.all()}
+    meta_map = {m.booking_id: m for m in TicketMeta.query.all()}
     return render_template(
-        "main.tickets.html", user=current_user, bookings=bookings, events_map=events_map
+        "main.tickets.html",
+        user=current_user,
+        bookings=bookings,
+        events_map=events_map,
+        meta_map=meta_map,
     )
+
+
+@auth.route("/auth/tickets/status/<int:id>", methods=["POST"])
+@admin_required
+def update_ticket_status(id):
+    from .models import TicketBooking
+
+    booking = TicketBooking.query.get(id)
+    if not booking:
+        flash("Ticket booking not found.", "error")
+        return redirect("/auth/tickets")
+
+    new_status = (request.form.get("status") or "Confirmed").strip()
+    if new_status in {"Confirmed", "Pending Verification", "Reserved", "Cancelled"}:
+        booking.status = new_status
+        db.session.commit()
+        flash(f"Ticket {booking.ticket_code} marked as {new_status}.", "success")
+    return redirect("/auth/tickets")
+
+
+@auth.route("/auth/tickets/delete/<int:id>", methods=["POST"])
+@admin_required
+def delete_ticket_booking(id):
+    from .models import TicketBooking, TicketMeta
+
+    booking = TicketBooking.query.get(id)
+    if booking:
+        TicketMeta.query.filter_by(booking_id=booking.id).delete()
+        db.session.delete(booking)
+        db.session.commit()
+        flash("Ticket booking deleted.", "success")
+    return redirect("/auth/tickets")
 
 
 @auth.route("/auth/inquiries")

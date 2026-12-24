@@ -5,6 +5,32 @@
 document.addEventListener("DOMContentLoaded", () => {
   const body = document.body;
 
+  // ---------- Top Notifications Ticker Bar (Fixed, Click-Through) ----------
+  const topTicker = document.getElementById("pmTopTicker");
+  const tickerItems = Array.from(document.querySelectorAll("[data-ticker-item]"));
+  const tickerPrev = document.getElementById("pmTickerPrev");
+  const tickerNext = document.getElementById("pmTickerNext");
+  if (topTicker && tickerItems.length) {
+    let tIdx = 0;
+    const showTickerItem = (idx) => {
+      tIdx = ((idx % tickerItems.length) + tickerItems.length) % tickerItems.length;
+      tickerItems.forEach((el, i) => el.classList.toggle("is-active", i === tIdx));
+    };
+    let tTimer = setInterval(() => showTickerItem(tIdx + 1), 5000);
+    const resetTickerTimer = () => {
+      clearInterval(tTimer);
+      tTimer = setInterval(() => showTickerItem(tIdx + 1), 5000);
+    };
+    tickerPrev?.addEventListener("click", () => {
+      showTickerItem(tIdx - 1);
+      resetTickerTimer();
+    });
+    tickerNext?.addEventListener("click", () => {
+      showTickerItem(tIdx + 1);
+      resetTickerTimer();
+    });
+  }
+
   // ---------- Strictly Categorized Flyout Curtains ----------
   const flyout = document.getElementById("pmFlyout");
   const flyoutBackdrop = document.getElementById("pmFlyoutBackdrop");

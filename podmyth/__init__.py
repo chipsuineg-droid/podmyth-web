@@ -91,11 +91,14 @@ def create_app():
         except Exception:
             next_featured_event = None
 
+        from .views import get_top_announcements
+
         return {
             "cart_items": cart_items,
             "cart_total": cart_total,
             "cart_count": cart_count,
             "next_featured_event": next_featured_event,
+            "top_announcements": get_top_announcements(),
         }
 
     return app
@@ -108,6 +111,7 @@ def CreateDB(app):
 
     with app.app_context():
         db.create_all()
+        _ensure_ticket_meta_columns(db)
         if not db_existed:
             createAdminDefaultAccount(db)
         seed_initial_events(db)
@@ -406,6 +410,22 @@ def seed_tanc_catalog(db):
 
     if changed:
         db.session.commit()
+
+
+def _ensure_ticket_meta_columns(db):
+    """Safely add payment_ref and pop_image columns to ticket_meta if upgrading an existing DB."""
+    from sqlalchemy import text
+
+    try:
+        rows = db.session.execute(text("PRAGMA table_info(ticket_meta)")).fetchall()
+        cols = {row[1] for row in rows}
+        if "payment_ref" not in cols:
+            db.session.execute(text("ALTER TABLE ticket_meta ADD COLUMN payment_ref VARCHAR(120)"))
+        if "pop_image" not in cols:
+            db.session.execute(text("ALTER TABLE ticket_meta ADD COLUMN pop_image VARCHAR(240)"))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
 
 def createAdminDefaultAccount(db):

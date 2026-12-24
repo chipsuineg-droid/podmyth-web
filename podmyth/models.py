@@ -239,4 +239,6 @@ class TicketMeta(db.Model):
     payment_method = db.Column(db.String(60), nullable=False, default="EcoCash")
     promo_code = db.Column(db.String(40), nullable=True)
     discount_amount = db.Column(db.Float, nullable=False, default=0.0)
+    payment_ref = db.Column(db.String(120), nullable=True)
+    pop_image = db.Column(db.String(240), nullable=True)
 

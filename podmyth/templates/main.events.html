@@ -1,78 +1,204 @@
 {% extends "admin.base.html" %}
-{% block title %}PodEvents Management{% endblock %}
+{% block title %}PodEvents Manager Dashboard{% endblock %}
 {% block page_name %}{{ user.username }}{% endblock %}
 {% block activepage %}/PodEvents{% endblock %}
 
 {% block page %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
-<div class="container" style="padding: 20px;">
-  <h2>PodEvents Management</h2>
+<div class="container" style="padding: 24px; max-width: 1200px; margin: 0 auto;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+    <div>
+      <h2 style="margin:0; font-weight:700;">PodEvents Manager Dashboard</h2>
+      <p style="margin:4px 0 0; color:#6e6e73; font-size:14px;">Create, edit, or delete events, update ticket prices and photos, configure your EcoCash merchant code, and import Google Form responses.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="/auth/tickets" style="padding:10px 16px; background:#1d1d1f; color:#fff; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">Ticket Bookings &amp; POP Verification</a>
+      <a href="/podevents" target="_blank" style="padding:10px 16px; background:#f5f5f7; color:#1d1d1f; border:1px solid #d2d2d7; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">View Public PodEvents &rsaquo;</a>
+    </div>
+  </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       {% for category, message in messages %}
-        <div style="padding: 10px; margin: 10px 0; border-radius: 6px; color: white; background-color: {% if category == 'success' %}#28a745{% else %}#dc3545{% endif %};">
+        <div style="padding: 12px 16px; margin: 12px 0; border-radius: 8px; color: white; font-size:14px; background-color: {% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
           {{ message }}
         </div>
       {% endfor %}
     {% endif %}
   {% endwith %}
 
-  <div style="background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-    <h4>Create New Event</h4>
-    <form action="/auth/events" method="POST" style="display: grid; gap: 10px; max-width: 640px;">
-      <input type="text" name="title" placeholder="Event Title" required style="padding: 8px;" />
-      <input type="text" name="subtitle" placeholder="Short Subtitle" style="padding: 8px;" />
-      <select name="category" style="padding: 8px;">
-        <option value="Hackathon">Hackathon</option>
-        <option value="Summit">Summit</option>
-        <option value="Live Recording">Live Recording</option>
-        <option value="Outreach">Outreach</option>
+  <!-- EcoCash Merchant Settings & Summary -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:24px;">
+    <div style="background:#fff; padding:20px; border-radius:14px; border:1px solid #e5e5ea;">
+      <h4 style="margin:0 0 10px; font-size:15px;">EcoCash Merchant Settings</h4>
+      <form action="/auth/events/merchant" method="POST" style="display:grid; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div>
+            <label style="display:block; font-size:12px; color:#6e6e73; margin-bottom:4px;">Merchant Code</label>
+            <input type="text" name="merchant_code" value="{{ merchant_settings.merchant_code }}" required style="width:100%; padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:#6e6e73; margin-bottom:4px;">Merchant Name</label>
+            <input type="text" name="merchant_name" value="{{ merchant_settings.merchant_name }}" required style="width:100%; padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px;" />
+          </div>
+        </div>
+        <button type="submit" style="padding:9px 14px; background:#0071e3; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px;">Save Merchant Code</button>
+      </form>
+    </div>
+
+    <div style="background:#fff; padding:20px; border-radius:14px; border:1px solid #e5e5ea;">
+      <h4 style="margin:0 0 10px; font-size:15px;">Import Google Forms CSV</h4>
+      <p style="margin:0 0 10px; font-size:12.5px; color:#6e6e73;">Export your Google Form responses as CSV (with Name, Email, Phone columns) and select the target event below to generate official ticket passes.</p>
+      {% if events %}
+      <form id="csvImportForm" action="/auth/events/import-csv/{{ events[0].id }}" method="POST" enctype="multipart/form-data" style="display:grid; gap:8px;">
+        <select onchange="document.getElementById('csvImportForm').action='/auth/events/import-csv/' + this.value" style="padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px;">
+          {% for ev in events %}
+            <option value="{{ ev.id }}">{{ ev.title }} ({{ ev.event_date }})</option>
+          {% endfor %}
+        </select>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="file" name="csv_file" accept=".csv" required style="flex:1; font-size:12px;" />
+          <button type="submit" style="padding:9px 14px; background:#1d1d1f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px;">Import CSV</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Top Notifications Bar Announcements Manager -->
+  <div style="background:#fff; padding:20px; border-radius:14px; margin-bottom:24px; border:1px solid #e5e5ea;">
+    <h4 style="margin:0 0 10px; font-size:15px;">Top Notifications Bar Announcements</h4>
+    <form action="/auth/announcements/add" method="POST" style="display:grid; grid-template-columns: 140px 1fr 220px auto; gap:10px; margin-bottom:14px;">
+      <input type="text" name="badge" placeholder="Label (optional)" style="padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px;" />
+      <input type="text" name="text" placeholder="Announcement message (e.g. 10% off scrubs with STUDENT10) *" required style="padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px;" />
+      <input type="text" name="href" placeholder="Link URL (e.g. /podevents)" value="/podevents" required style="padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px;" />
+      <button type="submit" style="padding:8px 16px; background:#0071e3; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px;">Add Highlight</button>
+    </form>
+    <div style="display:grid; gap:8px;">
+      {% for ann in announcements %}
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 12px; background:#f5f5f7; border-radius:8px; font-size:13px;">
+        <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          {% if ann.badge %}<span style="background:#e11d48; color:#fff; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; margin-right:6px;">{{ ann.badge }}</span>{% endif %}
+          <strong>{{ ann.text }}</strong>
+          <span style="color:#6e6e73; margin-left:6px;">&rarr; <code>{{ ann.href }}</code></span>
+        </div>
+        <form action="/auth/announcements/delete/{{ loop.index0 }}" method="POST" style="margin:0;">
+          <button type="submit" style="padding:4px 10px; background:#fff0f0; color:#c80000; border:1px solid #f5c2c7; border-radius:6px; cursor:pointer; font-size:12px;">Remove</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Create New Event -->
+  <div style="background: #fff; padding: 22px; border-radius: 14px; margin-bottom: 24px; border:1px solid #e5e5ea;">
+    <h4 style="margin:0 0 14px;">Create New Event</h4>
+    <form action="/auth/events" method="POST" enctype="multipart/form-data" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+      <input type="text" name="title" placeholder="Event Title *" required style="padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;" />
+      <input type="text" name="subtitle" placeholder="Short Subtitle" style="padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;" />
+      <select name="category" style="padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;">
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
       </select>
-      <input type="text" name="event_date" placeholder="Date (e.g. August 14-16, 2026)" required style="padding: 8px;" />
-      <input type="text" name="location" placeholder="Location (e.g. Harare & Livestream)" required style="padding: 8px;" />
-      <input type="text" name="price" placeholder="Price (e.g. Free or $5)" value="Free" style="padding: 8px;" />
-      <select name="image" style="padding: 8px;">
-        <option value="contactTeam.jpg">Studio / Team Banner</option>
-        <option value="tech.avif">Tech / Hackathon Banner</option>
-        <option value="team.jpg">Summit / Crowd Banner</option>
-        <option value="health.jpg">Health Outreach Banner</option>
+      <input type="text" name="event_date" placeholder="Date &amp; Time (e.g. Jan 16, 2027 · 10:00 AM) *" required style="padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;" />
+      <input type="text" name="location" placeholder="Venue / Location *" required style="padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;" />
+      <input type="text" name="price" placeholder="Ticket Price (e.g. Free or $10)" value="Free" style="padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;" />
+      <select name="status" style="padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;">
+        <option value="Upcoming">Upcoming</option>
+        <option value="Registration Open">Registration Open</option>
+        <option value="Sold Out">Sold Out</option>
+        <option value="Completed">Completed</option>
       </select>
-      <textarea name="description" rows="3" placeholder="Event description..." required style="padding: 8px;"></textarea>
-      <label style="display: flex; align-items: center; gap: 8px;">
-        <input type="checkbox" name="is_featured" value="1" />
-        Feature as primary announcement event
-      </label>
-      <button type="submit" style="padding: 10px 18px; background: #0071e3; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Create Event</button>
+      <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.avif" style="padding: 6px; border:1px solid #d2d2d7; border-radius:8px; font-size:12px;" />
+      <textarea name="description" rows="2" placeholder="Event description... *" required style="grid-column: 1 / -1; padding: 9px 12px; border:1px solid #d2d2d7; border-radius:8px;"></textarea>
+      <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <label style="display: flex; align-items: center; gap: 8px; font-size:13px;">
+          <input type="checkbox" name="is_featured" value="1" />
+          Feature as primary announcement event
+        </label>
+        <button type="submit" style="padding: 10px 20px; background: #0071e3; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight:600;">Create Event</button>
+      </div>
     </form>
   </div>
 
-  <div class="table container">
-    <table id="Books">
-      <caption>All PodEvents</caption>
-      <tr>
-        <th>Title</th>
-        <th>Category</th>
-        <th>Date</th>
-        <th>Location</th>
-        <th>RSVPs</th>
-        <th>Featured</th>
-        <th>Action</th>
-      </tr>
-      {% for ev in events %}
-      <tr>
-        <td>{{ ev.title }}</td>
-        <td>{{ ev.category }}</td>
-        <td>{{ ev.event_date }}</td>
-        <td>{{ ev.location }}</td>
-        <td>{{ reg_counts.get(ev.id, 0) }}</td>
-        <td>{{ "Yes" if ev.is_featured else "No" }}</td>
-        <td>
-          <a href="/auth/events/delete/{{ ev.id }}" style="color: #c80000; font-weight: bold;">Delete</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </table>
+  <!-- Events Management List (With Inline Edit) -->
+  <div style="display:grid; gap:16px;">
+    {% for ev in events %}
+    <div style="background:#fff; border:1px solid #e5e5ea; border-radius:14px; padding:18px;">
+      <form action="/auth/events/edit/{{ ev.id }}" method="POST" enctype="multipart/form-data">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #f0f0f5;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img src="{{ ev.image if ev.image.startswith('/') or ev.image.startswith('http') else url_for('static', filename=ev.image if '/' in ev.image else 'img/' + ev.image) }}" alt="{{ ev.title }}" onerror="this.src='/static/img/team.jpg'" style="width:56px; height:56px; border-radius:10px; object-fit:cover;" />
+            <div>
+              <strong style="font-size:16px;">{{ ev.title }}</strong>
+              <div style="font-size:12.5px; color:#6e6e73;">
+                ID #{{ ev.id }} &middot; {{ ticket_counts.get(ev.id, 0) }} Ticket(s) &middot; {{ reg_counts.get(ev.id, 0) }} RSVP(s)
+                {% if ev.is_featured %} &middot; <span style="color:#0071e3; font-weight:600;">Featured</span>{% endif %}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="submit" style="padding:8px 14px; background:#0071e3; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600;">Save Changes</button>
+            <a href="/auth/events/delete/{{ ev.id }}" onclick="return confirm('Delete {{ ev.title }} and all its tickets?');" style="padding:8px 14px; background:#fff0f0; color:#c80000; border:1px solid #f5c2c7; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">Delete</a>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Title</label>
+            <input type="text" name="title" value="{{ ev.title }}" required style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Subtitle</label>
+            <input type="text" name="subtitle" value="{{ ev.subtitle or '' }}" style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Category</label>
+            <select name="category" style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;">
+              {% for cat in categories %}
+                <option value="{{ cat }}" {% if ev.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Date &amp; Time</label>
+            <input type="text" name="event_date" value="{{ ev.event_date }}" required style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Location / Venue</label>
+            <input type="text" name="location" value="{{ ev.location }}" required style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Ticket Price</label>
+            <input type="text" name="price" value="{{ ev.price }}" required style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Status</label>
+            <select name="status" style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;">
+              {% for st in ['Upcoming', 'Registration Open', 'Sold Out', 'Completed'] %}
+                <option value="{{ st }}" {% if ev.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Upload New Photo (Optional)</label>
+            <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.avif" style="width:100%; padding:5px; border:1px solid #d2d2d7; border-radius:6px; font-size:12px;" />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label style="display:block; font-size:11.5px; color:#6e6e73; margin-bottom:3px;">Description</label>
+            <textarea name="description" rows="2" required style="width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:6px; font-size:13px;">{{ ev.description }}</textarea>
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; gap:16px; align-items:center;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:12.5px;">
+              <input type="checkbox" name="is_featured" value="1" {% if ev.is_featured %}checked{% endif %} />
+              Featured Event
+            </label>
+            <span style="font-size:12px; color:#6e6e73;">Current image: <code>{{ ev.image }}</code></span>
+          </div>
+        </div>
+      </form>
+    </div>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

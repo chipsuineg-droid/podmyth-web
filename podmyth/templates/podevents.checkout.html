@@ -29,6 +29,7 @@
         <form id="pmTicketCheckoutForm"
               action="/podevents/book/{{ event.id }}"
               method="POST"
+              enctype="multipart/form-data"
               data-base-price="{{ base_price }}">
 
           <div class="pm-grid-2">
@@ -83,6 +84,27 @@
                 <span class="pm-choice-indicator" style="font-size:12px; font-weight:600; color:var(--accent-blue);">{% if loop.first %}Selected{% endif %}</span>
               </button>
               {% endfor %}
+            </div>
+
+            <!-- EcoCash Merchant Pay & Proof of Payment Upload -->
+            <div id="pmPopBox" style="margin-top:16px; padding:18px 20px; border-radius:14px; background:#f5f5f7; border:1px solid var(--border-subtle);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <strong style="font-size:14px; color:#1d1d1f;">Merchant Pay &amp; Proof of Payment</strong>
+                <span style="font-size:12px; font-weight:600; color:#0071e3;">Merchant Code: {{ merchant_settings.merchant_code }}</span>
+              </div>
+              <p style="margin:0 0 14px; font-size:13px; color:#6e6e73; line-height:1.5;">
+                Pay to <strong>{{ merchant_settings.merchant_name }}</strong> (Merchant Code: <strong>{{ merchant_settings.merchant_code }}</strong>) by dialing <code>*153*2*2*{{ merchant_settings.merchant_code }}*AMOUNT#</code> or via EcoCash Pay Merchant, then enter your transaction reference and upload your Proof of Payment screenshot below.
+              </p>
+              <div class="pm-grid-2" style="gap:12px;">
+                <div class="pm-form-group" style="margin-bottom:0;">
+                  <label for="chkPayRef">EcoCash / Payment Reference</label>
+                  <input id="chkPayRef" type="text" name="payment_ref" class="pm-input" placeholder="e.g. MP261223.1402..." />
+                </div>
+                <div class="pm-form-group" style="margin-bottom:0;">
+                  <label for="chkPopFile">Upload Proof of Payment (Image or PDF)</label>
+                  <input id="chkPopFile" type="file" name="pop_file" class="pm-input" accept=".png,.jpg,.jpeg,.webp,.pdf" style="padding:8px 10px; background:#ffffff;" />
+                </div>
+              </div>
             </div>
           </div>
 

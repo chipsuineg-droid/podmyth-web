@@ -1,40 +1,82 @@
 {% extends "admin.base.html" %}
-{% block title %}Event Ticket Bookings{% endblock %}
+{% block title %}Event Ticket Bookings &amp; Proof of Payment{% endblock %}
 {% block page_name %}{{ user.username }}{% endblock %}
 {% block activepage %}/Tickets{% endblock %}
 
 {% block page %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
-<div class="container" style="padding: 20px;">
-  <h2>Online Event Ticket Bookings ({{ bookings|length }})</h2>
+<div class="container" style="padding: 24px; max-width: 1240px; margin: 0 auto;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+    <div>
+      <h2 style="margin:0;">Online Event Ticket Bookings ({{ bookings|length }})</h2>
+      <p style="margin:4px 0 0; color:#6e6e73; font-size:14px;">Review EcoCash references and Proof of Payment uploads, and approve passes in one click.</p>
+    </div>
+    <a href="/auth/events" style="padding:9px 16px; background:#0071e3; color:#fff; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">&lsaquo; Manage PodEvents</a>
+  </div>
 
-  <div class="table container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div style="padding: 10px 14px; margin: 10px 0; border-radius: 6px; color: white; background-color: {% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="table container" style="overflow-x:auto;">
     <table id="Books">
-      <caption>Ticket Bookings</caption>
+      <caption>Ticket Bookings &amp; POP Verification</caption>
       <tr>
         <th>Ticket Code</th>
         <th>Event</th>
         <th>Attendee</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Tier</th>
-        <th>Qty</th>
+        <th>Contact</th>
+        <th>Tier &amp; Qty</th>
         <th>Total</th>
+        <th>Payment &amp; Ref</th>
+        <th>Proof of Payment</th>
         <th>Status</th>
-        <th>Booked</th>
+        <th>Actions</th>
       </tr>
       {% for b in bookings %}
+      {% set m = meta_map.get(b.id) %}
       <tr>
-        <td><strong>{{ b.ticket_code }}</strong></td>
+        <td><a href="/podevents/ticket/{{ b.ticket_code }}" target="_blank"><strong>{{ b.ticket_code }}</strong></a></td>
         <td>{{ events_map.get(b.event_id, 'Event #' ~ b.event_id) }}</td>
         <td>{{ b.full_name }}</td>
-        <td>{{ b.email }}</td>
-        <td>{{ b.phone }}</td>
-        <td>{{ b.tier }}</td>
-        <td>{{ b.quantity }}</td>
-        <td>${{ "%.2f"|format(b.total_price) }}</td>
-        <td>{{ b.status }}</td>
-        <td>{{ b.date_booked }}</td>
+        <td>{{ b.phone }}<br><small style="color:#6e6e73;">{{ b.email }}</small></td>
+        <td>{{ b.tier }} &times; {{ b.quantity }}</td>
+        <td>{% if b.total_price == 0 %}Free{% else %}${{ "%.2f"|format(b.total_price) }}{% endif %}</td>
+        <td>
+          <strong>{{ m.payment_method if m else 'EcoCash' }}</strong>
+          {% if m and m.payment_ref %}<br><small>Ref: {{ m.payment_ref }}</small>{% endif %}
+        </td>
+        <td>
+          {% if m and m.pop_image %}
+            <a href="{{ url_for('static', filename=m.pop_image) }}" target="_blank" style="color:#0071e3; font-weight:600;">View POP &rsaquo;</a>
+          {% else %}
+            <span style="color:#8e8e93;">None</span>
+          {% endif %}
+        </td>
+        <td>
+          <span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; background:{% if b.status == 'Confirmed' %}#e6f4ea; color:#137333{% elif b.status == 'Pending Verification' %}#fef7e0; color:#b06000{% else %}#f1f3f4; color:#3c4043{% endif %};">
+            {{ b.status }}
+          </span>
+        </td>
+        <td>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            {% if b.status != 'Confirmed' %}
+              <form action="/auth/tickets/status/{{ b.id }}" method="POST" style="margin:0;">
+                <input type="hidden" name="status" value="Confirmed" />
+                <button type="submit" style="padding:5px 10px; background:#198754; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px;">Approve</button>
+              </form>
+            {% endif %}
+            <form action="/auth/tickets/delete/{{ b.id }}" method="POST" style="margin:0;" onsubmit="return confirm('Delete ticket {{ b.ticket_code }}?');">
+              <button type="submit" style="padding:5px 10px; background:#fff0f0; color:#c80000; border:1px solid #f5c2c7; border-radius:6px; cursor:pointer; font-size:12px;">Delete</button>
+            </form>
+          </div>
+        </td>
       </tr>
       {% endfor %}
     </table>
