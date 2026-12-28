@@ -65,6 +65,81 @@ def create_app():
     app.jinja_env.filters["episode_thumb"] = episode_thumb_src
     app.jinja_env.filters["event_img"] = event_img_src
 
+    def article_img_src(img_value):
+        if not img_value:
+            return "/static/img/health.jpg"
+        val = str(img_value).strip().replace("\\", "/")
+        if val.startswith("http://") or val.startswith("https://") or val.startswith("/static/"):
+            return val
+        candidates = [
+            f"thumbnails/articles/{val}",
+            f"thumbnails/{val}",
+            f"articles/{val}",
+            f"uploads/{val}",
+            f"img/{val}",
+            val,
+        ]
+        for rel in candidates:
+            full = path.join(app.root_path, "static", rel)
+            if path.isfile(full):
+                return f"/static/{rel}"
+        return "/static/img/health.jpg"
+
+    def article_excerpt_text(content_value, max_words=28):
+        import html as _html
+        import re as _re
+
+        if not content_value:
+            return ""
+        txt = str(content_value)
+        txt = _re.sub(r"Here is the text styled as an HTML blog post[^.]*\.", " ", txt, flags=_re.IGNORECASE)
+        txt = _re.sub(r"```[a-zA-Z]*", "", txt)
+        txt = _re.sub(r"<head[\s\S]*?</head>", " ", txt, flags=_re.IGNORECASE)
+        txt = _re.sub(r"<style[\s\S]*?</style>", " ", txt, flags=_re.IGNORECASE)
+        txt = _re.sub(r"<script[\s\S]*?</script>", " ", txt, flags=_re.IGNORECASE)
+        txt = _re.sub(r"/\*[\s\S]*?\*/", " ", txt)
+        txt = _re.sub(r"<[^>]+>", " ", txt)
+        txt = _html.unescape(txt)
+        # Also strip bare CSS blocks saved without <style> tags
+        txt = _re.sub(
+            r"(?:body|html|h[1-6]|p|ul|ol|li|a|img|div|span|section|article|header|footer|blockquote|\.[a-zA-Z0-9_-]+|#[a-zA-Z0-9_-]+|@media|\*)(?:[\s,.:>+~*a-zA-Z0-9_-]*)\{[^{}]*\}",
+            " ",
+            txt,
+            flags=_re.IGNORECASE,
+        )
+        txt = _re.sub(r"[#*_`]{1,}", "", txt)
+        txt = _re.sub(r"\s+", " ", txt).strip()
+        words = txt.split()
+        if len(words) > max_words:
+            return " ".join(words[:max_words]) + "..."
+        return txt
+
+    def article_clean_body_html(content_value):
+        import re as _re
+
+        if not content_value:
+            return ""
+        txt = str(content_value)
+        txt = _re.sub(r"```[a-zA-Z]*", "", txt)
+        txt = _re.sub(r"<head[\s\S]*?</head>", "", txt, flags=_re.IGNORECASE)
+        txt = _re.sub(r"<style[\s\S]*?</style>", "", txt, flags=_re.IGNORECASE)
+        txt = _re.sub(r"<script[\s\S]*?</script>", "", txt, flags=_re.IGNORECASE)
+        m = _re.search(r"<body[^>]*>([\s\S]*?)</body>", txt, flags=_re.IGNORECASE)
+        if m:
+            txt = m.group(1)
+        txt = _re.sub(r"</?(?:!DOCTYPE|html|body)[^>]*>", "", txt, flags=_re.IGNORECASE)
+        txt = _re.sub(
+            r"(?:^|\n)\s*(?:body|html|h[1-6]|p|ul|ol|li|a|img|div|span|section|article|header|footer|blockquote|\.[a-zA-Z0-9_-]+|#[a-zA-Z0-9_-]+|@media|\*)(?:[\s,.:>+~*a-zA-Z0-9_-]*)\{[^{}]*\}",
+            "",
+            txt,
+            flags=_re.IGNORECASE,
+        )
+        return txt.strip()
+
+    app.jinja_env.filters["article_img"] = article_img_src
+    app.jinja_env.filters["article_excerpt"] = article_excerpt_text
+    app.jinja_env.filters["article_clean_body"] = article_clean_body_html
+
     @login_manager.user_loader
     def load_user(id):
         return Account.query.get(int(id))
@@ -112,6 +187,7 @@ def CreateDB(app):
     with app.app_context():
         db.create_all()
         _ensure_ticket_meta_columns(db)
+        _ensure_article_columns(db)
         if not db_existed:
             createAdminDefaultAccount(db)
         seed_initial_events(db)
@@ -410,6 +486,20 @@ def seed_tanc_catalog(db):
 
     if changed:
         db.session.commit()
+
+
+def _ensure_article_columns(db):
+    """Safely add author_name column to articles if upgrading an existing DB."""
+    from sqlalchemy import text
+
+    try:
+        rows = db.session.execute(text("PRAGMA table_info(articles)")).fetchall()
+        cols = {row[1] for row in rows}
+        if "author_name" not in cols:
+            db.session.execute(text("ALTER TABLE articles ADD COLUMN author_name VARCHAR(120)"))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
 
 def _ensure_ticket_meta_columns(db):

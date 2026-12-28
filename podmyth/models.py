@@ -115,6 +115,7 @@ class Article(db.Model):
         content = db.Column(db.Text, nullable=False)
         category = db.Column(db.String(150), nullable=False)
         author_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
+        author_name = db.Column(db.String(120), nullable=True)
         date_published = db.Column(db.DateTime, default=db.func.now())
         is_published = db.Column(db.Boolean, default=False)
         image = db.Column(db.String(150), default="default.png")

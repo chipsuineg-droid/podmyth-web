@@ -2,9 +2,9 @@
 {% block title %}{{ category }} | PodArticles{% endblock %}
 
 {% block page %}
-<section class="pm-store-header" style="padding-bottom:24px;">
+<section class="pm-store-header" style="padding:36px 0 24px; background:#ffffff; border-bottom:1px solid var(--hairline);">
   <div class="pm-container--wide">
-    <div style="margin-bottom:14px;">
+    <div style="margin-bottom:12px;">
       <a href="/podarticles" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Back to PodArticles Newsroom</a>
     </div>
     <div class="pm-toolbar" style="margin-bottom:0;">
@@ -17,22 +17,23 @@
   </div>
 </section>
 
-<section style="padding: 12px 0 76px;">
+<section style="padding: 32px 0 76px; background:#f5f5f7;">
   <div class="pm-container--wide">
     {% if articles %}
       <div class="pm-grid-2">
         {% for article in articles %}
         <a href="/podarticles/{{ article.category }}/{{ article.id }}" class="pm-card pm-reveal">
-          <div class="pm-card__media">
-            <img src="{{ url_for('static', filename='thumbnails/articles/' + article.image) }}" alt="{{ article.title }}" />
+          <div class="pm-card__media" style="aspect-ratio:16/10;">
+            <img src="{{ article.image | article_img }}" alt="{{ article.title }}" onerror="this.src='/static/img/health.jpg'" />
           </div>
           <div class="pm-card__body">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span class="pm-eyebrow" style="margin:0;">{{ article.category }}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="pm-newsroom-badge">{{ article.category }}</span>
               <span style="font-size:12px; color:var(--ink-secondary);">{{ article.date }}</span>
             </div>
             <h2 class="pm-card__title">{{ article.title }}</h2>
-            <p class="pm-card__text">{{ article.content | striptags }}...</p>
+            <div style="font-size:12.5px; color:#6e6e73; margin:2px 0 8px;">Written by <strong style="color:#1d1d1f;">{{ article.author_name or 'PodMyth Editorial' }}</strong></div>
+            <p class="pm-card__text">{{ article.content | article_excerpt(26) }}</p>
             <div class="pm-card__meta">
               <span class="pm-link-arrow">Read More &rsaquo;</span>
             </div>

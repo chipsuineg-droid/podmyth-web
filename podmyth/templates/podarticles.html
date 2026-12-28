@@ -1,13 +1,16 @@
 {% extends "base.html" %}
-{% block title %}PodArticles | PodMyth{% endblock %}
+{% block title %}PodArticles | Clinical Newsroom &amp; Medical Insights | PodMyth{% endblock %}
 
 {% block page %}
-<section class="pm-store-header" style="padding-bottom:24px;">
+<section class="pm-store-header" style="padding:40px 0 28px; background:#ffffff; border-bottom:1px solid var(--hairline);">
   <div class="pm-container--wide">
     <div class="pm-toolbar" style="margin-bottom:18px;">
-      <h1 class="pm-store-header__title">
-        PodArticles. <span>Newsroom and medical insights.</span>
-      </h1>
+      <div>
+        <span class="pm-eyebrow" style="margin-bottom:4px;">PodArticles Newsroom</span>
+        <h1 class="pm-store-header__title" style="margin:0;">
+          Clinical Stories. <span>Evidence, health tech, and medical culture.</span>
+        </h1>
+      </div>
       <form action="/podarticles/find/article" method="POST" class="pm-search-inline">
         <input type="text" name="search" placeholder="Search articles..." required />
         <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Search</button>
@@ -15,6 +18,7 @@
     </div>
 
     <div class="pm-pill-group">
+      <a href="/podarticles" class="pm-filter-pill is-active">All Topics</a>
       <a href="/podarticles/TECH" class="pm-filter-pill">TECH</a>
       <a href="/podarticles/HEALTH" class="pm-filter-pill">HEALTH</a>
       <a href="/podarticles/BLOG" class="pm-filter-pill">BLOG</a>
@@ -24,17 +28,39 @@
   </div>
 </section>
 
-<!-- Featured Story Behind PodMyth -->
-<section style="padding: 12px 0 40px;">
+<!-- Featured Lead Story -->
+<section style="padding: 32px 0 24px; background:#f5f5f7;">
   <div class="pm-container--wide">
-    <a href="/ourstory" class="pm-card pm-reveal" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));">
-      <div class="pm-card__media" style="aspect-ratio:auto; min-height:280px;">
+    {% if recent_articles %}
+    {% set lead = recent_articles[0] %}
+    <a href="/podarticles/{{ lead.category }}/{{ lead.id }}" class="pm-card pm-newsroom-lead pm-reveal">
+      <div class="pm-newsroom-lead__media">
+        <img src="{{ lead.image | article_img }}" alt="{{ lead.title }}" onerror="this.src='/static/img/health.jpg'" />
+      </div>
+      <div class="pm-newsroom-lead__body">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <span class="pm-newsroom-badge">{{ lead.category }}</span>
+          <span style="font-size:12.5px; color:var(--ink-secondary);">{{ lead.date }}</span>
+        </div>
+        <h2 style="margin:0 0 12px; font-size:clamp(1.6rem, 3vw, 2.25rem); font-weight:700; letter-spacing:-0.03em; line-height:1.15; color:#1d1d1f;">{{ lead.title }}</h2>
+        <div style="font-size:13px; color:#6e6e73; margin-bottom:10px;">Written by <strong style="color:#1d1d1f;">{{ lead.author_name or 'PodMyth Editorial' }}</strong></div>
+        <p class="pm-card__text" style="font-size:15.5px; line-height:1.55;">
+          {{ lead.content | article_excerpt(34) }}
+        </p>
+        <div class="pm-card__meta" style="margin-top:20px; padding-top:0;">
+          <span class="pm-link-arrow">Read Full Story &rsaquo;</span>
+        </div>
+      </div>
+    </a>
+    {% else %}
+    <a href="/ourstory" class="pm-card pm-newsroom-lead pm-reveal">
+      <div class="pm-newsroom-lead__media">
         <img src="{{ url_for('static', filename='img/contactTeam.jpg') }}" alt="Story Behind PodMyth" />
       </div>
-      <div class="pm-card__body" style="padding:36px; justify-content:center;">
-        <span class="pm-eyebrow">Featured Story</span>
-        <h2 style="margin:6px 0 10px; font-size:clamp(1.6rem, 3vw, 2.2rem); font-weight:600; letter-spacing:-0.025em;">The Story Behind PodMyth</h2>
-        <p class="pm-card__text" style="font-size:16px;">
+      <div class="pm-newsroom-lead__body">
+        <span class="pm-newsroom-badge">Featured Story</span>
+        <h2 style="margin:10px 0 12px; font-size:clamp(1.6rem, 3vw, 2.25rem); font-weight:700; letter-spacing:-0.03em; line-height:1.15;">The Story Behind PodMyth</h2>
+        <p class="pm-card__text" style="font-size:15.5px; line-height:1.55;">
           How medical students at the University of Zimbabwe built a platform reaching 10,000+ people across media, events, and technology.
         </p>
         <div class="pm-card__meta" style="margin-top:20px; padding-top:0;">
@@ -42,27 +68,29 @@
         </div>
       </div>
     </a>
+    {% endif %}
   </div>
 </section>
 
 <!-- Latest Published Articles -->
 {% if recent_articles %}
-<section style="padding: 12px 0 44px;">
+<section style="padding: 16px 0 44px; background:#f5f5f7;">
   <div class="pm-container--wide">
     <h2 class="pm-shelf-heading">Latest Stories. <span>From the editorial desk.</span></h2>
     <div class="pm-grid-2">
       {% for article in recent_articles %}
       <a href="/podarticles/{{ article.category }}/{{ article.id }}" class="pm-card pm-reveal">
-        <div class="pm-card__media">
-          <img src="{{ url_for('static', filename='thumbnails/articles/' + article.image) }}" alt="{{ article.title }}" />
+        <div class="pm-card__media" style="aspect-ratio:16/10;">
+          <img src="{{ article.image | article_img }}" alt="{{ article.title }}" onerror="this.src='/static/img/health.jpg'" />
         </div>
         <div class="pm-card__body">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span class="pm-eyebrow" style="margin:0;">{{ article.category }}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="pm-newsroom-badge">{{ article.category }}</span>
             <span style="font-size:12px; color:var(--ink-secondary);">{{ article.date }}</span>
           </div>
           <h3 class="pm-card__title">{{ article.title }}</h3>
-          <p class="pm-card__text">{{ article.content | striptags }}</p>
+          <div style="font-size:12.5px; color:#6e6e73; margin:2px 0 8px;">Written by <strong style="color:#1d1d1f;">{{ article.author_name or 'PodMyth Editorial' }}</strong></div>
+          <p class="pm-card__text">{{ article.content | article_excerpt(26) }}</p>
           <div class="pm-card__meta">
             <span class="pm-link-arrow">Read Article &rsaquo;</span>
           </div>
@@ -75,45 +103,24 @@
 {% endif %}
 
 <!-- Topic Directories -->
-<section style="padding: 12px 0 76px;">
+<section style="padding: 36px 0 76px; background:#ffffff; border-top:1px solid var(--hairline);">
   <div class="pm-container--wide">
     <h2 class="pm-shelf-heading">Browse by Topic. <span>Curated editorial sections.</span></h2>
-    <div class="pm-grid-3">
-      <a href="/podarticles/TECH" class="pm-card pm-reveal">
-        <div class="pm-card__media">
-          <img src="{{ url_for('static', filename='img/tech.avif') }}" alt="Health Tech" />
-        </div>
-        <div class="pm-card__body">
-          <span class="pm-eyebrow">Topic</span>
-          <h3 class="pm-card__title">Health Tech</h3>
-          <p class="pm-card__text">Artificial intelligence, digital diagnostics, and engineering breakthroughs in medicine.</p>
-          <div class="pm-card__meta"><span class="pm-link-arrow">Explore Tech &rsaquo;</span></div>
-        </div>
+    <div class="pm-grid-3" style="gap:14px;">
+      {% for topic, desc in [
+        ('HEALTH', 'Clinical medicine, public health, and evidence-based patient education.'),
+        ('AMR NEWS', 'Antimicrobial resistance updates, stewardship, and hospital briefs.'),
+        ('TECH', 'Digital health tools, diagnostics, and medical software engineering.'),
+        ('LIFE STYLE', 'Medical student life, balance, and clinical rotation reflections.'),
+        ('BLOG', 'Commentary, community outreach stories, and PodMyth updates.')
+      ] %}
+      <a href="/podarticles/{{ topic | urlencode }}" class="pm-card" style="padding:22px; background:#f5f5f7; border:1px solid rgba(0,0,0,0.06);">
+        <span class="pm-eyebrow" style="margin-bottom:4px;">Topic</span>
+        <h3 style="margin:0 0 6px; font-size:17px; font-weight:600; color:#1d1d1f;">{{ topic }}</h3>
+        <p style="margin:0 0 12px; font-size:13.5px; color:#6e6e73; line-height:1.45;">{{ desc }}</p>
+        <span class="pm-link-arrow" style="font-size:13px;">Browse {{ topic }} &rsaquo;</span>
       </a>
-
-      <a href="/podarticles/HEALTH" class="pm-card pm-reveal">
-        <div class="pm-card__media">
-          <img src="{{ url_for('static', filename='img/health.jpg') }}" alt="Health" />
-        </div>
-        <div class="pm-card__body">
-          <span class="pm-eyebrow">Topic</span>
-          <h3 class="pm-card__title">Health &amp; Clinical Care</h3>
-          <p class="pm-card__text">Evidence-based medical articles, clinical briefs, and public health analysis.</p>
-          <div class="pm-card__meta"><span class="pm-link-arrow">Explore Health &rsaquo;</span></div>
-        </div>
-      </a>
-
-      <a href="/podarticles/LIFE%20STYLE" class="pm-card pm-reveal">
-        <div class="pm-card__media">
-          <img src="{{ url_for('static', filename='img/style.jpg') }}" alt="Lifestyle" />
-        </div>
-        <div class="pm-card__body">
-          <span class="pm-eyebrow">Topic</span>
-          <h3 class="pm-card__title">Lifestyle &amp; Student Life</h3>
-          <p class="pm-card__text">Wellness, medical student journeys, mentorship insights, and everyday balance.</p>
-          <div class="pm-card__meta"><span class="pm-link-arrow">Explore Lifestyle &rsaquo;</span></div>
-        </div>
-      </a>
+      {% endfor %}
     </div>
   </div>
 </section>

@@ -1,5 +1,5 @@
 class ArticlePatch:
-    def __init__(self,id, title, content, image, date, category):
+    def __init__(self, id, title, content, image, date, category, author_name=None):
         from datetime import datetime
         self.id = id
         self.image = image
@@ -8,6 +8,7 @@ class ArticlePatch:
         self.date = date
         self.date = self.convert_date()
         self.category = category
+        self.author_name = author_name or "PodMyth Editorial"
     
     def convert_date(self):
         from datetime import datetime

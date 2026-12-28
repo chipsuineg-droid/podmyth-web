@@ -4733,6 +4733,77 @@ button {
   color: #6e6e73;
 }
 
+/* ---------- Apple Newsroom (PodArticles) ---------- */
+.pm-newsroom-lead {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  overflow: hidden;
+}
+
+.pm-newsroom-lead__media {
+  min-height: 320px;
+  background: #e5e5ea;
+  overflow: hidden;
+}
+
+.pm-newsroom-lead__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pm-newsroom-lead__body {
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pm-newsroom-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.pm-article-body {
+  font-size: 17px;
+  line-height: 1.68;
+  color: #1d1d1f;
+}
+
+.pm-article-body h1,
+.pm-article-body h2,
+.pm-article-body h3 {
+  margin: 28px 0 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.pm-article-body p {
+  margin: 0 0 16px;
+}
+
+@media (max-width: 780px) {
+  .pm-newsroom-lead {
+    grid-template-columns: 1fr;
+  }
+  .pm-newsroom-lead__media {
+    min-height: 220px;
+    aspect-ratio: 16 / 10;
+  }
+  .pm-newsroom-lead__body {
+    padding: 22px;
+  }
+}
+
 /* ---------- Mobile Toggle & Hero Shade Dots ---------- */
 .pm-nav__mobile-btn .pm-icon-close {
   display: none;

@@ -2099,7 +2099,7 @@ def podarticles():
 
     raw_articles = Article.query.order_by(Article.date_published.desc()).limit(4).all()
     recent_articles = [
-        ArticlePatch(a.id, a.title, a.content, a.image, a.date_published, a.category)
+        ArticlePatch(a.id, a.title, a.content, a.image, a.date_published, a.category, a.author_name)
         for a in raw_articles
     ]
     return render_template("podarticles.html", recent_articles=recent_articles)
@@ -2126,6 +2126,7 @@ def podarticles_category(category):
             article.image,
             article.date_published,
             article.category or category,
+            article.author_name,
         )
         for article in articles_prev.items
     ]
@@ -2209,6 +2210,7 @@ def findArticle():
             article.image,
             article.date_published,
             article.category or search_term,
+            article.author_name,
         )
         for article in all_articles.items
     ]
