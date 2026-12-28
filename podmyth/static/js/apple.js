@@ -2097,27 +2097,22 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCheckoutSummary();
   }
 
-  // ---------- Landing Hero Seamless Color-Wheel Dissolve (Zero-Blink Over Base) ----------
+  // ---------- Landing Hero Smooth Horizontal Swipe Carousel (Fixed PodMYTH Center) ----------
   const knollBase = document.querySelector("[data-knoll-base]");
   const knollTop = document.querySelector("[data-knoll-top]");
   if (knollBase && knollTop) {
-    // 15 cohesive rich/dark studio tones ordered strictly by tonal luminance & hue
-    // (excludes bright/pastel frames so transitions never flash bright after dark).
+    // 11 curated studio tones (excluding 20_black, 14_forest, 04_maroon, 07_slate)
     const knollFrames = [
-      "/static/img/hero-knoll/20_black.webp",
       "/static/img/hero-knoll/15_charcoal.webp",
       "/static/img/hero-knoll/23_stone.webp",
       "/static/img/hero-knoll/24_petrol.webp",
       "/static/img/hero-knoll/01_navy.webp",
       "/static/img/hero-knoll/16_royal.webp",
       "/static/img/hero-knoll/13_violet.webp",
-      "/static/img/hero-knoll/07_slate.webp",
-      "/static/img/hero-knoll/14_forest.webp",
       "/static/img/hero-knoll/25_earth.webp",
       "/static/img/hero-knoll/22_espresso.webp",
       "/static/img/hero-knoll/09_coral.webp",
       "/static/img/hero-knoll/02_crimson.webp",
-      "/static/img/hero-knoll/04_maroon.webp",
       "/static/img/hero-knoll/21_wine.webp",
     ];
 
@@ -2136,39 +2131,46 @@ document.addEventListener("DOMContentLoaded", () => {
     const knollDotBtns = Array.from(document.querySelectorAll("[data-knoll-idx]"));
 
     const syncDots = (idx) => {
-      if (!knollDotBtns.length) return;
-      let best = knollDotBtns[0];
-      let bestDist = 999;
-      for (const btn of knollDotBtns) {
-        const d = Math.abs(Number(btn.dataset.knollIdx) - idx);
-        if (d < bestDist) {
-          bestDist = d;
-          best = btn;
-        }
-      }
-      knollDotBtns.forEach((b) => b.classList.toggle("is-active", b === best));
+      knollDotBtns.forEach((b) => b.classList.toggle("is-active", Number(b.dataset.knollIdx) === idx));
     };
 
-    const transitionToSlide = (targetIdx) => {
+    const transitionToSlide = (targetIdx, forcedDir) => {
       if (isTransitioning) return;
-      isTransitioning = true;
       const nextIdx = ((targetIdx % knollFrames.length) + knollFrames.length) % knollFrames.length;
+      if (nextIdx === currentIdx) return;
+      isTransitioning = true;
+
+      const dir = forcedDir || (nextIdx > currentIdx ? 1 : -1);
       const nextSrc = knollFrames[nextIdx];
       preloadFrame(knollFrames[(nextIdx + 1) % knollFrames.length]);
 
-      const startDissolve = () => {
+      const startSwipe = () => {
         syncDots(nextIdx);
-        knollTop.classList.add("is-visible");
+        knollBase.style.transition = "none";
+        knollTop.style.transition = "none";
+        knollBase.style.transform = "translate3d(0, 0, 0)";
+        knollTop.style.transform = `translate3d(${dir * 100}%, 0, 0)`;
+        knollTop.style.opacity = "1";
+        void knollTop.offsetWidth;
+
+        const ease = "transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)";
+        knollBase.style.transition = ease;
+        knollTop.style.transition = ease;
+        knollBase.style.transform = `translate3d(${-dir * 100}%, 0, 0)`;
+        knollTop.style.transform = "translate3d(0, 0, 0)";
+
         setTimeout(() => {
+          knollBase.style.transition = "none";
           knollBase.src = nextSrc;
+          knollBase.style.transform = "translate3d(0, 0, 0)";
+
           const finishReset = () => {
             knollTop.style.transition = "none";
-            knollTop.classList.remove("is-visible");
+            knollTop.style.opacity = "0";
+            knollTop.style.transform = "translate3d(100%, 0, 0)";
             void knollTop.offsetWidth;
-            knollTop.style.transition = "";
             currentIdx = nextIdx;
-            const upcomingSrc = knollFrames[(nextIdx + 1) % knollFrames.length];
-            knollTop.src = upcomingSrc;
+            knollTop.src = knollFrames[(nextIdx + 1) % knollFrames.length];
             isTransitioning = false;
           };
           if (typeof knollBase.decode === "function") {
@@ -2176,22 +2178,30 @@ document.addEventListener("DOMContentLoaded", () => {
           } else {
             finishReset();
           }
-        }, 1400);
+        }, 880);
       };
 
       if (!knollTop.getAttribute("src")?.endsWith(nextSrc)) {
         knollTop.src = nextSrc;
       }
       if (typeof knollTop.decode === "function") {
-        knollTop.decode().catch(() => {}).finally(startDissolve);
+        knollTop.decode().catch(() => {}).finally(startSwipe);
       } else {
-        startDissolve();
+        startSwipe();
       }
+    };
+
+    let autoTimer = setInterval(() => transitionToSlide(currentIdx + 1, 1), 5500);
+    const resetAutoTimer = () => {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(() => transitionToSlide(currentIdx + 1, 1), 5500);
     };
 
     knollDotBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        transitionToSlide(Number(btn.dataset.knollIdx || 0));
+        const idx = Number(btn.dataset.knollIdx || 0);
+        transitionToSlide(idx, idx >= currentIdx ? 1 : -1);
+        resetAutoTimer();
       });
     });
 
@@ -2209,13 +2219,73 @@ document.addEventListener("DOMContentLoaded", () => {
         (e) => {
           const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
           if (Math.abs(dx) > 36) {
-            transitionToSlide(currentIdx + (dx < 0 ? 1 : -1));
+            transitionToSlide(currentIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+            resetAutoTimer();
           }
         },
         { passive: true }
       );
     }
-
-    setInterval(() => transitionToSlide(currentIdx + 1), 6500);
   }
+
+  // ---------- Landing Best Sellers 3-Slot Shuffle Across All 6 Items ----------
+  const bsRotator = document.querySelector("[data-bs-rotator]");
+  const bsHeadingSub = document.querySelector("[data-bs-heading-sub]");
+  if (bsRotator) {
+    const bsSlots = Array.from(bsRotator.querySelectorAll("[data-bs-slot]"));
+    const groupLabels = [
+      "TANC Core, TANC LITE, and Supersoft Underscrubs.",
+      "Lab Coats, Soft Shell Jackets, and Littmann Stethoscopes.",
+    ];
+    if (bsSlots.length > 3) {
+      let groupOffset = 0;
+      const showGroup = (offset) => {
+        bsSlots.forEach((card, i) => {
+          const visible = i >= offset && i < offset + 3;
+          card.style.display = visible ? "flex" : "none";
+        });
+        if (bsHeadingSub) {
+          bsHeadingSub.textContent = groupLabels[offset === 0 ? 0 : 1];
+        }
+      };
+      setInterval(() => {
+        groupOffset = (groupOffset + 3) % bsSlots.length;
+        if (groupOffset + 3 > bsSlots.length) groupOffset = 0;
+        bsRotator.style.transition = "opacity 0.3s ease";
+        bsRotator.style.opacity = "0.25";
+        setTimeout(() => {
+          showGroup(groupOffset);
+          bsRotator.style.opacity = "1";
+        }, 280);
+      }, 5500);
+    }
+  }
+
+  // ---------- Footer Newsletter Subscription ----------
+  const nlForm = document.getElementById("pmNewsletterForm");
+  const nlEmail = document.getElementById("pmNewsletterEmail");
+  const nlMsg = document.getElementById("pmNewsletterMsg");
+  nlForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = (nlEmail?.value || "").trim();
+    if (!email) return;
+    try {
+      const res = await fetch("/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (nlMsg) {
+        nlMsg.textContent = data.message || "Subscribed!";
+        nlMsg.style.color = data.ok ? "#30d158" : "#ff453a";
+      }
+      if (data.ok && nlEmail) nlEmail.value = "";
+    } catch (_) {
+      if (nlMsg) {
+        nlMsg.textContent = "Could not subscribe right now. Please try again.";
+        nlMsg.style.color = "#ff453a";
+      }
+    }
+  });
 });

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}?v=20261228" />
   {% block head_extra %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -351,75 +351,128 @@
     </div>
   </div>
 
-  <!-- Apple 5-Column Directory Footer -->
-  <footer class="pm-footer">
-    <div class="pm-footer__inner">
-      <div class="pm-footer__note">
-        PodMyth is a health innovation, media, technology, and mentorship group founded at the University of Zimbabwe. We publish evidence-based medical dialogue, organize health events, and build educational tools for clinicians and students across Africa.
+  <!-- Saki-Inspired Dark Footer Across All Pages -->
+  <footer class="pm-footer pm-footer-dark" aria-label="Site Footer">
+    <div class="pm-footer-dark__inner">
+      <div class="pm-footer-dark__top">
+        <!-- Left: Newsletter + Socials -->
+        <div class="pm-footer-dark__news">
+          <h2 class="pm-footer-dark__headline">Get 10% Off On<br />Your First Order</h2>
+          <p class="pm-footer-dark__sub">
+            Join our newsletter to stay up to date on Med Store drops, PodEvents, and PodMyth Podcast.
+          </p>
+          <form id="pmNewsletterForm" class="pm-footer-dark__form" action="/newsletter/subscribe" method="POST">
+            <label for="pmNewsletterEmail" class="pm-sr-only">Email address</label>
+            <input id="pmNewsletterEmail" type="email" name="email" placeholder="Your email" required class="pm-footer-dark__input" />
+            <button type="submit" class="pm-footer-dark__submit" aria-label="Subscribe to newsletter">&rarr;</button>
+          </form>
+          <div id="pmNewsletterMsg" class="pm-footer-dark__msg" aria-live="polite"></div>
+
+          <div class="pm-footer-dark__socials">
+            <a href="https://instagram.com/podmyth/profilecard/?igsh=eHl5cHZneGFyNGU4" target="_blank" rel="noopener" aria-label="PodMyth Instagram" class="pm-footer-social">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener" aria-label="PodMyth YouTube" class="pm-footer-social">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
+            </a>
+            <a href="https://wa.me/263784881010" target="_blank" rel="noopener" aria-label="PodMyth WhatsApp" class="pm-footer-social">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: 3 Link Columns + Locale Pills -->
+        <div class="pm-footer-dark__right">
+          <div class="pm-footer-dark__cols">
+            <div class="pm-footer-dark__col">
+              <h3>Company</h3>
+              <ul>
+                <li><a href="/ourstory">Meet PodMyth</a></li>
+                <li><a href="/team">Leadership &amp; Team</a></li>
+                <li><a href="/podarticles">PodArticles</a></li>
+                <li><a href="/podtech">PodTech</a></li>
+                <li><a href="/podai">Chengeto</a></li>
+                <li><a href="/podguide">PodGuide</a></li>
+                <li><a href="/subsi">Subsidiaries</a></li>
+              </ul>
+            </div>
+
+            <div class="pm-footer-dark__col">
+              <h3>Support</h3>
+              <ul>
+                <li><a href="https://wa.me/263784881010" target="_blank" rel="noopener">Chat With Us</a></li>
+                <li><a href="/podmerch/order">Track Your Order</a></li>
+                <li><a href="/podevents/lookup">Verify Ticket</a></li>
+                <li><a href="/podmerch/colour-guide">Colour Guide</a></li>
+                <li><a href="/podmerch/size-guide">Size Guide</a></li>
+                <li><a href="/podmerch/faqs">Store FAQs</a></li>
+                <li><a href="/contact">Contact Us</a></li>
+              </ul>
+            </div>
+
+            <div class="pm-footer-dark__col">
+              <h3>Med Store &amp; Events</h3>
+              <ul>
+                <li><a href="/podmerch">TANC Core Scrubs</a></li>
+                <li><a href="/podmerch">TANC LITE Scrubs</a></li>
+                <li><a href="/podmerch">ScrubLab Stretch</a></li>
+                <li><a href="/podmerch">Littmann Stethoscopes</a></li>
+                <li><a href="/podmerch">Lab Coats &amp; Jackets</a></li>
+                <li><a href="/podevents">PodEvents Calendar</a></li>
+                <li><a href="/podevents/create">Create an Event</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pm-footer-dark__locales">
+            <span class="pm-locale-pill">English</span>
+            <span class="pm-locale-pill">Zimbabwe (USD)</span>
+          </div>
+        </div>
       </div>
 
-      <div class="pm-footer__cols">
-        <div class="pm-footer__col">
-          <h3>Store &amp; Guides</h3>
-          <ul>
-            <li><a href="/podmerch#tanc">TANC Scrubs</a></li>
-            <li><a href="/podmerch#scrublab">ScrubLab</a></li>
-            <li><a href="/podmerch#equipment">Stethoscopes &amp; Gear</a></li>
-            <li><a href="/podmerch/colour-guide">Colour Guide (36 Shades)</a></li>
-            <li><a href="/podmerch/size-guide">Size Guide</a></li>
-            <li><a href="/podmerch/pricing-guide">Pricing Guide</a></li>
-            <li><a href="/podmerch/faqs">Frequently Asked Questions</a></li>
-            <li><a href="/podmerch/order">Shopping Bag</a></li>
-            <li><a href="/client/orders">Order Status</a></li>
-          </ul>
-        </div>
-
-        <div class="pm-footer__col">
-          <h3>Events &amp; Media</h3>
-          <ul>
-            <li><a href="/podevents">PodEvents</a></li>
-            <li><a href="/podcast">PodCast</a></li>
-            <li><a href="/podcast/episodes">Episode Archive</a></li>
-            <li><a href="/podarticles">PodArticles</a></li>
-          </ul>
-        </div>
-
-        <div class="pm-footer__col">
-          <h3>Technology</h3>
-          <ul>
-            <li><a href="/podtech">PodTech</a></li>
-            <li><a href="/podai">PodAI</a></li>
-            <li><a href="/podai#waitlist">PodAI Waitlist</a></li>
-          </ul>
-        </div>
-
-        <div class="pm-footer__col">
-          <h3>About PodMyth</h3>
-          <ul>
-            <li><a href="/ourstory">Our Story</a></li>
-            <li><a href="/team">Leadership &amp; Team</a></li>
-            <li><a href="https://podguide.org.zw" target="_blank" rel="noopener">PodGuide Mentorship</a></li>
-            <li><a href="/subsi">Subsidiary Directory</a></li>
-            <li><a href="/contact">Contact Us</a></li>
-            <li><a href="{{ '/auth/home' if current_user.is_authenticated and current_user.is_admin else '/client' }}">Account</a></li>
-          </ul>
-        </div>
-
-        <div class="pm-footer__col">
-          <h3>Connect</h3>
-          <ul>
-            <li><a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener">YouTube</a></li>
-            <li><a href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64" target="_blank" rel="noopener">Spotify</a></li>
-            <li><a href="https://instagram.com/podmyth/profilecard/?igsh=eHl5cHZneGFyNGU4" target="_blank" rel="noopener">Instagram</a></li>
-            <li><a href="https://x.com/podmyth?s=21" target="_blank" rel="noopener">X / Twitter</a></li>
-            <li><a href="https://wa.me/263784881010" target="_blank" rel="noopener">WhatsApp Concierge</a></li>
-          </ul>
-        </div>
+      <!-- 3 Featured Photography Cards -->
+      <div class="pm-footer-dark__cards">
+        <a href="/podmerch" class="pm-footer-photo-card">
+          <img src="https://tanc.co.za/wp-content/uploads/2026/08/Hero_Banner.avif" alt="Med Store" onerror="this.src='/static/img/hero-scrubs-blue.png'" />
+          <div class="pm-footer-photo-card__bar">
+            <span>Med Store</span>
+            <span aria-hidden="true">&rsaquo;</span>
+          </div>
+        </a>
+        <a href="/podevents" class="pm-footer-photo-card">
+          <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodEvents" />
+          <div class="pm-footer-photo-card__bar">
+            <span>PodEvents</span>
+            <span aria-hidden="true">&rsaquo;</span>
+          </div>
+        </a>
+        <a href="/ourstory" class="pm-footer-photo-card">
+          <img src="{{ url_for('static', filename='img/contactTeam.jpg') }}" alt="Meet PodMyth" />
+          <div class="pm-footer-photo-card__bar">
+            <span>Meet PodMyth</span>
+            <span aria-hidden="true">&rsaquo;</span>
+          </div>
+        </a>
       </div>
 
-      <div class="pm-footer__bottom">
-        <span>Copyright &copy; 2026 PodMyth Holdings. All rights reserved.</span>
-        <span>Email: <a href="mailto:info@podmyth.co.zw" style="color:var(--accent-blue);">info@podmyth.co.zw</a> &middot; Harare, Zimbabwe</span>
+      <!-- Giant Faint Wordmark -->
+      <div class="pm-footer-dark__wordmark" aria-hidden="true">PodMyth</div>
+
+      <!-- Bottom Legal & Payments -->
+      <div class="pm-footer-dark__bottom">
+        <span>&copy; 2026 PodMyth Group. All rights reserved.</span>
+        <div class="pm-footer-dark__legal">
+          <a href="/ourstory">Our Story</a>
+          <a href="/contact">Contact</a>
+          <a href="/podmerch/faqs">FAQs</a>
+        </div>
+        <div class="pm-footer-dark__payments">
+          <span>EcoCash</span>
+          <span>InnBucks</span>
+          <span>VISA</span>
+          <span>Mastercard</span>
+        </div>
       </div>
     </div>
   </footer>
@@ -430,7 +483,7 @@
     window.__AUTH_TAB__ = "{{ 'signup' if message.get('sign-up') else 'login' }}";
   </script>
   {% endif %}
-  <script src="{{ url_for('static', filename='js/apple.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/apple.js') }}?v=20261228" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

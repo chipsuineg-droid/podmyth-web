@@ -384,12 +384,16 @@ def home():
     )
     latest_articles = Article.query.order_by(Article.date_published.desc()).limit(3).all()
     all_best_sellers = _build_best_sellers(all_active_merch)
-    landing_names = (
+    preferred_order = (
+        "TANC Core Scrub Set",
+        "TANC LITE Scrub Set",
+        "TANC Supersoft Underscrubs",
         "TANC Tailored Clinical Lab Coat",
         "TANC Soft Shell Jackets",
         "Littmann Classic III Stethoscope",
     )
-    best_sellers = [b for b in all_best_sellers if b.get("display_name") in landing_names][:3]
+    order_map = {name: idx for idx, name in enumerate(preferred_order)}
+    best_sellers = sorted(all_best_sellers, key=lambda b: order_map.get(b.get("display_name"), 99))
 
     return render_template(
         "index.html",
@@ -402,6 +406,36 @@ def home():
         upcoming_events=upcoming_events,
         latest_articles=latest_articles,
     )
+
+
+@views.route("/newsletter/subscribe", methods=["POST"])
+def newsletter_subscribe():
+    import json
+
+    data = request.get_json(silent=True) or request.form
+    email = (data.get("email") or "").strip().lower()
+    if not email or not re.match(EMAIL_REGEX, email):
+        return jsonify({"ok": False, "message": "Please enter a valid email address."}), 400
+
+    p = os.path.join(current_app.root_path, "..", "instance", "newsletter.json")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    subs = []
+    try:
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                subs = json.load(f)
+    except Exception:
+        subs = []
+    if not any(s.get("email") == email for s in subs if isinstance(s, dict)):
+        subs.append({"email": email, "subscribed_at": datetime.utcnow().isoformat()})
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(subs, f, indent=2)
+
+    return jsonify({
+        "ok": True,
+        "code": "PODMYTH10",
+        "message": "Subscribed! Use code PODMYTH10 for 10% off your first order.",
+    })
 
 
 @views.route("/homepage")
