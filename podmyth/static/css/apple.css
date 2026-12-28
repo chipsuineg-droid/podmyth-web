@@ -5051,13 +5051,33 @@ button {
   flex-wrap: wrap;
 }
 
-.pm-locale-pill {
+.pm-locale-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pm-locale-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
   background-color: #ffffff;
   color: #121212;
-  font-size: 12.5px;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 600;
-  padding: 9px 18px;
+  padding: 9px 36px 9px 18px;
   border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23121212' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.pm-locale-select:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .pm-footer-dark__cards {
@@ -5147,13 +5167,13 @@ button {
   flex-wrap: wrap;
 }
 
-.pm-footer-dark__payments span {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background-color: #353434;
-  color: #d2d2d7;
-  font-size: 11px;
-  font-weight: 600;
+.pm-pay-badge {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pm-pay-badge svg {
+  display: block;
 }
 
 @media (max-width: 900px) {

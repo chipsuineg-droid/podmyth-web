@@ -2288,4 +2288,28 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+
+  // ---------- Footer Med Store Rotating Scrubs Card ----------
+  const footerScrubImg = document.querySelector("[data-footer-scrub-img]");
+  if (footerScrubImg) {
+    const scrubShades = [
+      "/static/img/hero-scrubs/navy-blue.png",
+      "/static/img/hero-scrubs/bottle-green.png",
+      "/static/img/hero-scrubs/maroon.png",
+      "/static/img/hero-scrubs/bright-yellow.png",
+      "/static/img/hero-scrubs/teal.png",
+      "/static/img/hero-scrubs/raspberry.png",
+      "/static/img/hero-scrubs/royal-blue.png",
+    ];
+    let fsIdx = 0;
+    setInterval(() => {
+      fsIdx = (fsIdx + 1) % scrubShades.length;
+      footerScrubImg.style.transition = "opacity 0.35s ease";
+      footerScrubImg.style.opacity = "0.25";
+      setTimeout(() => {
+        footerScrubImg.src = scrubShades[fsIdx];
+        footerScrubImg.style.opacity = "1";
+      }, 280);
+    }, 3500);
+  }
 });

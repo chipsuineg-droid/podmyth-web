@@ -433,8 +433,8 @@ def newsletter_subscribe():
 
     return jsonify({
         "ok": True,
-        "code": "PODMYTH10",
-        "message": "Subscribed! Use code PODMYTH10 for 10% off your first order.",
+        "code": "PODMYTH5",
+        "message": "Subscribed! Use code PODMYTH5 for 5% off your first order.",
     })
 
 

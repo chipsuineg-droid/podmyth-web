@@ -357,7 +357,7 @@
       <div class="pm-footer-dark__top">
         <!-- Left: Newsletter + Socials -->
         <div class="pm-footer-dark__news">
-          <h2 class="pm-footer-dark__headline">Get 10% Off On<br />Your First Order</h2>
+          <h2 class="pm-footer-dark__headline">Get 5% Off On <br />Your First Order</h2>
           <p class="pm-footer-dark__sub">
             Join our newsletter to stay up to date on Med Store drops, PodEvents, and PodMyth Podcast.
           </p>
@@ -387,7 +387,7 @@
             <div class="pm-footer-dark__col">
               <h3>Company</h3>
               <ul>
-                <li><a href="/ourstory">Meet PodMyth</a></li>
+                <li><a href="/ourstory">Our Story</a></li>
                 <li><a href="/team">Leadership &amp; Team</a></li>
                 <li><a href="/podarticles">PodArticles</a></li>
                 <li><a href="/podtech">PodTech</a></li>
@@ -425,32 +425,42 @@
           </div>
 
           <div class="pm-footer-dark__locales">
-            <span class="pm-locale-pill">English</span>
-            <span class="pm-locale-pill">Zimbabwe (USD)</span>
+            <div class="pm-locale-select-wrap">
+              <label for="pmLangSelect" class="pm-sr-only">Language</label>
+              <select id="pmLangSelect" class="pm-locale-select" aria-label="Select Language">
+                <option value="en" selected>English</option>
+                <option value="sn">Shona</option>
+                <option value="nd">Ndebele</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- 3 Featured Photography Cards -->
       <div class="pm-footer-dark__cards">
-        <a href="/podmerch" class="pm-footer-photo-card">
-          <img src="https://tanc.co.za/wp-content/uploads/2026/08/Hero_Banner.avif" alt="Med Store" onerror="this.src='/static/img/hero-scrubs-blue.png'" />
+        <a href="/podmerch" class="pm-footer-photo-card" data-footer-scrubs>
+          <img src="{{ url_for('static', filename='img/hero-scrubs/navy-blue.png') }}" alt="Med Store Scrubs" data-footer-scrub-img onerror="this.src='/static/img/hero-scrubs-blue.png'" />
           <div class="pm-footer-photo-card__bar">
             <span>Med Store</span>
             <span aria-hidden="true">&rsaquo;</span>
           </div>
         </a>
-        <a href="/podevents" class="pm-footer-photo-card">
-          <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodEvents" />
+        <a href="{{ '/podevents/event/' ~ next_featured_event.id if next_featured_event else '/podevents' }}" class="pm-footer-photo-card">
+          {% if next_featured_event and next_featured_event.image %}
+            <img src="{{ next_featured_event.image | event_img }}" alt="{{ next_featured_event.title }}" onerror="this.src='/static/img/team.jpg'" />
+          {% else %}
+            <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodEvents" />
+          {% endif %}
           <div class="pm-footer-photo-card__bar">
-            <span>PodEvents</span>
+            <span>Events{% if next_featured_event %}: {{ next_featured_event.title }}{% endif %}</span>
             <span aria-hidden="true">&rsaquo;</span>
           </div>
         </a>
-        <a href="/ourstory" class="pm-footer-photo-card">
-          <img src="{{ url_for('static', filename='img/contactTeam.jpg') }}" alt="Meet PodMyth" />
+        <a href="/podcast" class="pm-footer-photo-card">
+          <img src="{{ url_for('static', filename='img/scene_red_mic.webp') }}" alt="PodCast" />
           <div class="pm-footer-photo-card__bar">
-            <span>Meet PodMyth</span>
+            <span>PodCast</span>
             <span aria-hidden="true">&rsaquo;</span>
           </div>
         </a>
@@ -459,7 +469,7 @@
       <!-- Giant Faint Wordmark -->
       <div class="pm-footer-dark__wordmark" aria-hidden="true">PodMyth</div>
 
-      <!-- Bottom Legal & Payments -->
+      <!-- Bottom Legal & Payment Logos -->
       <div class="pm-footer-dark__bottom">
         <span>&copy; 2026 PodMyth Group. All rights reserved.</span>
         <div class="pm-footer-dark__legal">
@@ -467,11 +477,19 @@
           <a href="/contact">Contact</a>
           <a href="/podmerch/faqs">FAQs</a>
         </div>
-        <div class="pm-footer-dark__payments">
-          <span>EcoCash</span>
-          <span>InnBucks</span>
-          <span>VISA</span>
-          <span>Mastercard</span>
+        <div class="pm-footer-dark__payments" aria-label="Accepted payment methods">
+          <span class="pm-pay-badge" title="EcoCash">
+            <svg width="64" height="20" viewBox="0 0 96 28" aria-hidden="true"><rect width="96" height="28" rx="6" fill="#232325"/><circle cx="15" cy="14" r="6" fill="#005eb8"/><path d="M15 8a6 6 0 0 1 6 6h-6z" fill="#e11d48"/><text x="27" y="18" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700">EcoCash</text></svg>
+          </span>
+          <span class="pm-pay-badge" title="InnBucks">
+            <svg width="68" height="20" viewBox="0 0 100 28" aria-hidden="true"><rect width="100" height="28" rx="6" fill="#232325"/><circle cx="15" cy="14" r="6" fill="#f59e0b"/><text x="27" y="18" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700">InnBucks</text></svg>
+          </span>
+          <span class="pm-pay-badge" title="VISA">
+            <svg width="46" height="20" viewBox="0 0 68 28" aria-hidden="true"><rect width="68" height="28" rx="6" fill="#232325"/><text x="34" y="18.5" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="800" font-style="italic" letter-spacing="1">VISA</text></svg>
+          </span>
+          <span class="pm-pay-badge" title="Mastercard">
+            <svg width="48" height="20" viewBox="0 0 70 28" aria-hidden="true"><rect width="70" height="28" rx="6" fill="#232325"/><circle cx="28" cy="14" r="7.5" fill="#eb001b"/><circle cx="42" cy="14" r="7.5" fill="#f79e1b" fill-opacity="0.88"/></svg>
+          </span>
         </div>
       </div>
     </div>
