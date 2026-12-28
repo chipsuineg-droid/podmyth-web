@@ -2289,25 +2289,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // ---------- Footer Med Store Rotating Scrubs Card ----------
+  // ---------- Footer Med Store Rotating Showcase Card ----------
   const footerScrubImg = document.querySelector("[data-footer-scrub-img]");
   if (footerScrubImg) {
-    const scrubShades = [
-      "/static/img/hero-scrubs/navy-blue.png",
-      "/static/img/hero-scrubs/bottle-green.png",
-      "/static/img/hero-scrubs/maroon.png",
-      "/static/img/hero-scrubs/bright-yellow.png",
-      "/static/img/hero-scrubs/teal.png",
-      "/static/img/hero-scrubs/raspberry.png",
-      "/static/img/hero-scrubs/royal-blue.png",
+    const medStorePhotos = [
+      "https://tanc.co.za/wp-content/uploads/2026/08/Hero_Banner.avif",
+      "https://tanc.co.za/wp-content/uploads/2026/07/Tanc_Banner_89.avif",
+      "https://tanc.co.za/wp-content/uploads/2026/06/Tanc_Banner_29-1.avif",
+      "https://tanc.co.za/wp-content/uploads/2026/07/Littman-Stethoscope-CTA-Banner.avif",
     ];
     let fsIdx = 0;
     setInterval(() => {
-      fsIdx = (fsIdx + 1) % scrubShades.length;
+      fsIdx = (fsIdx + 1) % medStorePhotos.length;
       footerScrubImg.style.transition = "opacity 0.35s ease";
       footerScrubImg.style.opacity = "0.25";
       setTimeout(() => {
-        footerScrubImg.src = scrubShades[fsIdx];
+        footerScrubImg.src = medStorePhotos[fsIdx];
         footerScrubImg.style.opacity = "1";
       }, 280);
     }, 3500);
