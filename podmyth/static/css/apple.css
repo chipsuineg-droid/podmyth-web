@@ -5170,10 +5170,38 @@ button {
 .pm-pay-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  height: 22px;
+  border-radius: 6px;
 }
 
 .pm-pay-badge svg {
   display: block;
+  height: 22px;
+  width: auto;
+}
+
+.pm-pay-badge--ecocash {
+  background: #ffffff;
+  padding: 0 7px;
+  overflow: hidden;
+}
+
+.pm-pay-badge--ecocash img {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
+.pm-pay-badge--innbucks {
+  background: #232325;
+  padding: 3px 8px;
+}
+
+.pm-pay-badge--innbucks img {
+  display: block;
+  height: 15px;
+  width: auto;
 }
 
 @media (max-width: 900px) {

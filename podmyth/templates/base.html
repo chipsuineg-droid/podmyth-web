@@ -478,11 +478,11 @@
           <a href="/podmerch/faqs">FAQs</a>
         </div>
         <div class="pm-footer-dark__payments" aria-label="Accepted payment methods">
-          <span class="pm-pay-badge" title="EcoCash">
-            <svg width="64" height="20" viewBox="0 0 96 28" aria-hidden="true"><rect width="96" height="28" rx="6" fill="#232325"/><circle cx="15" cy="14" r="6" fill="#005eb8"/><path d="M15 8a6 6 0 0 1 6 6h-6z" fill="#e11d48"/><text x="27" y="18" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700">EcoCash</text></svg>
+          <span class="pm-pay-badge pm-pay-badge--ecocash" title="EcoCash">
+            <img src="{{ url_for('static', filename='img/ecocash-logo.png') }}" alt="EcoCash" />
           </span>
-          <span class="pm-pay-badge" title="InnBucks">
-            <svg width="68" height="20" viewBox="0 0 100 28" aria-hidden="true"><rect width="100" height="28" rx="6" fill="#232325"/><circle cx="15" cy="14" r="6" fill="#f59e0b"/><text x="27" y="18" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700">InnBucks</text></svg>
+          <span class="pm-pay-badge pm-pay-badge--innbucks" title="InnBucks">
+            <img src="{{ url_for('static', filename='img/innbucks-logo.png') }}" alt="InnBucks" />
           </span>
           <span class="pm-pay-badge" title="VISA">
             <svg width="46" height="20" viewBox="0 0 68 28" aria-hidden="true"><rect width="68" height="28" rx="6" fill="#232325"/><text x="34" y="18.5" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="800" font-style="italic" letter-spacing="1">VISA</text></svg>
