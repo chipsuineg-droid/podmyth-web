@@ -532,7 +532,10 @@ def team():
         })
     order_rank = {"genius": 1, "tafadzwa": 2, "thembani": 3, "tawana": 4, "nomqhele": 5}
     members.sort(key=lambda x: order_rank.get((x["name"] or "").strip().lower(), 99))
-    return render_template("team.html", Team=members)
+    from flask import make_response
+    resp = make_response(render_template("team.html", Team=members))
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
 
 
 @views.route("/about")

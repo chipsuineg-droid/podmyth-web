@@ -19,7 +19,7 @@
         <article class="pm-card pm-reveal">
           <div class="pm-card__media pm-card__media--portrait">
             {% if member.image and member.image != 'default.png' %}
-              <img src="{{ url_for('static', filename='team/' + member.image) }}" alt="{{ member.name }} {{ member.surname }}" style="object-position: center top;" />
+              <img src="{{ url_for('static', filename='team/' + member.image) }}?v=20261230" alt="{{ member.name }} {{ member.surname }}" style="object-position: center top;" />
             {% else %}
               <img src="{{ url_for('static', filename='img/default.png') }}" alt="{{ member.name }} {{ member.surname }}" />
             {% endif %}

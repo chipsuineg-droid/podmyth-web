@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}?v=20261228" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}?v=20261230" />
   {% block head_extra %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -501,7 +501,7 @@
     window.__AUTH_TAB__ = "{{ 'signup' if message.get('sign-up') else 'login' }}";
   </script>
   {% endif %}
-  <script src="{{ url_for('static', filename='js/apple.js') }}?v=20261228" defer></script>
+  <script src="{{ url_for('static', filename='js/apple.js') }}?v=20261230" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
