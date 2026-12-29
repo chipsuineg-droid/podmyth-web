@@ -478,7 +478,60 @@ def subsidiaries():
 def team():
     from .models import TheTeam
 
-    members = TheTeam.query.all()
+    excluded = {"chandler", "elijah", "solomon", "simbarashe"}
+    overrides = {
+        "genius": {
+            "position": "Chief Technology Officer",
+            "quote": "Ini ndini, Iwe ndiwe, Tese Tiri!",
+            "linkedin": "https://www.linkedin.com/in/genius-tanaka-chipfupa-8b4725296/",
+        },
+        "tafadzwa": {
+            "position": "Chief Design Officer",
+        },
+        "thembani": {
+            "position": "PodCast Co-host",
+        },
+        "nomqhele": {
+            "position": "Lead Strategist",
+            "quote": "And still we rise!",
+            "linkedin": "https://www.linkedin.com/in/nomqhele-shava-961b28229?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
+        },
+        "tawana": {
+            "position": "PodHealth Director",
+            "linkedin": "https://www.linkedin.com/in/tawana-kuwana-1bb00b360?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
+        },
+    }
+
+    members = []
+    seen = set()
+    for m in TheTeam.query.all():
+        key = (m.name or "").strip().lower()
+        if key in excluded:
+            continue
+        seen.add(key)
+        ov = overrides.get(key, {})
+        bio = (m.biography or "").strip()
+        if bio.lower() in {"null", "nan", "none"}:
+            bio = ""
+        members.append({
+            "name": m.name,
+            "surname": m.surname,
+            "position": ov.get("position", m.position),
+            "quote": ov.get("quote", bio),
+            "image": m.image,
+            "linkedin": ov.get("linkedin", ""),
+        })
+    if "tawana" not in seen:
+        members.append({
+            "name": "Tawana",
+            "surname": "Kuwana",
+            "position": "PodHealth Director",
+            "quote": "",
+            "image": "Tawana.jpg",
+            "linkedin": "https://www.linkedin.com/in/tawana-kuwana-1bb00b360?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
+        })
+    order_rank = {"genius": 1, "tafadzwa": 2, "thembani": 3, "tawana": 4, "nomqhele": 5}
+    members.sort(key=lambda x: order_rank.get((x["name"] or "").strip().lower(), 99))
     return render_template("team.html", Team=members)
 
 

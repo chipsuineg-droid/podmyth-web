@@ -5645,23 +5645,50 @@ button {
    OUR STORY — CLAY-INSPIRED EDITORIAL & INTERACTIVE TIMELINE
    ============================================================================ */
 .pm-story-section {
+  position: relative;
+  overflow: hidden;
   background: #F6F5F1;
   color: #111111;
   padding: clamp(56px, 7vw, 96px) 24px clamp(64px, 7vw, 92px);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+.pm-story-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 460px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 65%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 65%, transparent 100%);
+}
+
+.pm-story-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.11;
+  filter: grayscale(100%) contrast(0.88);
+}
+
 .pm-story-container {
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .pm-story-top {
   display: grid;
-  grid-template-columns: 1fr minmax(0, 520px);
-  gap: 32px 64px;
+  grid-template-columns: 1fr minmax(0, 580px);
+  gap: 32px 60px;
   align-items: center;
-  margin-bottom: clamp(56px, 7vw, 88px);
+  margin-bottom: clamp(48px, 6vw, 76px);
 }
 
 .pm-story-top__left {
@@ -5711,12 +5738,12 @@ button {
 }
 
 .pm-story-top__right {
-  max-width: 520px;
+  max-width: 580px;
 }
 
 .pm-story-para {
-  margin: 0 0 16px;
-  font-size: 14px;
+  margin: 0 0 14px;
+  font-size: 13.75px;
   line-height: 1.62;
   color: #222222;
   letter-spacing: -0.004em;
