@@ -47,7 +47,7 @@
         <li><a href="/podtech" class="pm-nav__link {% if request.path.startswith('/podtech') %}is-active{% endif %}" data-flyout="podtech">PodTech</a></li>
         <li><a href="/podai" class="pm-nav__link {% if request.path.startswith('/podai') %}is-active{% endif %}" data-flyout="podai">PodAI</a></li>
         <li><a href="/podguide" class="pm-nav__link {% if request.path.startswith('/podguide') %}is-active{% endif %}" data-flyout="podguide">PodGuide</a></li>
-        <li><a href="/ourstory" class="pm-nav__link {% if request.path in ['/ourstory', '/team', '/subsi', '/contact', '/about'] %}is-active{% endif %}" data-flyout="about">About</a></li>
+        <li><a href="/ourstory" class="pm-nav__link {% if request.path in ['/ourstory', '/team', '/subsi', '/contact', '/about'] %}is-active{% endif %}" data-flyout="about">Our Story</a></li>
       </ul>
 
       <div class="pm-nav__actions">
@@ -118,7 +118,7 @@
     <a href="/podtech">PodTech</a>
     <a href="/podai">PodAI</a>
     <a href="/podguide">PodGuide</a>
-    <a href="/ourstory">About</a>
+    <a href="/ourstory">Our Story</a>
     <a href="/team">Leadership &amp; Team</a>
     <a href="/contact">Contact</a>
     {% if current_user.is_authenticated %}

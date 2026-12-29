@@ -2,72 +2,287 @@
 {% block title %}Our Story | PodMyth{% endblock %}
 
 {% block page %}
-<section class="pm-hero pm-hero--light" style="min-height:auto; padding-bottom:56px;">
-  <div class="pm-hero__header">
-    <span class="pm-eyebrow">Our Story</span>
-    <h1 class="pm-hero__title">Built at the University of Zimbabwe.</h1>
-    <p class="pm-hero__subtitle">
-      How a medical student podcast grew into a structured health media, events, merchandise, and software group.
-    </p>
-  </div>
-  <div class="pm-hero__media pm-hero__media--light" style="max-width:860px;">
-    <img src="{{ url_for('static', filename='img/contactTeam.jpg') }}" alt="PodMyth Founders and Team" />
+<section class="pm-story-section" id="pmOurStory" aria-labelledby="pmStoryHeading">
+  <div class="pm-story-container">
+    <!-- Top 2-Column Editorial Split -->
+    <div class="pm-story-top">
+      <div class="pm-story-top__left">
+        <h1 id="pmStoryHeading" class="pm-story-heading">Our story</h1>
+        <div class="pm-story-team-wrap">
+          <a href="/team" class="pm-story-team-btn">Our Team <span aria-hidden="true">&rsaquo;</span></a>
+        </div>
+      </div>
+
+      <div class="pm-story-top__right">
+        <p class="pm-story-para">
+          In 2024, we saw a video online of a man divorcing his wife for not giving birth to male children. It was a stark reminder that medical myths are not harmless. They break families, deepen stigma, and cost lives. We started <span class="pm-story-phrase" data-story-milestone="0">PodMyth, a medical podcast built to debunk misinformation</span> and replace it with clear, evidence-based truth.
+        </p>
+        <p class="pm-story-para">
+          Six months in, as our community grew, students began looking for more than episodes. They needed mentorship and academic guidance, so we launched <span class="pm-story-phrase" data-story-milestone="1">PodGuide</span>. In early 2025, as artificial intelligence accelerated, we turned to <span class="pm-story-phrase" data-story-milestone="2">healthcare engineering and innovation with PodTech and PodAI</span>. Six months later, knowing not everyone consumes podcasts, we created <span class="pm-story-phrase" data-story-milestone="3">PodArticles for readers who wanted health insights they could sit with and reflect upon</span>.
+        </p>
+        <p class="pm-story-para">
+          By March 2026, our community wanted a real place to gather, so we formalized <span class="pm-story-phrase" data-story-milestone="4">PodEvents to host and ticket medical events</span>. In August 2026, we stepped into <span class="pm-story-phrase" data-story-milestone="5">medical wear and authentic scrubs so clinicians could wear what they stand for</span>. Today, our sights are set on <span class="pm-story-phrase" data-story-milestone="6">the future: hospitals, laboratories, pharmacies, digital health-tracking tools, and a medical aid scheme built to lower medical bills and champion prevention</span>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Interactive Minimalist Exponential Tick-Mark Timeline (2024 - 2027+) -->
+    <div class="pm-story-timeline-wrap">
+      <div class="pm-story-timeline-scroll" id="pmStoryScroll">
+        <div class="pm-story-timeline" id="pmStoryTimeline" role="region" aria-label="PodMyth chronological milestone timeline">
+          <div class="pm-story-ticks" id="pmStoryTicks"></div>
+
+          <!-- Year Markers -->
+          <div class="pm-story-years" aria-hidden="true">
+            <span style="left: 2%;">2024</span>
+            <span style="left: 34%;">2025</span>
+            <span style="left: 66%;">2026</span>
+            <span style="left: 96%;">2027+</span>
+          </div>
+
+          <!-- Thin Bracketed Phase Labels -->
+          <div class="pm-story-brackets" aria-hidden="true">
+            <div class="pm-story-bracket" style="left: 2%; width: 23%;">
+              <div class="pm-story-bracket__line"></div>
+              <div class="pm-story-bracket__stem"></div>
+              <span class="pm-story-bracket__label">PODMYTH &amp; PODGUIDE</span>
+            </div>
+            <div class="pm-story-bracket" style="left: 34%; width: 23%;">
+              <div class="pm-story-bracket__line"></div>
+              <div class="pm-story-bracket__stem"></div>
+              <span class="pm-story-bracket__label">PODTECH, PODAI &amp; PODARTICLES</span>
+            </div>
+            <div class="pm-story-bracket" style="left: 66%; width: 20%;">
+              <div class="pm-story-bracket__line"></div>
+              <div class="pm-story-bracket__stem"></div>
+              <span class="pm-story-bracket__label">PODEVENTS &amp; MEDICAL WEAR</span>
+            </div>
+            <div class="pm-story-bracket pm-story-bracket--end" style="left: 88%; width: 11%;">
+              <div class="pm-story-bracket__line"></div>
+              <div class="pm-story-bracket__stem"></div>
+              <span class="pm-story-bracket__label">PREVENTION &amp; HEALTH ECOSYSTEM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Milestone Caption -->
+      <div class="pm-story-caption" id="pmStoryCaption" aria-live="polite">
+        <span class="pm-story-caption__date" id="pmStoryCapDate">Early 2024</span>
+        <strong class="pm-story-caption__title" id="pmStoryCapTitle">PodMyth</strong>
+        <span class="pm-story-caption__desc" id="pmStoryCapDesc">Launched a medical podcast to debunk dangerous myths after a viral video exposed how misinformation destroys families.</span>
+      </div>
+
+      <!-- Centered Pill Navigation Control Bar -->
+      <div class="pm-story-controls">
+        <button type="button" class="pm-story-ctrl-btn" id="pmStoryPrev" aria-label="Previous milestone">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="pm-story-progress" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="pmStoryProgressBar">
+          <div class="pm-story-progress__fill" id="pmStoryProgressFill"></div>
+          <span class="pm-story-progress__dot" id="pmStoryProgressDot"></span>
+        </div>
+        <button type="button" class="pm-story-ctrl-btn" id="pmStoryNext" aria-label="Next milestone">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 </section>
 
-<article style="background:var(--bg-white); padding: 60px 22px 80px;">
-  <div class="pm-article-prose pm-article-body">
-    <p>
-      In a landscape crowded with health misinformation, a group of medical students at the University of Zimbabwe decided to build a clearer standard. PodMyth began with co-founders <strong>Genius Chipfupa</strong> and <strong>Tafadzwa Dhedheya</strong>, who shared a focus on making complex medical science understandable and verifiable.
-    </p>
+<script>
+(function () {
+  var milestones = [
+    {
+      date: "Early 2024",
+      title: "PodMyth",
+      desc: "Launched a medical podcast to debunk dangerous myths after a viral video exposed how misinformation destroys families.",
+      pos: 2,
+      tone: "dark",
+      height: 76
+    },
+    {
+      date: "Late 2024",
+      title: "PodGuide",
+      desc: "Added mentorship and academic guidance for medical and health students seeking direction beyond episodes.",
+      pos: 21,
+      tone: "dark",
+      height: 88
+    },
+    {
+      date: "Early 2025",
+      title: "PodTech & PodAI",
+      desc: "Entered healthcare engineering and artificial intelligence innovation to build practical tools for real clinical gaps.",
+      pos: 35,
+      tone: "blue",
+      height: 108
+    },
+    {
+      date: "Late 2025",
+      title: "PodArticles",
+      desc: "Launched written publications for readers who wanted to read, reflect, and ponder on health topics.",
+      pos: 52,
+      tone: "blue",
+      height: 132
+    },
+    {
+      date: "March 2026",
+      title: "PodEvents",
+      desc: "Formalized event organizing and ticketing to give the medical community a real space to gather.",
+      pos: 68,
+      tone: "blue",
+      height: 162
+    },
+    {
+      date: "August 2026",
+      title: "Medical Wear",
+      desc: "Introduced authentic scrubs and medical gear built for healthcare professionals and students.",
+      pos: 82,
+      tone: "red",
+      height: 196
+    },
+    {
+      date: "2027+",
+      title: "The Future",
+      desc: "Expanding into hospitals, laboratories, pharmacies, digital health tracking, and a medical aid scheme to reduce bills and champion prevention.",
+      pos: 96,
+      tone: "red",
+      height: 232
+    }
+  ];
 
-    <p>
-      Their first podcast episode, exploring common myths around genetics, showed a clear public demand for trustworthy, accessible medical explanations. That early response shaped PodMyth Holdings into a multi-division organization.
-    </p>
+  var ticksRoot = document.getElementById("pmStoryTicks");
+  var prevBtn = document.getElementById("pmStoryPrev");
+  var nextBtn = document.getElementById("pmStoryNext");
+  var progressBar = document.getElementById("pmStoryProgressBar");
+  var progressFill = document.getElementById("pmStoryProgressFill");
+  var progressDot = document.getElementById("pmStoryProgressDot");
+  var capDate = document.getElementById("pmStoryCapDate");
+  var capTitle = document.getElementById("pmStoryCapTitle");
+  var capDesc = document.getElementById("pmStoryCapDesc");
+  var scrollWrap = document.getElementById("pmStoryScroll");
 
-    <blockquote style="margin:32px 0; padding:24px 28px; background:var(--bg-canvas); border-left:3px solid var(--accent-blue); border-radius:0 14px 14px 0; font-size:20px; font-weight:500; line-height:1.45;">
-      "Knowledge must be translated into real-world action, from medical dialogue to software, hackathons, mentorship, and community outreach."
-    </blockquote>
+  if (!ticksRoot) return;
 
-    <p>
-      Today, PodMyth operates across dedicated divisions:
-    </p>
+  var totalTicks = 96;
+  var milestoneByTick = {};
+  milestones.forEach(function (m, idx) {
+    var tickIdx = Math.round((m.pos / 100) * (totalTicks - 1));
+    milestoneByTick[tickIdx] = { data: m, index: idx };
+  });
 
-    <div class="pm-grid-2" style="margin:28px 0 36px; font-size:15px; line-height:1.5;">
-      <div class="pm-card" style="padding:20px; background:var(--bg-canvas); box-shadow:none;">
-        <strong>PodCast</strong>
-        <p style="margin:6px 0 0; color:var(--ink-secondary);">Evidence-based video and audio episodes breaking down clinical concepts for general audiences.</p>
-      </div>
-      <div class="pm-card" style="padding:20px; background:var(--bg-canvas); box-shadow:none;">
-        <strong>PodEvents</strong>
-        <p style="margin:6px 0 0; color:var(--ink-secondary);">Event organization, online ticketing, and media coverage for walkathons, marathons, gala dinners, camps, and hikes.</p>
-      </div>
-      <div class="pm-card" style="padding:20px; background:var(--bg-canvas); box-shadow:none;">
-        <strong>Store (TANC &amp; ScrubLab)</strong>
-        <p style="margin:6px 0 0; color:var(--ink-secondary);">TANC scrubs, ScrubLab four-way stretch apparel, clinical lab coats, stethoscopes, and medical essentials.</p>
-      </div>
-      <div class="pm-card" style="padding:20px; background:var(--bg-canvas); box-shadow:none;">
-        <strong>PodArticles</strong>
-        <p style="margin:6px 0 0; color:var(--ink-secondary);">Published articles, health-tech briefs, and antimicrobial resistance reporting.</p>
-      </div>
-      <div class="pm-card" style="padding:20px; background:var(--bg-canvas); box-shadow:none;">
-        <strong>PodTech</strong>
-        <p style="margin:6px 0 0; color:var(--ink-secondary);">Custom software engineering, digital tools, and technical solutions for medical teams.</p>
-      </div>
-      <div class="pm-card" style="padding:20px; background:var(--bg-canvas); box-shadow:none;">
-        <strong>PodAI (Chengeto)</strong>
-        <p style="margin:6px 0 0; color:var(--ink-secondary);">Home of Chengeto, a health tutoring and information app with pill reminders, symptom tracking, and doctors on board.</p>
-      </div>
-    </div>
+  var barButtons = [];
 
-    <p>
-      Alongside the co-founders, the executive PodMyth board includes <strong>Nomqhele Shava</strong>, <strong>Chandler Turugari</strong>, <strong>Elijah Dakwa</strong>, and <strong>Thembani Edmond</strong>, supported by technical and production leads. Community programs such as PodGuide Mentorship (over 2,000 participants) and PodDonations outreach (including menstrual health drives at Tichakunda Secondary School) extend our work beyond the studio.
-    </p>
+  for (var i = 0; i < totalTicks; i++) {
+    var t = i / (totalTicks - 1);
+    var pct = t * 100;
+    if (milestoneByTick[i]) {
+      var entry = milestoneByTick[i];
+      var m = entry.data;
+      var idx = entry.index;
 
-    <div class="pm-cta-row pm-cta-row--left" style="margin-top:32px;">
-      <a href="/team" class="pm-btn pm-btn-primary">Meet Leadership &amp; Team</a>
-      <a href="/contact" class="pm-btn pm-btn-outline">Contact Us</a>
-    </div>
-  </div>
-</article>
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pm-story-milestone pm-story-milestone--" + m.tone;
+      btn.style.left = pct + "%";
+      btn.style.setProperty("--bar-h", m.height + "px");
+      btn.setAttribute("aria-label", m.date + ", " + m.title + ": " + m.desc);
+      btn.setAttribute("data-idx", String(idx));
+
+      var bar = document.createElement("span");
+      bar.className = "pm-story-milestone__bar";
+
+      var tip = document.createElement("div");
+      tip.className = "pm-story-tooltip";
+      if (pct < 16) tip.classList.add("pm-story-tooltip--left");
+      if (pct > 84) tip.classList.add("pm-story-tooltip--right");
+      tip.innerHTML =
+        '<div class="pm-story-tooltip__date">' + m.date + '</div>' +
+        '<div class="pm-story-tooltip__title">' + m.title + '</div>' +
+        '<div class="pm-story-tooltip__desc">' + m.desc + '</div>';
+
+      btn.appendChild(bar);
+      btn.appendChild(tip);
+
+      (function (targetIdx) {
+        btn.addEventListener("click", function () {
+          selectMilestone(targetIdx, true);
+        });
+      })(idx);
+
+      ticksRoot.appendChild(btn);
+      barButtons.push(btn);
+    } else {
+      var tick = document.createElement("span");
+      var tone = "dark";
+      if (pct >= 31 && pct < 74) tone = "blue";
+      else if (pct >= 74) tone = "red";
+
+      /* Smooth exponential growth curve across 2024 to 2027+ */
+      var expH = Math.round(14 + 136 * Math.pow(t, 3.1));
+
+      tick.className = "pm-story-tick pm-story-tick--" + tone;
+      tick.style.left = pct + "%";
+      tick.style.height = expH + "px";
+      ticksRoot.appendChild(tick);
+    }
+  }
+
+  var activeIdx = 0;
+  var phrases = document.querySelectorAll("[data-story-milestone]");
+
+  function selectMilestone(idx, scrollIfNeeded) {
+    if (idx < 0) idx = 0;
+    if (idx >= milestones.length) idx = milestones.length - 1;
+    activeIdx = idx;
+    var m = milestones[idx];
+
+    barButtons.forEach(function (b, bIdx) {
+      b.classList.toggle("is-active", bIdx === idx);
+    });
+
+    phrases.forEach(function (p) {
+      var pIdx = parseInt(p.getAttribute("data-story-milestone"), 10);
+      p.classList.toggle("is-active", pIdx === idx);
+    });
+
+    capDate.textContent = m.date;
+    capTitle.textContent = m.title;
+    capDesc.textContent = m.desc;
+
+    var ratio = (idx + 1) / milestones.length;
+    var fillPct = Math.max(14, Math.round(ratio * 84));
+    progressFill.style.width = fillPct + "%";
+    progressDot.style.left = Math.min(92, fillPct + 6) + "%";
+    progressBar.setAttribute("aria-valuenow", String(idx + 1));
+
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === milestones.length - 1;
+
+    if (scrollIfNeeded && scrollWrap && scrollWrap.scrollWidth > scrollWrap.clientWidth) {
+      var targetBtn = barButtons[idx];
+      if (targetBtn) {
+        var centerOffset = targetBtn.offsetLeft - scrollWrap.clientWidth / 2;
+        scrollWrap.scrollTo({ left: Math.max(0, centerOffset), behavior: "smooth" });
+      }
+    }
+  }
+
+  prevBtn.addEventListener("click", function () {
+    selectMilestone(activeIdx - 1, true);
+  });
+  nextBtn.addEventListener("click", function () {
+    selectMilestone(activeIdx + 1, true);
+  });
+
+  phrases.forEach(function (p) {
+    p.addEventListener("click", function () {
+      var idx = parseInt(p.getAttribute("data-story-milestone"), 10);
+      if (!isNaN(idx)) selectMilestone(idx, true);
+    });
+  });
+
+  selectMilestone(0, false);
+})();
+</script>
 {% endblock %}
