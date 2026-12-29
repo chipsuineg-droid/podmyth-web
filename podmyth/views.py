@@ -487,6 +487,7 @@ def team():
         },
         "tafadzwa": {
             "position": "Chief Design Officer",
+            "quote": "Taking baby steps",
         },
         "thembani": {
             "position": "PodCast Co-host",
@@ -498,6 +499,7 @@ def team():
         },
         "tawana": {
             "position": "PodHealth Director",
+            "quote": "Much to do, much to learn, much to be",
             "linkedin": "https://www.linkedin.com/in/tawana-kuwana-1bb00b360?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
         },
     }
@@ -526,11 +528,11 @@ def team():
             "name": "Tawana",
             "surname": "Kuwana",
             "position": "PodHealth Director",
-            "quote": "",
+            "quote": "Much to do, much to learn, much to be",
             "image": "Tawana.jpg",
             "linkedin": "https://www.linkedin.com/in/tawana-kuwana-1bb00b360?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
         })
-    order_rank = {"genius": 1, "tafadzwa": 2, "thembani": 3, "tawana": 4, "nomqhele": 5}
+    order_rank = {"genius": 1, "nomqhele": 2, "tafadzwa": 3, "tawana": 4, "thembani": 5}
     members.sort(key=lambda x: order_rank.get((x["name"] or "").strip().lower(), 99))
     from flask import make_response
     resp = make_response(render_template("team.html", Team=members))
