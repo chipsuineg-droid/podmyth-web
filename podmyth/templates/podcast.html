@@ -1,41 +1,193 @@
 {% extends "base.html" %}
-{% block title %}PodCast | @podmedmyth | PodMyth{% endblock %}
+{% block title %}PodMyth Podcast | PodMyth{% endblock %}
 
 {% block page %}
-<!-- PodCast Editorial Header & Latest Episode -->
-<section class="pm-hero pm-hero--dark pm-dark" style="min-height:auto; padding-bottom:64px;">
-  <div class="pm-hero__header">
-    <span class="pm-eyebrow pm-eyebrow--light">PodCast &middot; @podmedmyth &middot; 2.08K Subscribers on YouTube</span>
+<!-- 1. Apple-Style Dark Editorial Hero & Latest Episode -->
+<section class="pm-pod-hero pm-dark">
+  <div class="pm-pod-hero__inner">
     {% if latest|length > 1 %}
-      <h1 class="pm-hero__title">{{ latest[0] }}</h1>
-      <p class="pm-hero__subtitle">{{ latest[1] | truncatewords(28) }}</p>
-      <div class="pm-cta-row">
-        <a href="{{ latest[3] }}" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Watch on YouTube</a>
-        <a href="/review/addcomment/{{ latest[4] }}" class="pm-btn pm-btn-outline">Watch &amp; Discuss</a>
-        <a href="#guest-partner" class="pm-btn pm-btn-ghost">Be a Guest / Partner</a>
+      {% set raw_title = latest[0] %}
+      {% if '?' in raw_title %}
+        {% set title_parts = raw_title.split('?', 1) %}
+        {% set hero_main = title_parts[0].strip() ~ '?' %}
+        {% set hero_sub = title_parts[1].strip() %}
+      {% else %}
+        {% set hero_main = raw_title %}
+        {% set hero_sub = '' %}
+      {% endif %}
+      {% set hero_is_lumbar = ('lumbar' in raw_title|lower) or ('kutorwa' in raw_title|lower) %}
+      {% set hero_img = url_for('static', filename='img/podcast/podcast-cohosts-lumbar.jpg') if hero_is_lumbar else (latest[2] | episode_thumb) %}
+      <h1 class="pm-pod-hero__title">{{ hero_main }}</h1>
+      {% if hero_sub %}
+        <p class="pm-pod-hero__subtitle">{{ hero_sub }}</p>
+      {% endif %}
+      <div class="pm-pod-hero__actions">
+        <a href="{{ latest[3] }}" target="_blank" rel="noopener" class="pm-btn pm-btn-primary pm-btn-lg">Watch on YouTube</a>
+        <button type="button"
+                class="pm-btn pm-btn-outline pm-btn-lg pm-pod-read-trigger"
+                data-ep-title="{{ latest[0] }}"
+                data-ep-desc="{{ latest[1] }}"
+                data-ep-img="{{ hero_img }}"
+                data-ep-link="{{ latest[3] }}"
+                data-ep-discuss="/review/addcomment/{{ latest[4] }}">
+          Read Episode Notes
+        </button>
+        <a href="/review/addcomment/{{ latest[4] }}" class="pm-btn pm-btn-ghost pm-btn-lg">Discuss</a>
+      </div>
+
+      <div class="pm-pod-hero__stage">
+        <img src="{{ hero_img }}" alt="{{ latest[0] }}" />
       </div>
     {% else %}
-      <h1 class="pm-hero__title">The PodMyth Podcast.</h1>
-      <p class="pm-hero__subtitle">Debunking medical myths with evidence-based clinical conversations.</p>
-      <div class="pm-cta-row">
-        <a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Subscribe on YouTube</a>
-        <a href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64" target="_blank" rel="noopener" class="pm-btn pm-btn-outline">Listen on Spotify</a>
+      <h1 class="pm-pod-hero__title">PodMyth Podcast.</h1>
+      <p class="pm-pod-hero__subtitle">Evidence-based medical dialogue across Africa.</p>
+      <div class="pm-pod-hero__actions">
+        <a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener" class="pm-btn pm-btn-primary pm-btn-lg">Watch on YouTube</a>
+        <a href="#read-podcast" class="pm-btn pm-btn-outline pm-btn-lg">About the Show</a>
+        <a href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64" target="_blank" rel="noopener" class="pm-btn pm-btn-ghost pm-btn-lg">Spotify</a>
+      </div>
+
+      <div class="pm-pod-hero__stage">
+        <img src="{{ url_for('static', filename='img/podcast/podcast-impact-studio.jpg') }}" alt="PodMyth Podcast Studio" />
       </div>
     {% endif %}
   </div>
-
-  {% if latest|length > 1 %}
-  <div class="pm-hero__media" style="max-width:860px;">
-    <img src="{{ latest[2] | episode_thumb }}" alt="{{ latest[0] }}" />
-  </div>
-  {% endif %}
 </section>
 
-<!-- All Published Episodes on @podmedmyth -->
-<section style="padding: 48px 0 64px;">
+<!-- 2. Full-Width Dark Charcoal Podcast Partners Banner -->
+<section class="pm-pod-partners-wrap" aria-label="PodMyth Podcast Partners">
+  <div class="pm-pod-partners">
+    <div class="pm-pod-partners__head">
+      <h2 class="pm-pod-partners__title">Trusted by partners advancing healthcare.</h2>
+      <a href="#guest-partner" class="pm-pod-partners__cta">Partner With PodMyth</a>
+    </div>
+
+    <div class="pm-pod-partners__marquee" aria-hidden="true">
+      <div class="pm-pod-partners__track">
+        {% set partner_logos = [
+          ('ZBC', 'img/partners/zbc.png'),
+          ("Men's Clinic International", 'img/partners/mens-clinic.png'),
+          ('ZiMSA', 'img/partners/zimsa.jpg'),
+          ('Seventh-day Adventist Church', 'img/partners/sda.png'),
+          ('Page & Pawn', 'img/partners/page-and-pawn.png')
+        ] %}
+        {% for _ in [1, 2, 3, 4] %}
+          {% for name, img_path in partner_logos %}
+          <div class="pm-pod-partner-tile" title="{{ name }}">
+            <img src="{{ url_for('static', filename=img_path) }}" alt="{{ name }}" />
+          </div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Watch, Listen, or Read & Quick Collaboration Links + Studio Gallery -->
+<section id="read-podcast" class="pm-pod-about">
+  <div class="pm-container--wide">
+    <div class="pm-pod-about__grid">
+      <div class="pm-pod-about__lead">
+        <span class="pm-eyebrow">PodMyth Podcast</span>
+        <h2 class="pm-pod-about__title">Watch, listen, or read.</h2>
+        <p class="pm-pod-about__copy">
+          Evidence-based conversations replacing harmful medical myths with clinical truth. Stream full episodes on YouTube and Spotify, or read full show notes right here.
+        </p>
+      </div>
+
+      <div class="pm-pod-quicklinks">
+        <a href="#guest-partner" class="pm-pod-quicklink">
+          <div>
+            <strong>Be a Guest on Our Podcast</strong>
+            <span>Apply or nominate a clinician or researcher</span>
+          </div>
+          <span class="pm-pod-quicklink__arrow" aria-hidden="true">&rsaquo;</span>
+        </a>
+        <a href="#guest-partner" class="pm-pod-quicklink">
+          <div>
+            <strong>Partner With Our Podcast</strong>
+            <span>Sponsor episodes or co-produce awareness series</span>
+          </div>
+          <span class="pm-pod-quicklink__arrow" aria-hidden="true">&rsaquo;</span>
+        </a>
+        <a href="#guest-partner" class="pm-pod-quicklink">
+          <div>
+            <strong>Invite Our Podcast Crew</strong>
+            <span>Book live coverage for your conference or expo</span>
+          </div>
+          <span class="pm-pod-quicklink__arrow" aria-hidden="true">&rsaquo;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Inside the Studio & Broadcast Gallery -->
+    <div class="pm-pod-gallery">
+      <figure class="pm-pod-gallery__item">
+        <img src="{{ url_for('static', filename='img/podcast/podcast-table-trio.jpg') }}" alt="First Episode" />
+        <figcaption>First Episode</figcaption>
+      </figure>
+      <figure class="pm-pod-gallery__item">
+        <img src="{{ url_for('static', filename='img/podcast/podcast-studio-set.jpg') }}" alt="Production Set" />
+        <figcaption>Production Set</figcaption>
+      </figure>
+      <figure class="pm-pod-gallery__item">
+        <img src="{{ url_for('static', filename='img/podcast/podcast-cameras-rig.jpg') }}" alt="Multi-Cam Rig" />
+        <figcaption>Multi-Cam Rig</figcaption>
+      </figure>
+      <figure class="pm-pod-gallery__item">
+        <img src="{{ url_for('static', filename='img/podcast/podcast-zbc-feature.jpg') }}" alt="ZBC News Feature" />
+        <figcaption>ZBC News Feature</figcaption>
+      </figure>
+    </div>
+
+    <!-- Co-Hosts Strip with Team Photos -->
+    <div class="pm-pod-hosts">
+      <div class="pm-pod-hosts__head">
+        <span class="pm-eyebrow">Co-Hosts</span>
+        <h3 class="pm-pod-hosts__title">Hosted by clinicians and storytellers.</h3>
+      </div>
+      <div class="pm-pod-hosts__grid">
+        <div class="pm-pod-host-card">
+          <img class="pm-pod-host-card__photo" src="{{ url_for('static', filename='team/Genius.jpg') }}" alt="Genius Chipfupa" />
+          <div>
+            <strong>Genius Chipfupa</strong>
+            <span>Co-Founder &amp; Co-Host</span>
+          </div>
+        </div>
+        <div class="pm-pod-host-card">
+          <img class="pm-pod-host-card__photo" src="{{ url_for('static', filename='team/Tafadzwa.jpg') }}" alt="Tafadzwa Dhedheya" />
+          <div>
+            <strong>Tafadzwa Dhedheya</strong>
+            <span>Co-Founder &amp; Co-Host</span>
+          </div>
+        </div>
+        <div class="pm-pod-host-card">
+          <img class="pm-pod-host-card__photo" src="{{ url_for('static', filename='team/Thembani.jpg') }}" alt="Thembani Edmond" />
+          <div>
+            <strong>Thembani Edmond</strong>
+            <span>Co-Host</span>
+          </div>
+        </div>
+        <div class="pm-pod-host-card">
+          <img class="pm-pod-host-card__photo" src="{{ url_for('static', filename='team/Nomqhele.jpg') }}" alt="Nomqhele Shava" />
+          <div>
+            <strong>Nomqhele Shava</strong>
+            <span>Co-Host</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Published Episodes Shelf (Watch + Read Notes + Like) -->
+<section id="episodes-shelf" class="pm-pod-episodes">
   <div class="pm-container--wide">
     <div class="pm-toolbar">
-      <h2 class="pm-shelf-heading" style="margin:0;">Published Episodes. <span>Co-hosted by Genius Chipfupa, Thembani Edmond, and Tafadzwa Dhedheya.</span></h2>
+      <div>
+        <span class="pm-eyebrow">Episodes</span>
+        <h2 class="pm-shelf-heading" style="margin:4px 0 0;">Published Episodes. <span>Watch on YouTube or read show notes.</span></h2>
+      </div>
 
       <form action="/podcast/episodes/find" method="POST" class="pm-search-inline">
         <input type="text" name="title" placeholder="Search episodes..." />
@@ -46,24 +198,44 @@
     {% if latest_episodes %}
       <div class="pm-grid-3">
         {% for ep in latest_episodes %}
-        <article class="pm-card pm-reveal">
+        {% set ep_is_lumbar = ('lumbar' in ep.title|lower) or ('kutorwa' in ep.title|lower) %}
+        {% set ep_img = url_for('static', filename='img/podcast/podcast-cohosts-lumbar.jpg') if ep_is_lumbar else (ep.image | episode_thumb) %}
+        {% set ep_like_count = episode_likes.get(ep.id|string, 0) %}
+        <article class="pm-card pm-pod-ep-card pm-reveal">
           <div class="pm-card__media">
-            <img src="{{ ep.image | episode_thumb }}" alt="{{ ep.title }}" />
+            <img src="{{ ep_img }}" alt="{{ ep.title }}" />
           </div>
           <div class="pm-card__body">
-            <span class="pm-eyebrow">YouTube Episode</span>
-            <h3 class="pm-card__title">{{ ep.title | truncatewords(14) }}</h3>
-            <p class="pm-card__text">{{ ep.description | truncatewords(24) }}</p>
-            <div class="pm-card__meta">
-              <a href="/review/addcomment/{{ ep.id }}" class="pm-btn pm-btn-primary pm-btn-sm">Watch &amp; Comment</a>
-              <a href="{{ ep.link }}" target="_blank" rel="noopener" class="pm-link-arrow" style="font-size:13px;">YouTube &rsaquo;</a>
+            <span class="pm-eyebrow">PodMyth Podcast</span>
+            <h3 class="pm-card__title">{{ ep.title | truncatewords(12) }}</h3>
+            <p class="pm-card__text">{{ ep.description | truncatewords(18) }}</p>
+            <div class="pm-card__meta pm-pod-ep-card__actions">
+              <a href="{{ ep.link }}" target="_blank" rel="noopener" class="pm-btn pm-btn-primary pm-btn-sm">Watch</a>
+              <button type="button"
+                      class="pm-btn pm-btn-outline pm-btn-sm pm-pod-read-trigger"
+                      data-ep-title="{{ ep.title }}"
+                      data-ep-desc="{{ ep.description }}"
+                      data-ep-img="{{ ep_img }}"
+                      data-ep-link="{{ ep.link }}"
+                      data-ep-discuss="/review/addcomment/{{ ep.id }}">
+                Read Notes
+              </button>
+              <button type="button"
+                      class="pm-pod-like-btn"
+                      data-like-ep="{{ ep.id }}"
+                      aria-label="Like episode"
+                      aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span data-like-count>{{ ep_like_count }}</span>
+              </button>
+              <a href="/review/addcomment/{{ ep.id }}" class="pm-link-arrow" style="font-size:13px; margin-left:auto;">Discuss &rsaquo;</a>
             </div>
           </div>
         </article>
         {% endfor %}
       </div>
 
-      <div style="text-align:center; margin-top:36px;">
+      <div style="text-align:center; margin-top:40px;">
         <a href="/podcast/episodes" class="pm-btn pm-btn-outline">View Complete Episode Archive</a>
       </div>
     {% else %}
@@ -74,49 +246,48 @@
   </div>
 </section>
 
-<!-- Health Expos & Live Podcast Presence -->
+<!-- 5. Field Recordings & Expos -->
 <section id="podcast-events" style="background:var(--bg-white); padding: 64px 0; border-top:1px solid var(--hairline);" class="pm-reveal">
   <div class="pm-container--wide">
-    <h2 class="pm-shelf-heading">Field Recordings &amp; Health Expos. <span>Taking medical dialogue beyond the studio.</span></h2>
+    <h2 class="pm-shelf-heading">Field Recordings &amp; Expos. <span>Beyond the studio.</span></h2>
     <div class="pm-grid-3">
       <div class="pm-card" style="background:var(--bg-canvas); box-shadow:none;">
         <div class="pm-card__body">
-          <span class="pm-eyebrow">Media Coverage</span>
+          <span class="pm-eyebrow">Awareness</span>
           <h3 class="pm-card__title">Breast Cancer Awareness</h3>
-          <p class="pm-card__text">On-site screening interviews and survivor voices supporting early detection and mammogram education.</p>
+          <p class="pm-card__text">On-site screening interviews and survivor voices supporting early detection.</p>
         </div>
       </div>
 
       <div class="pm-card" style="background:var(--bg-canvas); box-shadow:none;">
         <div class="pm-card__body">
-          <span class="pm-eyebrow">Event Coverage</span>
-          <h3 class="pm-card__title">Chace Up &amp; ZiMSA AGM</h3>
-          <p class="pm-card__text">Recording live discussions, delegate reflections, and medical community stories in the field.</p>
+          <span class="pm-eyebrow">Conferences</span>
+          <h3 class="pm-card__title">Chass Hub &amp; ZiMSA AGM</h3>
+          <p class="pm-card__text">Live discussions and medical community stories recorded in the field.</p>
         </div>
       </div>
 
       <div class="pm-card" style="background:var(--bg-canvas); box-shadow:none;">
         <div class="pm-card__body">
-          <span class="pm-eyebrow">Upcoming</span>
+          <span class="pm-eyebrow">Expos</span>
           <h3 class="pm-card__title">Health Expos</h3>
-          <p class="pm-card__text">Dedicated Health Expo appearances and live podcast booths will be added here soon. Invite our crew to your upcoming expo.</p>
+          <p class="pm-card__text">Live podcast booths and medical outreach coverage across Zimbabwe.</p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Be a Guest & Partner With PodCast -->
+<!-- 6. Be a Guest & Partner With PodMyth Podcast -->
 <section id="guest-partner" style="padding: 64px 0 80px;" class="pm-reveal">
   <div class="pm-container--wide">
-    <h2 class="pm-shelf-heading">Collaborate With PodCast. <span>Join us on mic or sponsor an episode.</span></h2>
+    <h2 class="pm-shelf-heading">Collaborate. <span>Join us on mic or sponsor an episode.</span></h2>
     <div class="pm-grid-2">
-      <!-- Be a Guest / Invite Form -->
       <div class="pm-card" style="padding:32px;">
-        <span class="pm-eyebrow">Guest Applications &amp; Invites</span>
-        <h3 style="margin:4px 0 8px; font-size:22px; font-weight:600;">Be a Guest on PodMyth</h3>
+        <span class="pm-eyebrow">Guest Applications</span>
+        <h3 style="margin:4px 0 8px; font-size:22px; font-weight:600;">Be a Guest</h3>
         <p style="margin:0 0 20px; font-size:14px; color:var(--ink-secondary);">
-          Clinicians, researchers, medical educators, and patients with a story or myth to clarify can apply or nominate a guest for an upcoming recording.
+          Clinicians, researchers, and storytellers can apply or nominate a guest for an upcoming episode.
         </p>
         <form action="/inquire" method="POST">
           <input type="hidden" name="division" value="PodCast Guest" />
@@ -134,23 +305,22 @@
             <input id="guestPhone" type="tel" name="phone" class="pm-input" placeholder="+263..." />
           </div>
           <div class="pm-form-group">
-            <label for="guestTopic">Proposed Topic or Medical Specialty</label>
+            <label for="guestTopic">Proposed Topic or Specialty</label>
             <input id="guestTopic" type="text" name="topic" class="pm-input" placeholder="e.g. Maternal Health, Cardiology, AMR" />
           </div>
           <div class="pm-form-group">
-            <label for="guestDetails">Why this topic matters</label>
+            <label for="guestDetails">Topic Overview</label>
             <textarea id="guestDetails" name="details" rows="3" class="pm-textarea" placeholder="Share a brief overview or guest bio..." required></textarea>
           </div>
           <button type="submit" class="pm-btn pm-btn-primary">Submit Guest Request</button>
         </form>
       </div>
 
-      <!-- Partner / Sponsor Form -->
       <div class="pm-card" style="padding:32px;">
-        <span class="pm-eyebrow">Sponsorship &amp; Media Partnerships</span>
-        <h3 style="margin:4px 0 8px; font-size:22px; font-weight:600;">Partner With PodCast</h3>
+        <span class="pm-eyebrow">Sponsorships</span>
+        <h3 style="margin:4px 0 8px; font-size:22px; font-weight:600;">Partner With Us</h3>
         <p style="margin:0 0 20px; font-size:14px; color:var(--ink-secondary);">
-          Health institutions, NGOs, medical suppliers, and universities can sponsor episodes, co-produce awareness series, or host live podcast sessions at expos.
+          Sponsor episodes, co-produce health series, or host live podcast sessions at expos.
         </p>
         <form action="/inquire" method="POST">
           <input type="hidden" name="division" value="PodCast Partner" />
@@ -169,11 +339,11 @@
           </div>
           <div class="pm-form-group">
             <label for="partTopic">Partnership Type</label>
-            <input id="partTopic" type="text" name="topic" class="pm-input" placeholder="e.g. Episode Sponsorship, Health Expo Booth, Series Co-Production" />
+            <input id="partTopic" type="text" name="topic" class="pm-input" placeholder="e.g. Episode Sponsorship, Health Expo Booth" />
           </div>
           <div class="pm-form-group">
             <label for="partDetails">Partnership Details</label>
-            <textarea id="partDetails" name="details" rows="3" class="pm-textarea" placeholder="Tell us about your campaign goals and timeline..." required></textarea>
+            <textarea id="partDetails" name="details" rows="3" class="pm-textarea" placeholder="Tell us about your campaign goals..." required></textarea>
           </div>
           <button type="submit" class="pm-btn pm-btn-outline">Send Partnership Inquiry</button>
         </form>
@@ -182,14 +352,119 @@
   </div>
 </section>
 
-<!-- Listen Elsewhere Strip -->
+<!-- 7. Listen Elsewhere Strip -->
 <section style="background:var(--bg-white); padding:52px 22px; border-top:1px solid var(--hairline);">
   <div class="pm-container" style="text-align:center;">
-    <h2 style="margin:0; font-size:24px; font-weight:600;">Stream on YouTube and Spotify.</h2>
+    <h2 style="margin:0; font-size:26px; font-weight:600; letter-spacing:-0.02em;">Stream PodMyth Podcast on YouTube and Spotify.</h2>
     <div class="pm-cta-row">
-      <a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">YouTube (@podmedmyth)</a>
-      <a href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64" target="_blank" rel="noopener" class="pm-btn pm-btn-outline">Spotify</a>
+      <a href="https://www.youtube.com/@podmedmyth" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Watch on YouTube</a>
+      <a href="https://open.spotify.com/user/31mote7p5gpsotvuqxb2dpi2af64" target="_blank" rel="noopener" class="pm-btn pm-btn-outline">Listen on Spotify</a>
     </div>
   </div>
 </section>
+
+<!-- Apple-Style Episode Show Notes Reader Modal -->
+<div class="pm-pod-reader-backdrop" id="pmPodReaderBackdrop" hidden></div>
+<div class="pm-pod-reader" id="pmPodReader" role="dialog" aria-modal="true" aria-labelledby="pmPodReaderTitle" hidden>
+  <button type="button" class="pm-pod-reader__close" id="pmPodReaderClose" aria-label="Close episode notes">&times;</button>
+  <div class="pm-pod-reader__media">
+    <img id="pmPodReaderImg" src="" alt="" />
+  </div>
+  <div class="pm-pod-reader__body">
+    <span class="pm-eyebrow">PodMyth Podcast &middot; Episode Notes</span>
+    <h2 id="pmPodReaderTitle" class="pm-pod-reader__title"></h2>
+    <p class="pm-pod-reader__hosts">Co-hosted by Genius Chipfupa, Tafadzwa Dhedheya, Thembani Edmond, and Nomqhele Shava</p>
+    <div id="pmPodReaderDesc" class="pm-pod-reader__desc"></div>
+    <div class="pm-pod-reader__actions">
+      <a id="pmPodReaderWatch" href="#" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Watch on YouTube</a>
+      <a id="pmPodReaderDiscuss" href="#" class="pm-btn pm-btn-outline">Discuss</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById("pmPodReader");
+  var backdrop = document.getElementById("pmPodReaderBackdrop");
+  var closeBtn = document.getElementById("pmPodReaderClose");
+  var rTitle = document.getElementById("pmPodReaderTitle");
+  var rDesc = document.getElementById("pmPodReaderDesc");
+  var rImg = document.getElementById("pmPodReaderImg");
+  var rWatch = document.getElementById("pmPodReaderWatch");
+  var rDiscuss = document.getElementById("pmPodReaderDiscuss");
+
+  if (modal && backdrop) {
+    function openReader(btn) {
+      rTitle.textContent = btn.getAttribute("data-ep-title") || "PodMyth Podcast Episode";
+      rDesc.textContent = btn.getAttribute("data-ep-desc") || "";
+      var img = btn.getAttribute("data-ep-img") || "";
+      rImg.src = img;
+      rImg.alt = rTitle.textContent;
+      rWatch.href = btn.getAttribute("data-ep-link") || "https://www.youtube.com/@podmedmyth";
+      rDiscuss.href = btn.getAttribute("data-ep-discuss") || "/podcast/episodes";
+
+      backdrop.hidden = false;
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      closeBtn.focus();
+    }
+
+    function closeReader() {
+      backdrop.hidden = true;
+      modal.hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".pm-pod-read-trigger").forEach(function (btn) {
+      btn.addEventListener("click", function () { openReader(btn); });
+    });
+
+    closeBtn.addEventListener("click", closeReader);
+    backdrop.addEventListener("click", closeReader);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeReader();
+    });
+  }
+
+  /* Episode Like Feature */
+  var likedKey = "pm_liked_episodes";
+  var likedMap = {};
+  try {
+    likedMap = JSON.parse(localStorage.getItem(likedKey) || "{}") || {};
+  } catch (e) {
+    likedMap = {};
+  }
+
+  document.querySelectorAll(".pm-pod-like-btn").forEach(function (btn) {
+    var epId = btn.getAttribute("data-like-ep");
+    var countEl = btn.querySelector("[data-like-count]");
+    if (likedMap[epId]) {
+      btn.classList.add("is-liked");
+      btn.setAttribute("aria-pressed", "true");
+    }
+
+    btn.addEventListener("click", function () {
+      var isLiked = !!likedMap[epId];
+      var action = isLiked ? "unlike" : "like";
+      likedMap[epId] = !isLiked;
+      try { localStorage.setItem(likedKey, JSON.stringify(likedMap)); } catch (e) {}
+      btn.classList.toggle("is-liked", !isLiked);
+      btn.setAttribute("aria-pressed", String(!isLiked));
+
+      fetch("/podcast/episode/" + encodeURIComponent(epId) + "/like", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: action })
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (countEl && typeof data.likes === "number") {
+          countEl.textContent = String(data.likes);
+        }
+      })
+      .catch(function () {});
+    });
+  });
+})();
+</script>
 {% endblock %}

@@ -1222,6 +1222,30 @@ def search():
     )
 
 
+def _episode_likes_path():
+    return os.path.join(current_app.instance_path, "episode_likes.json")
+
+
+def _load_episode_likes():
+    import json
+    p = _episode_likes_path()
+    if not os.path.exists(p):
+        return {}
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_episode_likes(data):
+    import json
+    os.makedirs(current_app.instance_path, exist_ok=True)
+    with open(_episode_likes_path(), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
 # ---------------- PODCAST ----------------
 @views.route("/podcast")
 def podcast():
@@ -1235,12 +1259,27 @@ def podcast():
             episodes["latest"] = row
         else:
             episodes[f"episode {i - 1}"] = row
+    episode_likes = _load_episode_likes()
     return render_template(
         "podcast.html",
         episodes=episodes,
         latest=episodes["latest"],
         latest_episodes=latest_episodes,
+        episode_likes=episode_likes,
     )
+
+
+@views.route("/podcast/episode/<int:ep_id>/like", methods=["POST"])
+def like_episode(ep_id):
+    data = request.get_json(silent=True) or {}
+    delta = -1 if data.get("action") == "unlike" else 1
+    likes = _load_episode_likes()
+    key = str(ep_id)
+    current = int(likes.get(key, 0))
+    updated = max(0, current + delta)
+    likes[key] = updated
+    _save_episode_likes(likes)
+    return jsonify({"id": ep_id, "likes": updated})
 
 
 @views.route("/podcast/episodes")
