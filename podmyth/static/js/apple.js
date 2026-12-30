@@ -1619,8 +1619,41 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }, 5500);
 
+  // ---------- Mobile Carousel Arrow Controls (Best Sellers & Store Categories) ----------
+  const bsGrid = document.querySelector("[data-bs-rotator]");
+  const bsPrev = document.querySelector("[data-bs-prev]");
+  const bsNext = document.querySelector("[data-bs-next]");
+  if (bsGrid && bsPrev && bsNext) {
+    const stepBs = (dir) => {
+      const card = bsGrid.querySelector(".pm-bestseller-card");
+      const step = card ? card.getBoundingClientRect().width + 12 : bsGrid.clientWidth;
+      bsGrid.scrollBy({ left: dir * step, behavior: "smooth" });
+    };
+    bsPrev.addEventListener("click", () => stepBs(-1));
+    bsNext.addEventListener("click", () => stepBs(1));
+  }
+
+  const catTrack = document.querySelector("[data-cat-track]");
+  const catPrev = document.querySelector("[data-cat-prev]");
+  const catNext = document.querySelector("[data-cat-next]");
+  if (catTrack && catPrev && catNext) {
+    catPrev.addEventListener("click", () => catTrack.scrollBy({ left: -210, behavior: "smooth" }));
+    catNext.addEventListener("click", () => catTrack.scrollBy({ left: 210, behavior: "smooth" }));
+  }
+
   // ---------- Scroll Reveal ----------
   const reveals = document.querySelectorAll(".pm-reveal");
+  const revealVisibleNow = () => {
+    const vh = window.innerHeight || 800;
+    reveals.forEach((el) => {
+      if (!el.classList.contains("is-visible")) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh + 140) {
+          el.classList.add("is-visible");
+        }
+      }
+    });
+  };
   if ("IntersectionObserver" in window && reveals.length) {
     const io = new IntersectionObserver(
       (entries) => {
@@ -1631,9 +1664,11 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.01, rootMargin: "0px 0px 180px 0px" }
     );
     reveals.forEach((el) => io.observe(el));
+    revealVisibleNow();
+    window.addEventListener("scroll", revealVisibleNow, { passive: true });
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
@@ -2101,8 +2136,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const knollBase = document.querySelector("[data-knoll-base]");
   const knollTop = document.querySelector("[data-knoll-top]");
   if (knollBase && knollTop) {
-    // 11 curated studio tones (excluding 20_black, 14_forest, 04_maroon, 07_slate)
-    const knollFrames = [
+    const isMobileHero = window.matchMedia && window.matchMedia("(max-width: 680px)").matches;
+    const desktopFrames = [
       "/static/img/hero-knoll/15_charcoal.webp",
       "/static/img/hero-knoll/23_stone.webp",
       "/static/img/hero-knoll/24_petrol.webp",
@@ -2115,6 +2150,26 @@ document.addEventListener("DOMContentLoaded", () => {
       "/static/img/hero-knoll/02_crimson.webp",
       "/static/img/hero-knoll/21_wine.webp",
     ];
+    const mobileFrames = [
+      "/static/img/hero-knoll-mobile/01_olive.webp",
+      "/static/img/hero-knoll-mobile/02_royal_blue.webp",
+      "/static/img/hero-knoll-mobile/03_forest.webp",
+      "/static/img/hero-knoll-mobile/04_lilac.webp",
+      "/static/img/hero-knoll-mobile/05_slate.webp",
+      "/static/img/hero-knoll-mobile/06_mocha.webp",
+      "/static/img/hero-knoll-mobile/07_navy.webp",
+      "/static/img/hero-knoll-mobile/08_burgundy.webp",
+      "/static/img/hero-knoll-mobile/09_onyx.webp",
+      "/static/img/hero-knoll-mobile/10_sage.webp",
+      "/static/img/hero-knoll-mobile/11_sky.webp",
+      "/static/img/hero-knoll-mobile/12_sand.webp",
+      "/static/img/hero-knoll-mobile/13_pearl.webp",
+    ];
+    const knollFrames = isMobileHero ? mobileFrames : desktopFrames;
+    if (isMobileHero) {
+      knollBase.src = knollFrames[0];
+      knollTop.src = knollFrames[1];
+    }
 
     const preloadFrame = (src) => {
       const im = new Image();
@@ -2153,7 +2208,8 @@ document.addEventListener("DOMContentLoaded", () => {
         knollTop.style.opacity = "1";
         void knollTop.offsetWidth;
 
-        const ease = "transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)";
+        const swipeMs = isMobileHero ? 1250 : 850;
+        const ease = `transform ${swipeMs / 1000}s cubic-bezier(0.22, 1, 0.36, 1)`;
         knollBase.style.transition = ease;
         knollTop.style.transition = ease;
         knollBase.style.transform = `translate3d(${-dir * 100}%, 0, 0)`;
@@ -2178,7 +2234,7 @@ document.addEventListener("DOMContentLoaded", () => {
           } else {
             finishReset();
           }
-        }, 880);
+        }, swipeMs + 30);
       };
 
       if (!knollTop.getAttribute("src")?.endsWith(nextSrc)) {
@@ -2191,10 +2247,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    let autoTimer = setInterval(() => transitionToSlide(currentIdx + 1, 1), 5500);
+    const slideDelayMs = isMobileHero ? 8000 : 5500;
+    let autoTimer = setInterval(() => transitionToSlide(currentIdx + 1, 1), slideDelayMs);
     const resetAutoTimer = () => {
       clearInterval(autoTimer);
-      autoTimer = setInterval(() => transitionToSlide(currentIdx + 1, 1), 5500);
+      autoTimer = setInterval(() => transitionToSlide(currentIdx + 1, 1), slideDelayMs);
     };
 
     knollDotBtns.forEach((btn) => {

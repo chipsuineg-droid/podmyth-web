@@ -10,13 +10,17 @@
     <img class="pm-knoll-hero__emblem" src="{{ url_for('static', filename='img/hero-knoll-emblem.png') }}" alt="PodMYTH Impact" />
   </div>
   <div class="pm-knoll-dots" data-knoll-dots aria-label="Hero slide indicators">
-    {% for i in range(11) %}
-      <button type="button" class="pm-knoll-dot {% if loop.first %}is-active{% endif %}" data-knoll-idx="{{ i }}" aria-label="Slide {{ i + 1 }}"></button>
+    {% for i in range(13) %}
+      <button type="button" class="pm-knoll-dot {% if loop.first %}is-active{% endif %}{% if i >= 11 %} pm-knoll-dot--mobile-extra{% endif %}" data-knoll-idx="{{ i }}" aria-label="Slide {{ i + 1 }}"></button>
     {% endfor %}
   </div>
   <div class="pm-knoll-hero__actions">
     <div class="pm-cta-row" style="margin-top:0;">
-      <a href="/podmerch" class="pm-btn pm-btn-primary pm-btn-lg pm-hero-pill">
+      <a href="/podcast" class="pm-btn pm-btn-primary pm-btn-lg pm-hero-pill">
+        <svg class="pm-hero-icon pm-hero-icon--mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>Watch PodCast</span>
+      </a>
+      <a href="/podmerch" class="pm-btn pm-btn-outline pm-btn-lg pm-hero-pill">
         <svg class="pm-hero-icon pm-hero-icon--bag" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <span>PodMyth Store</span>
       </a>
@@ -24,15 +28,34 @@
         <svg class="pm-hero-icon pm-hero-icon--cal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Explore Events</span>
       </a>
-      <a href="/podcast" class="pm-btn pm-btn-outline pm-btn-lg pm-hero-pill">
-        <svg class="pm-hero-icon pm-hero-icon--mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        <span>Watch PodCast</span>
-      </a>
     </div>
   </div>
 </section>
 
-<!-- BAND 2: Med Store Editorial Showcase & Best Sellers 6-Card Grid (#f5f5f7) -->
+<!-- BAND 2: PodMyth Podcast (Dark #000000) -->
+<section class="pm-spotlight pm-spotlight--dark pm-dark">
+  <div class="pm-container--wide pm-spotlight__inner pm-spotlight__inner--reverse">
+    <div class="pm-spotlight__copy">
+      <h2 class="pm-spotlight__title">Evidence-Based Dialogue</h2>
+      <p class="pm-spotlight__subtitle">
+        Debunking medical myths with clinicians and researchers across Africa on PodMyth Podcast.
+      </p>
+      <div class="pm-cta-row" style="justify-content:flex-start;">
+        {% if latest_episodes %}
+          <a href="/review/addcomment/{{ latest_episodes[0].id }}" class="pm-btn pm-btn-primary">Watch Latest</a>
+        {% else %}
+          <a href="/podcast" class="pm-btn pm-btn-primary">Watch Latest</a>
+        {% endif %}
+        <a href="/podcast#guest-partner" class="pm-btn pm-btn-outline">Be a Guest</a>
+      </div>
+    </div>
+    <div class="pm-spotlight__media">
+      <img src="{{ url_for('static', filename='img/scene_red_mic.webp') }}" alt="PodMyth Broadcast Podcast Studio" style="object-position:center center;" />
+    </div>
+  </div>
+</section>
+
+<!-- BAND 3: Med Store Editorial Showcase & Best Sellers (#f5f5f7) -->
 <section class="pm-keynote pm-keynote--light" style="padding:56px 0 76px;">
   <div class="pm-container--wide">
     <div class="pm-medstore-showcase">
@@ -52,11 +75,17 @@
 
   {% if best_sellers %}
   <div class="pm-container--wide" style="margin-top:34px; text-align:left;">
-    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
       <h3 class="pm-shelf-heading" style="margin-bottom:0;">
         Best Sellers. <span data-bs-heading-sub>TANC Core, TANC LITE, and Supersoft Underscrubs.</span>
       </h3>
-      <a href="/podmerch#pmStoreCatalog" style="font-size:13px;font-weight:600;color:#0071e3;text-decoration:none;">Browse all store items &rsaquo;</a>
+      <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
+        <div class="pm-mobile-carousel-nav" aria-label="Best Sellers navigation">
+          <button type="button" class="pm-mobile-arrow" data-bs-prev aria-label="Previous best seller">&lsaquo;</button>
+          <button type="button" class="pm-mobile-arrow" data-bs-next aria-label="Next best seller">&rsaquo;</button>
+        </div>
+        <a href="/podmerch#pmStoreCatalog" style="font-size:13px;font-weight:600;color:#0071e3;text-decoration:none;">Browse all &rsaquo;</a>
+      </div>
     </div>
     <div class="pm-grid-3" data-bs-rotator>
       {% for product in best_sellers %}
@@ -109,25 +138,7 @@
   {% endif %}
 </section>
 
-<!-- BAND 3: Chengeto Pure-Black Hardware Keynote (#000000) -->
-<section class="pm-keynote pm-keynote--dark-stage pm-dark">
-  <div class="pm-keynote__content">
-    <h2 class="pm-keynote__title">Chengeto</h2>
-    <p class="pm-keynote__subtitle">
-      Medication reminders. Symptom tracking. Doctors on board.
-    </p>
-    <div class="pm-cta-row">
-      <a href="/podai" class="pm-btn pm-btn-primary">Learn more</a>
-      <a href="/podai#waitlist" class="pm-btn pm-btn-outline">Join Waitlist</a>
-    </div>
-  </div>
-  <div class="pm-keynote__hardware">
-    <img src="{{ url_for('static', filename='img/chengeto-preview.jpg') }}" alt="Chengeto Mobile Health App" />
-  </div>
-</section>
-
-<!-- BAND 4: Dedicated Full-Width Subsidiary Sections (One Per Row on Desktop & Mobile) -->
-<!-- 4A: PodEvents (Light #f5f5f7) -->
+<!-- BAND 4: PodEvents (Light #f5f5f7) -->
 <section class="pm-spotlight pm-spotlight--light">
   <div class="pm-container--wide pm-spotlight__inner">
     <div class="pm-spotlight__copy">
@@ -150,26 +161,20 @@
   </div>
 </section>
 
-<!-- 4B: PodCast (Dark #000000) -->
-<section class="pm-spotlight pm-spotlight--dark pm-dark">
-  <div class="pm-container--wide pm-spotlight__inner pm-spotlight__inner--reverse">
-    <div class="pm-spotlight__copy">
-      <h2 class="pm-spotlight__title">Evidence-Based Dialogue</h2>
-      <p class="pm-spotlight__subtitle">
-        Debunking medical myths with clinicians and researchers across Africa on PodMyth Podcast.
-      </p>
-      <div class="pm-cta-row" style="justify-content:flex-start;">
-        {% if latest_episodes %}
-          <a href="/review/addcomment/{{ latest_episodes[0].id }}" class="pm-btn pm-btn-primary">Watch Latest</a>
-        {% else %}
-          <a href="/podcast" class="pm-btn pm-btn-primary">Watch Latest</a>
-        {% endif %}
-        <a href="/podcast#guest-partner" class="pm-btn pm-btn-outline">Be a Guest</a>
-      </div>
+<!-- BAND 5: Chengeto Pure-Black Hardware Keynote (#000000) -->
+<section class="pm-keynote pm-keynote--dark-stage pm-dark">
+  <div class="pm-keynote__content">
+    <h2 class="pm-keynote__title">Chengeto</h2>
+    <p class="pm-keynote__subtitle">
+      Medication reminders. Symptom tracking. Doctors on board.
+    </p>
+    <div class="pm-cta-row">
+      <a href="/podai" class="pm-btn pm-btn-primary">Learn more</a>
+      <a href="/podai#waitlist" class="pm-btn pm-btn-outline">Join Waitlist</a>
     </div>
-    <div class="pm-spotlight__media">
-      <img src="{{ url_for('static', filename='img/scene_red_mic.webp') }}" alt="PodMyth Broadcast Podcast Studio" style="object-position:center center;" />
-    </div>
+  </div>
+  <div class="pm-keynote__hardware">
+    <img src="{{ url_for('static', filename='img/chengeto-preview.jpg') }}" alt="Chengeto Mobile Health App" />
   </div>
 </section>
 

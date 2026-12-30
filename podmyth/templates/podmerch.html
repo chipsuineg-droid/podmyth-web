@@ -4,7 +4,8 @@
 {% block page %}
 <!-- TANC + Apple Visual Category Navbar (with product photos & Guides) -->
 <nav class="pm-store-top-nav" aria-label="TANC Store Categories">
-  <div class="pm-container--wide pm-store-top-nav__inner">
+  <button type="button" class="pm-store-nav-arrow pm-store-nav-arrow--prev" data-cat-prev aria-label="Previous category">&lsaquo;</button>
+  <div class="pm-container--wide pm-store-top-nav__inner" data-cat-track>
     <button type="button" class="pm-store-cat-item" data-store-nav-dept="tanc" data-store-nav-subcat="core-scrubs">
       <span class="pm-store-cat-item__thumb">
         <img src="https://tanc.co.za/wp-content/uploads/2026/07/Mint_Core_Women-Category_Thumbnail-768x768.avif" alt="TANC Core Scrubs" />
@@ -108,6 +109,7 @@
       </div>
     </div>
   </div>
+  <button type="button" class="pm-store-nav-arrow pm-store-nav-arrow--next" data-cat-next aria-label="Next category">&rsaquo;</button>
 </nav>
 
 <!-- TANC Photographic Store Hero Slider -->
