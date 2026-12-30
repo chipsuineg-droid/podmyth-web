@@ -5354,22 +5354,98 @@ button {
     text-align: center;
   }
   .pm-mobile-menu {
-    padding: 18px 20px 32px;
-    gap: 4px;
+    padding: 18px 16px 36px;
+    gap: 12px;
+    background: rgba(245, 245, 247, 0.96);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
   }
-  .pm-mobile-menu a {
-    font-size: 18px;
-    min-height: 48px;
-    padding: 10px 4px;
+  .pm-mobile-menu__section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6e6e73;
+    padding: 4px 4px 0;
+  }
+  .pm-mobile-menu__group {
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .pm-mobile-menu__row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 14px;
+    text-decoration: none;
+    color: #1d1d1f;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
-  .pm-mobile-menu a::after {
-    content: "\203A";
-    color: var(--ink-secondary);
+  .pm-mobile-menu__row:last-child {
+    border-bottom: none;
+  }
+  .pm-mobile-menu__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pm-mobile-menu__text {
+    flex: 1;
+    min-width: 0;
+  }
+  .pm-mobile-menu__text strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .pm-mobile-menu__text small {
+    display: block;
+    font-size: 12px;
+    color: #6e6e73;
+    margin-top: 1px;
+  }
+  .pm-mobile-menu__chev {
     font-size: 20px;
-    font-weight: 400;
+    color: #8e8e93;
+  }
+  .pm-mobile-menu__tiles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .pm-mobile-menu__tile {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-decoration: none;
+    color: #1d1d1f;
+  }
+  .pm-mobile-menu__tile strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .pm-mobile-menu__tile span {
+    display: block;
+    font-size: 11.5px;
+    color: #6e6e73;
+    margin-top: 2px;
+  }
+  .pm-mobile-menu__account {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
   }
 
   /* 2. Dedicated Mobile 9:16 Portrait Hero Experience */
@@ -5392,12 +5468,12 @@ button {
   .pm-knoll-dots {
     position: absolute;
     left: 50%;
-    bottom: 128px;
+    bottom: 16px;
     transform: translateX(-50%);
     display: flex;
     justify-content: center;
     border-radius: 999px;
-    background: rgba(15, 15, 18, 0.42);
+    background: rgba(15, 15, 18, 0.36);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     padding: 5px 10px;
@@ -5405,19 +5481,20 @@ button {
   }
   .pm-knoll-hero__actions {
     position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    bottom: 52px;
     top: auto;
     transform: none;
     width: auto;
     max-width: none;
     padding: 12px;
-    border-radius: 20px;
-    background: rgba(18, 18, 22, 0.44);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     z-index: 6;
   }
   .pm-knoll-hero__actions .pm-cta-row {
@@ -5782,6 +5859,100 @@ button {
   .pm-knoll-dot--mobile-extra {
     display: none !important;
   }
+}
+
+/* ============================================================================
+   APPLE-STYLE AUTH MODAL & SMOOTH LANDING PAGE SECTION TRANSITIONS
+   ============================================================================ */
+.pm-auth-modal {
+  max-width: 440px;
+  border-radius: 24px;
+  padding: 30px 28px 28px;
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.24);
+}
+
+.pm-auth-modal__brand {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.pm-auth-modal__logo {
+  display: inline-block;
+  height: 26px;
+  width: auto;
+  margin-bottom: 10px;
+}
+
+.pm-auth-modal__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+}
+
+.pm-auth-modal__sub {
+  margin: 6px auto 0;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #6e6e73;
+}
+
+.pm-auth-modal .pm-tabs {
+  display: flex;
+  width: 100%;
+  background: #f5f5f7;
+  padding: 4px;
+  border-radius: 12px;
+  border-bottom: none;
+  margin-bottom: 18px;
+}
+
+.pm-auth-modal .pm-tab {
+  flex: 1;
+  white-space: nowrap;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.pm-auth-modal .pm-tab.is-active {
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.pm-keynote--light {
+  position: relative;
+}
+
+.pm-keynote--light::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.06), transparent);
+  pointer-events: none;
+}
+
+.pm-keynote--dark-stage {
+  position: relative;
+}
+
+.pm-keynote--dark-stage::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: linear-gradient(to bottom, rgba(245, 245, 247, 0.08), transparent);
+  pointer-events: none;
 }
 
 @media print {
