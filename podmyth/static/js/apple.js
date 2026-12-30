@@ -315,6 +315,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function openAuthModal(defaultTab = "login") {
+    if (mobileMenu?.classList.contains("is-open")) {
+      mobileMenu.classList.remove("is-open");
+      mobileBtn?.classList.remove("is-open");
+      mobileBtn?.setAttribute("aria-expanded", "false");
+    }
     switchAuthTab(defaultTab);
     authBackdrop?.classList.add("is-open");
     body.classList.add("pm-modal-open");

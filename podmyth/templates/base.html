@@ -109,71 +109,31 @@
     </div>
   </div>
 
-  <!-- Apple-Style Mobile Navigation Drawer -->
-  <div class="pm-mobile-menu" id="pmMobileMenu" aria-label="Mobile Navigation">
-    <div class="pm-mobile-menu__section-label">Destinations</div>
-    <div class="pm-mobile-menu__group">
-      <a href="/podcast" class="pm-mobile-menu__row">
-        <span class="pm-mobile-menu__icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
-        </span>
-        <span class="pm-mobile-menu__text">
-          <strong>PodMyth Podcast</strong>
-          <small>Watch, listen &amp; read</small>
-        </span>
-        <span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span>
-      </a>
-      <a href="/podmerch" class="pm-mobile-menu__row">
-        <span class="pm-mobile-menu__icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        </span>
-        <span class="pm-mobile-menu__text">
-          <strong>Med Store</strong>
-          <small>Scrubs, coats &amp; stethoscopes</small>
-        </span>
-        <span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span>
-      </a>
-      <a href="/podevents" class="pm-mobile-menu__row">
-        <span class="pm-mobile-menu__icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        </span>
-        <span class="pm-mobile-menu__text">
-          <strong>PodEvents</strong>
-          <small>Tickets &amp; medical calendar</small>
-        </span>
-        <span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span>
-      </a>
-      <a href="/podarticles" class="pm-mobile-menu__row">
-        <span class="pm-mobile-menu__icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-        </span>
-        <span class="pm-mobile-menu__text">
-          <strong>PodArticles</strong>
-          <small>Clinical newsroom</small>
-        </span>
-        <span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span>
-      </a>
-    </div>
-
-    <div class="pm-mobile-menu__section-label">Explore PodMyth</div>
-    <div class="pm-mobile-menu__tiles">
-      <a href="/podtech" class="pm-mobile-menu__tile"><strong>PodTech</strong><span>Health Software</span></a>
-      <a href="/podai" class="pm-mobile-menu__tile"><strong>PodAI</strong><span>Chengeto App</span></a>
-      <a href="/podguide" class="pm-mobile-menu__tile"><strong>PodGuide</strong><span>Digital Campus</span></a>
-      <a href="/ourstory" class="pm-mobile-menu__tile"><strong>Our Story</strong><span>2024&ndash;2027+</span></a>
-      <a href="/team" class="pm-mobile-menu__tile"><strong>Our Team</strong><span>Leadership</span></a>
-      <a href="/contact" class="pm-mobile-menu__tile"><strong>Contact</strong><span>Harare HQ</span></a>
-    </div>
-
-    <div class="pm-mobile-menu__account">
+  <!-- Apple-Style Mobile Navigation Sheet -->
+  <nav class="pm-mobile-menu" id="pmMobileMenu" aria-label="Mobile Navigation">
+    <div class="pm-mobile-menu__auth">
       {% if current_user.is_authenticated %}
-        <a href="{{ '/auth/home' if current_user.is_admin else '/client' }}" class="pm-btn pm-btn-primary" style="width:100%; justify-content:center;">My Account ({{ current_user.username }})</a>
-        <a href="/logout" class="pm-btn pm-btn-outline" style="width:100%; justify-content:center;">Sign Out</a>
+        <a href="{{ '/auth/home' if current_user.is_admin else '/client' }}" class="pm-mobile-menu__auth-btn pm-mobile-menu__auth-btn--primary">My Account</a>
+        <a href="/logout" class="pm-mobile-menu__auth-btn pm-mobile-menu__auth-btn--secondary">Sign Out</a>
       {% else %}
-        <a href="#" data-open-auth="login" class="pm-btn pm-btn-primary" style="width:100%; justify-content:center;">Sign In / Create Account</a>
+        <button type="button" data-open-auth="login" class="pm-mobile-menu__auth-btn pm-mobile-menu__auth-btn--primary">Sign In</button>
+        <button type="button" data-open-auth="signup" class="pm-mobile-menu__auth-btn pm-mobile-menu__auth-btn--secondary">Create Account</button>
       {% endif %}
     </div>
-  </div>
+
+    <div class="pm-mobile-menu__list">
+      <a href="/podmerch" class="pm-mobile-menu__link"><span>Store</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/podevents" class="pm-mobile-menu__link"><span>Events</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/podcast" class="pm-mobile-menu__link"><span>PodCast</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/podarticles" class="pm-mobile-menu__link"><span>PodArticles</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/podtech" class="pm-mobile-menu__link"><span>PodTech</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/podai" class="pm-mobile-menu__link"><span>PodAI</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/podguide" class="pm-mobile-menu__link"><span>PodGuide</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/ourstory" class="pm-mobile-menu__link"><span>Our Story</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/team" class="pm-mobile-menu__link"><span>Our Team</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+      <a href="/contact" class="pm-mobile-menu__link"><span>Contact</span><span class="pm-mobile-menu__chev" aria-hidden="true">&rsaquo;</span></a>
+    </div>
+  </nav>
 
   <!-- Flash Toasts -->
   {% with messages = get_flashed_messages(with_categories=true) %}
