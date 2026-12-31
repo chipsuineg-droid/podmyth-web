@@ -1252,21 +1252,25 @@ def import_google_form_csv(id):
         return redirect("/auth/events")
 
     try:
+        from .views import _parse_base_price, _compute_tier_price, _load_instance_json, _save_instance_json
+
         raw = csv_file.read().decode("utf-8-sig", errors="replace")
         reader = csv.DictReader(io.StringIO(raw))
         base_price = _parse_base_price(ev.price)
+        deliv_map = _load_instance_json("ticket_delivery.json")
+        surv_map = _load_instance_json("event_surveys.json")
         imported = 0
 
         for row in reader:
             norm = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
-            full_name = next((v for k, v in norm.items() if "name" in k and v), "")
+            full_name = next((v for k, v in norm.items() if "name" in k and "payment" not in k and v), "")
             email = next((v for k, v in norm.items() if "email" in k and v), "")
             phone = next((v for k, v in norm.items() if ("phone" in k or "whatsapp" in k or "mobile" in k or "contact" in k) and v), "N/A")
             tier = next((v for k, v in norm.items() if "tier" in k and v), "Early Bird")
-            pay_ref = next((v for k, v in norm.items() if ("ref" in k or "ecocash" in k or "proof" in k or "transaction" in k) and v), "")
-            status_val = next((v for k, v in norm.items() if "status" in k and v), "")
-            if not status_val:
-                status_val = "Pending Verification"
+            pop_url = next((v for k, v in norm.items() if "proof of payment" in k and v), "")
+            payer_name = next((v for k, v in norm.items() if "name used to make payment" in k and v), "")
+            pay_ref = next((v for k, v in norm.items() if ("ref" in k or "ecocash" in k or "transaction" in k) and v), "") or payer_name or pop_url
+            status_val = next((v for k, v in norm.items() if "status" in k and v), "") or "Pending Verification"
             qty_raw = next((v for k, v in norm.items() if ("qty" in k or "quantity" in k or "tickets" in k) and v), "1")
             try:
                 qty = max(1, min(20, int(qty_raw)))
@@ -1299,13 +1303,35 @@ def import_google_form_csv(id):
             db.session.add(
                 TicketMeta(
                     booking_id=booking.id,
-                    payment_method="Google Form Import",
+                    payment_method="EcoCash (POP Uploaded)" if pop_url else "Google Form",
                     payment_ref=pay_ref or None,
                 )
             )
+
+            deliv_raw = next((v for k, v in norm.items() if "receive your ticket" in k and v), "")
+            if deliv_raw:
+                chan = "Email" if "email" in deliv_raw.lower() else "WhatsApp"
+                deliv_map[code] = {"channel": chan, "target": email if chan == "Email" else phone}
+
+            surv_entry = {
+                "age_group": next((v for k, v in norm.items() if "age group" in k and v), ""),
+                "organization": next((v for k, v in norm.items() if ("organization" in k or "institution" in k) and v), ""),
+                "gender": next((v for k, v in norm.items() if k.startswith("gender") and v), ""),
+                "occupation": next((v for k, v in norm.items() if "occupation" in k and v), ""),
+                "experience": next((v for k, v in norm.items() if "understanding" in k and v), ""),
+                "invested_before": next((v for k, v in norm.items() if "ever invested" in k and v), ""),
+                "topic": next((v for k, v in norm.items() if "which areas" in k and v), ""),
+                "misconception": next((v for k, v in norm.items() if "misconception" in k and v), ""),
+                "preference": next((v for k, v in norm.items() if "valuable" in k and v), ""),
+                "heard_from": next((v for k, v in norm.items() if "hear about" in k and v), ""),
+            }
+            if any(surv_entry.values()):
+                surv_map[code] = surv_entry
             imported += 1
 
         db.session.commit()
+        _save_instance_json("ticket_delivery.json", deliv_map)
+        _save_instance_json("event_surveys.json", surv_map)
         flash(f"Imported {imported} Google Form attendee(s) into '{ev.title}'.", "success")
     except Exception as exc:
         db.session.rollback()

@@ -1067,8 +1067,8 @@ def book_event_ticket(event_id):
     base_price = _parse_base_price(event.price)
     unit_price = _compute_tier_price(base_price, tier)
     subtotal = round(unit_price * quantity, 2)
-    promo_code, discount_amount = _apply_promo_code(subtotal, raw_promo)
-    total_price = max(0.0, round(subtotal - discount_amount, 2))
+    promo_code, discount_amount = ("", 0.0)
+    total_price = max(0.0, round(subtotal, 2))
 
     ticket_code = f"PM-2026-{secrets.token_hex(3).upper()}"
     while TicketBooking.query.filter_by(ticket_code=ticket_code).first():
@@ -1174,20 +1174,35 @@ def update_ticket_survey(ticket_code):
         flash("Ticket pass not found.", "error")
         return redirect(url_for("views.podevents"))
 
-    s_topic = (request.form.get("survey_topic") or "").strip()
+    s_age = (request.form.get("survey_age_group") or "").strip()
+    s_org = (request.form.get("survey_organization") or "").strip()
+    s_gender = (request.form.get("survey_gender") or "").strip()
+    s_occ = (request.form.get("survey_occupation") or "").strip()
     s_level = (request.form.get("survey_experience") or "").strip()
+    s_invested = "; ".join(v.strip() for v in request.form.getlist("survey_invested") if v.strip())
+    s_topic = "; ".join(v.strip() for v in request.form.getlist("survey_areas") if v.strip()) or (request.form.get("survey_topic") or "").strip()
+    s_misc = (request.form.get("survey_misconception") or "").strip()
     s_pref = (request.form.get("survey_preference") or "").strip()
-    if s_topic or s_level or s_pref:
+    s_heard = (request.form.get("survey_heard_from") or "").strip()
+
+    if any([s_age, s_org, s_gender, s_occ, s_level, s_invested, s_topic, s_misc, s_pref, s_heard]):
         surv_map = _load_instance_json("event_surveys.json")
         surv_map[ticket_code] = {
-            "topic": s_topic,
+            "age_group": s_age,
+            "organization": s_org,
+            "gender": s_gender,
+            "occupation": s_occ,
             "experience": s_level,
+            "invested_before": s_invested,
+            "topic": s_topic,
+            "misconception": s_misc,
             "preference": s_pref,
+            "heard_from": s_heard,
         }
         _save_instance_json("event_surveys.json", surv_map)
         flash("Pre-event survey saved. Thank you!", "success")
     else:
-        flash("Please answer at least one survey question before submitting.", "error")
+        flash("Please answer at least one survey question before saving, or skip for now.", "error")
     return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
 
 

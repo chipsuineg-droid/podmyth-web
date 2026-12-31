@@ -497,40 +497,106 @@
 
       <div class="pm-tk-pend-card">
         <h3>Pre-Event Survey</h3>
-        <p>Help us tailor the session to what you want to learn. Your responses go straight to the PodEvents dashboard.</p>
+        <p>Help us tailor the session to what you want to learn. You can complete it now or skip.</p>
         {% if survey_info %}
-        <div class="pm-tk-pend-saved">Survey Submitted{% if survey_info.topic %}: {{ survey_info.topic }}{% endif %}</div>
+        <div class="pm-tk-pend-saved">Survey Saved{% if survey_info.experience %} &middot; {{ survey_info.experience }}{% endif %}</div>
         {% endif %}
-        <p style="margin-bottom:12px;">
-          <a href="#pmSurveyForm" onclick="var el=document.getElementById('pmSurveyForm'); el.style.display=el.style.display==='none'?'block':'none'; return false;" style="color:#0071e3; font-weight:600; text-decoration:none;">
-            Fill in a Pre-Event Survey &rsaquo;
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:12px;">
+          <a href="#pmSurveyForm" onclick="var el=document.getElementById('pmSurveyForm'); el.style.display='block'; return false;" style="color:#0071e3; font-weight:600; font-size:14px; text-decoration:none;">
+            {% if survey_info %}Update Pre-Event Survey{% else %}Fill in a Pre-Event Survey{% endif %} &rsaquo;
           </a>
-        </p>
-        <form id="pmSurveyForm" action="{{ url_for('views.update_ticket_survey', ticket_code=booking.ticket_code) }}" method="POST" style="display:{{ 'block' if not survey_info else 'none' }};">
-          <div class="pm-tk-field">
-            <label for="pmSurveyTopic">Which topic are you most interested in?</label>
-            <select id="pmSurveyTopic" name="survey_topic" class="pm-tk-input">
-              <option value="">Select a topic...</option>
-              <option value="Investing Basics" {% if survey_info and survey_info.topic == 'Investing Basics' %}selected{% endif %}>Investing Basics</option>
-              <option value="The Zimbabwe Market (ZSE & VFEX)" {% if survey_info and survey_info.topic == 'The Zimbabwe Market (ZSE & VFEX)' %}selected{% endif %}>The Zimbabwe Market (ZSE &amp; VFEX)</option>
-              <option value="Building Wealth Early" {% if survey_info and survey_info.topic == 'Building Wealth Early' %}selected{% endif %}>Building Wealth Early</option>
-              <option value="Financial Discipline & Managing Risk" {% if survey_info and survey_info.topic == 'Financial Discipline & Managing Risk' %}selected{% endif %}>Financial Discipline &amp; Managing Risk</option>
-            </select>
+          <a href="#pmSurveyForm" onclick="document.getElementById('pmSurveyForm').style.display='none'; return false;" style="color:#6e6e73; font-weight:500; font-size:13px; text-decoration:none;">
+            Skip for now
+          </a>
+        </div>
+        <form id="pmSurveyForm" action="{{ url_for('views.update_ticket_survey', ticket_code=booking.ticket_code) }}" method="POST" style="display:none; border-top:1px solid #ececef; padding-top:16px;">
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;">
+            <div class="pm-tk-field">
+              <label for="pmSurvAge">Age Group</label>
+              <select id="pmSurvAge" name="survey_age_group" class="pm-tk-input">
+                <option value="">Select...</option>
+                {% for opt in ['Under 18', '18–24 years', '25–34 years', '35–44 years', '45+ years'] %}
+                <option value="{{ opt }}" {% if survey_info and survey_info.age_group == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="pm-tk-field">
+              <label for="pmSurvGender">Gender</label>
+              <select id="pmSurvGender" name="survey_gender" class="pm-tk-input">
+                <option value="">Select...</option>
+                {% for opt in ['Female', 'Male', 'Prefer not to say'] %}
+                <option value="{{ opt }}" {% if survey_info and survey_info.gender == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;">
+            <div class="pm-tk-field">
+              <label for="pmSurvOrg">Organization, Institution or Workplace</label>
+              <input id="pmSurvOrg" type="text" name="survey_organization" class="pm-tk-input" value="{{ survey_info.organization if survey_info else '' }}" placeholder="e.g. University of Zimbabwe" />
+            </div>
+            <div class="pm-tk-field">
+              <label for="pmSurvOcc">Current occupation</label>
+              <select id="pmSurvOcc" name="survey_occupation" class="pm-tk-input">
+                <option value="">Select...</option>
+                {% for opt in ['University/college student', 'Employed professional', 'Self-employed / Entrepreneur', 'Other'] %}
+                <option value="{{ opt }}" {% if survey_info and survey_info.occupation == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+              </select>
+            </div>
           </div>
           <div class="pm-tk-field">
-            <label for="pmSurveyExp">Current Experience Level</label>
+            <label for="pmSurveyExp">How would you describe your current understanding of capital markets and stock market investing?</label>
             <select id="pmSurveyExp" name="survey_experience" class="pm-tk-input">
               <option value="">Select level...</option>
-              <option value="Beginner" {% if survey_info and survey_info.experience == 'Beginner' %}selected{% endif %}>Beginner</option>
-              <option value="Intermediate" {% if survey_info and survey_info.experience == 'Intermediate' %}selected{% endif %}>Intermediate</option>
-              <option value="Active Investor" {% if survey_info and survey_info.experience == 'Active Investor' %}selected{% endif %}>Active Investor</option>
+              {% for opt in ['Beginner – I have little or no knowledge.', 'Basic – I understand some concepts but have not invested.', 'Intermediate – I have some investment experience.', 'Advanced – I actively invest.'] %}
+              <option value="{{ opt }}" {% if survey_info and survey_info.experience == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
             </select>
           </div>
           <div class="pm-tk-field">
-            <label for="pmSurveyPref">Any specific question for the speakers?</label>
-            <input id="pmSurveyPref" type="text" name="survey_preference" class="pm-tk-input" value="{{ survey_info.preference if survey_info else '' }}" placeholder="Optional question or expectation..." />
+            <label>Have you ever invested in any of the following?</label>
+            <div style="display:grid; grid-template-columns:1fr; gap:6px; font-size:13px; color:#1d1d1f;">
+              {% set inv_sel = survey_info.invested_before if survey_info else '' %}
+              {% for opt in ['I have never invested before.', 'Zimbabwe Stock Exchange (ZSE)', 'Victoria Falls Stock Exchange (VFEX)', 'International stock markets', 'Unit trusts', 'Real Estate Investment Trusts (REITs)', 'Other investment instruments'] %}
+              <label style="display:flex; align-items:center; gap:8px; font-weight:400; margin:0; cursor:pointer;">
+                <input type="checkbox" name="survey_invested" value="{{ opt }}" {% if opt in inv_sel %}checked{% endif %} /> {{ opt }}
+              </label>
+              {% endfor %}
+            </div>
           </div>
-          <button type="submit" class="pm-tbtn" style="width:100%;">Submit Pre-Event Survey</button>
+          <div class="pm-tk-field">
+            <label>Which areas would you most like to learn about?</label>
+            <div style="display:grid; grid-template-columns:1fr; gap:6px; font-size:13px; color:#1d1d1f;">
+              {% set area_sel = survey_info.topic if survey_info else '' %}
+              {% for opt in ['Understanding how stock markets work.', 'Investing on the ZSE and VFEX.', 'How to open a stockbroking account.', 'How to select and evaluate companies before investing.', 'Understanding shares, ETFs, REITs and unit trusts.', 'Portfolio management and diversification.', 'Risk management and avoiding investment scams.', 'Investing in international markets.', 'Long-term wealth creation and financial planning.'] %}
+              <label style="display:flex; align-items:center; gap:8px; font-weight:400; margin:0; cursor:pointer;">
+                <input type="checkbox" name="survey_areas" value="{{ opt }}" {% if opt in area_sel %}checked{% endif %} /> {{ opt }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="pm-tk-field">
+            <label for="pmSurvMisc">What is the biggest question or misconception you have about stock market investing?</label>
+            <input id="pmSurvMisc" type="text" name="survey_misconception" class="pm-tk-input" value="{{ survey_info.misconception if survey_info else '' }}" placeholder="Your question or misconception..." />
+          </div>
+          <div class="pm-tk-field">
+            <label for="pmSurveyPref">What would make this event valuable to you?</label>
+            <input id="pmSurveyPref" type="text" name="survey_preference" class="pm-tk-input" value="{{ survey_info.preference if survey_info else '' }}" placeholder="What you hope to gain..." />
+          </div>
+          <div class="pm-tk-field">
+            <label for="pmSurvHeard">How did you hear about this event?</label>
+            <select id="pmSurvHeard" name="survey_heard_from" class="pm-tk-input">
+              <option value="">Select...</option>
+              {% for opt in ['WhatsApp', 'PodMyth representative', 'Friend or colleague', 'Social media', 'Other'] %}
+              <option value="{{ opt }}" {% if survey_info and survey_info.heard_from == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="pm-tbtn pm-tbtn--primary" style="flex:1;">Save Survey</button>
+            <button type="button" class="pm-tbtn" onclick="document.getElementById('pmSurveyForm').style.display='none';">Skip</button>
+          </div>
         </form>
       </div>
     </section>

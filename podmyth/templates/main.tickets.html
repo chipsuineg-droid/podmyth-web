@@ -126,8 +126,11 @@
             <div class="pm-adm-eyebrow" style="margin-bottom:3px;">Attendee</div>
             <strong>{{ b.full_name }}</strong>
             {% if s %}
-              <div style="margin-top:4px; font-size:11.5px; color:#515154; background:#f5f5f7; padding:4px 8px; border-radius:8px;">
-                Survey: {{ s.topic or 'Answered' }}{% if s.preference %} ({{ s.preference }}){% endif %}
+              <div style="margin-top:6px; font-size:11.5px; color:#515154; background:#f5f5f7; padding:6px 9px; border-radius:8px; line-height:1.45;">
+                {% if s.experience %}<div><strong>Level:</strong> {{ s.experience }}</div>{% endif %}
+                {% if s.misconception %}<div><strong>Question:</strong> {{ s.misconception }}</div>{% endif %}
+                {% if s.preference %}<div><strong>Goal:</strong> {{ s.preference }}</div>{% endif %}
+                {% if s.organization %}<div><strong>Org:</strong> {{ s.organization }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
