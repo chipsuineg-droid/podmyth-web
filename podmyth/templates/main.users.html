@@ -1,92 +1,99 @@
-{% extends "admin.base.html"%}
-{% block title %}Users{% endblock %}
+{% extends "admin.base.html" %}
+{% block title %}User Accounts | PodMyth Admin{% endblock %}
 {% block page_name %}{{ user.username }}{% endblock %}
-{% block activepage %}/users{% endblock %}
-{% block links %}
+{% block activepage %}Users{% endblock %}
 
-{% endblock %}
 {% block page %}
-        
-        <link rel="stylesheet" href="{{ url_for('static', filename="css/table.css") }}">
-        <div class="container table div" id = "table-container">
-            <main>
-                <h1><u>User-Accounts</u></h1>
-                <p>
-                    <form method="Post" action="/auth/user/find/" style="text-align: right; margin-bottom: 20px;">
-                        <input type="text" name="search" id="searchInput" placeholder="Search for users..." style="padding: 5px; width: 200px; border-radius: 5px; border: 1px solid #ccc;">
-                        <button type="submit" style="padding: 5px 10px; border-radius: 5px; border: 1px solid #ccc; background-color: #007bff; color: white;">Search</button>
-                    </form>
-                </p>
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
-                        <div class="flash-messages">
-                            {% for category, message in messages %}
-                                {% if category in ["success","not-found"]%}
-                                <div class="alert alert-{{ category }}" style="width: 100%; text-align: center; margin-top: -10px; border-radius: 10px; color: rgb(233, 233, 233); background-color: {% if category == 'success' %}rgb(78, 202, 59){% elif category == 'not-found' %}rgb(202, 59, 59){% else %}rgb(59, 59, 202){% endif %};">
-                                    {{ message }}
-                                    <button type="button" class="close" data-dismiss="alert" style="float: right; background: transparent; border: none; color: white; font-size: 30px; margin-right: 30px; margin-top: -10px;">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                {% endwith %}
+<div class="pm-adm-wrap">
+  <div class="pm-adm-head">
+    <div>
+      <div class="pm-adm-eyebrow">Accounts &amp; Access</div>
+      <h1 class="pm-adm-title">User Accounts ({{ accounts|length }})</h1>
+      <p class="pm-adm-sub">Manage registered members, administrator permissions, and active account status.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <form method="POST" action="/auth/user/find/" style="display:flex; gap:8px; margin:0;">
+        <input type="text" name="search" class="pm-adm-input" placeholder="Search username or email..." />
+        <button type="submit" class="pm-adm-btn pm-adm-btn--outline">Search</button>
+      </form>
+      <a href="/auth/users/addnew" class="pm-adm-btn pm-adm-btn--primary">+ Add User</a>
+    </div>
+  </div>
 
-                <div class="table container" role="region" aria-labelledby="Cap1" tabindex="0" align="center">
-                  <table id="Books">
-                    <caption id="Cap1">User Accounts For All Users</caption>
-                    <tr>
-                        <th></th>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Active Status</th>
-                        <th>User Type</th>
-                        <th>Last logged in Date </th>
-                        <th>Date created</th>
-                        <th>Phone Number</th>
-                        <th></th>
-                    </tr>
-                        {% if accounts %}
-                            
-                            {% for accountid, account in accounts.items() %}
-                                <tr>
-                                    
-                                    {% for index in positions %}
-                                            {% set attribute = account[index] %}
-                                            {% if index == 0 %}
-                                                <td style="padding-top:10px;"><img class= "image" style ="width: 40px; height: 40px; border-radius: 20%; background-color: black;" src = "{{ url_for('static', filename='profile.image/' + attribute )}}"></td>
-                                            {% elif index == 3 %}
-                                                {% if attribute == true %}
-                                                    <td style = "color: green;">Active</td>
-                                                {% else %}
-                                                    <td style = "color: red;">Inactive</td>
-                                                {% endif %}
-                                            {% elif index == 4 %}
-                                                {% if attribute == true %}
-                                                    <td style = "color: blue;">Admin</td>
-                                                {% else %}
-                                                    <td style = "color: red;">client</td>
-                                                {% endif %}
-                                            {% else %}
-                                                <td>{{attribute}}</td>
-                                            {% endif %}
-                                            
-                                    {% endfor %}
-                                    <td style="display: flex; gap: 5px;">
-                                        <a href="/auth/profile/edit/{{ accountid }}" class="btn btn-success" style="text-decoration: none; padding: 5px 10px; padding-left: 20px; border-radius: 5px; border: 1px solid #ccc; background-color:rgb(1, 124, 5); color: white;">Edit</a>
-                                        <a href="/auth/user/delete/{{ accountid }}" class="btn btn-danger" style="text-decoration: none; padding: 5px 10px; padding-left: 20px; border-radius: 5px; border: 1px solid #ccc; background-color:rgb(200, 0, 0); color: white;">Delete</a>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        {% endif %}
-                        
-                  </table>
-                </div>
-              </main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="pm-adm-flash" style="background:{% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
+          {{ message }}
         </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
 
-
-        <script src="{{ url_for('static', filename='js/table.script.js"')}}"></script>        
+  <div class="pm-adm-table-wrap">
+    <table class="pm-adm-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email &amp; Phone</th>
+          <th>Status</th>
+          <th>Role</th>
+          <th>Last Login</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if accounts %}
+          {% for accountid, account in accounts.items() %}
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img src="{{ url_for('static', filename='profile.image/' + (account[0] or 'default.png')) }}"
+                     alt="{{ account[1] }}"
+                     onerror="this.src='/static/img/default.png'"
+                     style="width:36px; height:36px; border-radius:10px; object-fit:cover; background:#f2f2f5; flex-shrink:0;" />
+                <strong>{{ account[1] }}</strong>
+              </div>
+            </td>
+            <td>
+              <div>{{ account[2] }}</div>
+              <small style="color:#6e6e73;">{{ account[7] or 'No phone' }}</small>
+            </td>
+            <td>
+              <span class="pm-adm-badge {% if account[3] %}pm-adm-badge--green{% else %}pm-adm-badge--red{% endif %}">
+                {{ 'Active' if account[3] else 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <span class="pm-adm-badge {% if account[4] %}pm-adm-badge--blue{% else %}pm-adm-badge--gray{% endif %}">
+                {{ 'Admin' if account[4] else 'Member' }}
+              </span>
+            </td>
+            <td style="font-size:12.5px; color:#515154;">{{ account[5].strftime('%d %b %Y %H:%M') if account[5] else 'Never' }}</td>
+            <td style="font-size:12.5px; color:#515154;">{{ account[6].strftime('%d %b %Y') if account[6] else '-' }}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <a href="/auth/profile/edit/{{ accountid }}" class="pm-adm-btn pm-adm-btn--outline pm-adm-btn--sm">Edit</a>
+                <form action="/auth/user/toggle/{{ accountid }}" method="POST" style="margin:0;">
+                  <button type="submit" class="pm-adm-btn pm-adm-btn--outline pm-adm-btn--sm">
+                    {{ 'Deactivate' if account[3] else 'Activate' }}
+                  </button>
+                </form>
+                <a href="/auth/user/delete/{{ accountid }}"
+                   onclick="return confirm('Delete user {{ account[1] }}?');"
+                   class="pm-adm-btn pm-adm-btn--danger pm-adm-btn--sm">Delete</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center; padding:32px; color:#6e6e73;">No user accounts found.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

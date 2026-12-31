@@ -128,8 +128,110 @@ def signup():
 @auth.route("/auth/home")
 @admin_required
 def home():
-   
-    return render_template("main.home.html", user=current_user)
+    import json
+    from datetime import date
+    from flask import current_app
+    from .models import (
+        Event,
+        TicketBooking,
+        Podmerch,
+        Order,
+        ServiceInquiry,
+        Episodes,
+        Article,
+        PodAIWaitlist,
+    )
+
+    total_users = Account.query.count()
+    active_users = Account.query.filter_by(is_active=True).count()
+    recent_logins = (
+        Account.query.order_by(Account.date_logged_in.desc()).limit(6).all()
+    )
+    recent_signups = (
+        Account.query.order_by(Account.date_created.desc()).limit(6).all()
+    )
+
+    total_products = Podmerch.query.count()
+    total_orders = Order.query.count()
+    total_events = Event.query.count()
+    all_bookings = TicketBooking.query.order_by(TicketBooking.date_booked.desc()).all()
+    total_tickets = len(all_bookings)
+    confirmed_tickets = sum(1 for b in all_bookings if b.status == "Confirmed")
+    pending_tickets = sum(1 for b in all_bookings if b.status == "Pending Verification")
+    ticket_revenue = round(
+        sum(float(b.total_price or 0) for b in all_bookings if b.status == "Confirmed"),
+        2,
+    )
+    events_map = {ev.id: ev.title for ev in Event.query.all()}
+
+    total_inquiries = ServiceInquiry.query.count()
+    total_episodes = Episodes.query.count()
+    total_articles = Article.query.count()
+    waitlist_count = PodAIWaitlist.query.count()
+
+    site_stats = {"total_views": 0, "unique_visitors": 0, "today_views": 0}
+    stats_path = os.path.join(current_app.instance_path, "site_stats.json")
+    if os.path.exists(stats_path):
+        try:
+            with open(stats_path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+                site_stats["total_views"] = int(raw.get("total_views", 0))
+                site_stats["unique_visitors"] = int(raw.get("unique_visitors", 0))
+                site_stats["today_views"] = int(
+                    (raw.get("daily") or {}).get(date.today().isoformat(), 0)
+                )
+        except Exception:
+            pass
+
+    recent_inquiries = ServiceInquiry.query.order_by(ServiceInquiry.date_submitted.desc()).limit(5).all()
+    recent_orders = Order.query.order_by(Order.date_ordered.desc()).limit(5).all()
+    from .models import Messages
+    raw_msgs = Messages.query.order_by(Messages.date_added.desc()).limit(5).all()
+    unread_messages = Messages.query.filter_by(is_read=False).count()
+    accounts_by_id = {a.id: a for a in Account.query.all()}
+    recent_messages = [
+        {
+            "id": m.id,
+            "sender": accounts_by_id[m.sender_id].username if m.sender_id in accounts_by_id else "Visitor",
+            "email": accounts_by_id[m.sender_id].email if m.sender_id in accounts_by_id else "",
+            "content": m.content,
+            "date_added": m.date_added,
+            "is_read": m.is_read,
+        }
+        for m in raw_msgs
+    ]
+    pending_list = [b for b in all_bookings if b.status == "Pending Verification"][:5]
+
+    stats = {
+        "total_users": total_users,
+        "active_users": active_users,
+        "total_products": total_products,
+        "total_orders": total_orders,
+        "total_events": total_events,
+        "total_tickets": total_tickets,
+        "confirmed_tickets": confirmed_tickets,
+        "pending_tickets": pending_tickets,
+        "ticket_revenue": ticket_revenue,
+        "total_inquiries": total_inquiries,
+        "unread_messages": unread_messages,
+        "total_episodes": total_episodes,
+        "total_articles": total_articles,
+        "waitlist_count": waitlist_count,
+        "site_stats": site_stats,
+    }
+    return render_template(
+        "main.home.html",
+        user=current_user,
+        stats=stats,
+        recent_logins=recent_logins,
+        recent_signups=recent_signups,
+        recent_tickets=all_bookings[:6],
+        pending_list=pending_list,
+        recent_inquiries=recent_inquiries,
+        recent_messages=recent_messages,
+        recent_orders=recent_orders,
+        events_map=events_map,
+    )
 
 @auth.route("/auth/users")
 @admin_required
@@ -290,6 +392,23 @@ def profileEdit(id):
                 flash("User profile updated successfully.", "success")
     
     return render_template("main.profile.html", user=user, mainUser = current_user)
+
+
+@auth.route("/auth/user/toggle/<int:account_id>", methods=["POST"])
+@admin_required
+def toggle_user_active(account_id):
+    acc = Account.query.get(account_id)
+    if not acc:
+        flash("User account not found.", "not-found")
+        return redirect("/auth/users")
+    if acc.id == current_user.id:
+        flash("You cannot deactivate your own active admin session.", "not-found")
+        return redirect("/auth/users")
+    acc.is_active = not bool(acc.is_active)
+    db.session.commit()
+    state = "activated" if acc.is_active else "deactivated"
+    flash(f"Account '{acc.username}' {state}.", "success")
+    return redirect("/auth/users")
 
 
 @auth.route("/auth/user/delete/<account_id>")
@@ -1220,21 +1339,191 @@ def admin_podai_waitlist():
     return render_template("main.podai.waitlist.html", user=current_user, entries=entries)
 
 
+def _load_json_instance(filename):
+    import json
+    from flask import current_app
+    p = os.path.join(current_app.instance_path, filename)
+    if not os.path.exists(p):
+        return {}
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
 @auth.route("/auth/tickets")
 @admin_required
 def admin_tickets():
     from .models import TicketBooking, TicketMeta, Event
 
-    bookings = TicketBooking.query.order_by(TicketBooking.date_booked.desc()).all()
-    events_map = {ev.id: ev.title for ev in Event.query.all()}
+    status_filter = (request.args.get("status") or "All").strip()
+    query = TicketBooking.query.order_by(TicketBooking.date_booked.desc())
+    if status_filter in {"Confirmed", "Pending Verification", "Reserved", "Cancelled"}:
+        query = query.filter_by(status=status_filter)
+    bookings = query.all()
+    events = Event.query.order_by(Event.id.desc()).all()
+    events_map = {ev.id: ev.title for ev in events}
     meta_map = {m.booking_id: m for m in TicketMeta.query.all()}
+    surveys_map = _load_json_instance("event_surveys.json")
+    delivery_map = _load_json_instance("ticket_delivery.json")
     return render_template(
         "main.tickets.html",
         user=current_user,
         bookings=bookings,
+        events=events,
         events_map=events_map,
         meta_map=meta_map,
+        surveys_map=surveys_map,
+        delivery_map=delivery_map,
+        status_filter=status_filter,
     )
+
+
+@auth.route("/auth/tickets/create", methods=["POST"])
+@admin_required
+def admin_create_ticket():
+    import secrets
+    from .models import Event, TicketBooking, TicketMeta
+    from .views import _parse_base_price, _compute_tier_price
+
+    event_id = request.form.get("event_id", type=int)
+    ev = Event.query.get(event_id) if event_id else None
+    if not ev:
+        flash("Please select a valid event.", "error")
+        return redirect("/auth/tickets")
+
+    full_name = (request.form.get("full_name") or "").strip()
+    email = (request.form.get("email") or "").strip() or "events@podmyth.co.zw"
+    phone = (request.form.get("phone") or "").strip()
+    tier = (request.form.get("tier") or "Standard").strip()
+    status = (request.form.get("status") or "Confirmed").strip()
+    payment_method = (request.form.get("payment_method") or "Direct / Cash").strip()
+    payment_ref = (request.form.get("payment_ref") or "").strip()
+    try:
+        qty = max(1, min(20, int(request.form.get("quantity") or 1)))
+    except ValueError:
+        qty = 1
+
+    if not full_name:
+        flash("Attendee full name is required.", "error")
+        return redirect("/auth/tickets")
+
+    base_price = _parse_base_price(ev.price)
+    unit_price = _compute_tier_price(base_price, tier)
+    total_price = round(unit_price * qty, 2)
+
+    code = f"PM-2026-{secrets.token_hex(3).upper()}"
+    while TicketBooking.query.filter_by(ticket_code=code).first():
+        code = f"PM-2026-{secrets.token_hex(3).upper()}"
+
+    booking = TicketBooking(
+        ticket_code=code,
+        event_id=ev.id,
+        full_name=full_name,
+        email=email,
+        phone=phone or "N/A",
+        tier=tier,
+        quantity=qty,
+        unit_price=unit_price,
+        total_price=total_price,
+        status=status if status in {"Confirmed", "Pending Verification", "Reserved"} else "Confirmed",
+    )
+    db.session.add(booking)
+    db.session.flush()
+    db.session.add(
+        TicketMeta(
+            booking_id=booking.id,
+            payment_method=payment_method,
+            payment_ref=payment_ref or "ADMIN-ISSUED",
+        )
+    )
+    db.session.commit()
+    flash(f"Created ticket {code} for {full_name} ({ev.title}).", "success")
+    return redirect("/auth/tickets")
+
+
+@auth.route("/auth/tickets/send/<int:id>", methods=["POST"])
+@admin_required
+def admin_send_ticket(id):
+    import smtplib
+    from email.message import EmailMessage
+    from urllib.parse import quote
+    from .models import TicketBooking, Event
+
+    booking = TicketBooking.query.get(id)
+    if not booking:
+        flash("Ticket not found.", "error")
+        return redirect("/auth/tickets")
+
+    ev = Event.query.get(booking.event_id)
+    channel = (request.form.get("channel") or "email").strip().lower()
+    recipient = (request.form.get("recipient") or "").strip()
+    pass_url = url_for("views.view_ticket", ticket_code=booking.ticket_code, _external=True)
+    ev_title = ev.title if ev else "PodMyth Event"
+    ev_date = ev.event_date if ev else ""
+    ev_loc = ev.location if ev else ""
+
+    if channel == "whatsapp":
+        raw_phone = recipient or booking.phone or ""
+        digits = "".join(ch for ch in raw_phone if ch.isdigit())
+        if digits.startswith("0") and len(digits) == 10:
+            digits = "263" + digits[1:]
+        msg = (
+            f"Hello {booking.full_name}, your PodEvents ticket is {booking.status}!\n"
+            f"Event: {ev_title}\n"
+            f"Date: {ev_date} | Venue: {ev_loc}\n"
+            f"Ticket Code: {booking.ticket_code} (#PM-{booking.id:04d})\n"
+            f"Tier: {booking.tier} x {booking.quantity}\n"
+            f"View & Print Pass: {pass_url}"
+        )
+        wa_url = f"https://wa.me/{digits}?text={quote(msg)}" if digits else f"https://wa.me/?text={quote(msg)}"
+        return redirect(wa_url)
+
+    to_email = recipient or booking.email
+    if not to_email or "@" not in to_email:
+        flash("Please provide a valid recipient email address.", "error")
+        return redirect("/auth/tickets")
+
+    sender_email = os.environ.get("PODMYTH_EVENTS_EMAIL", "events@podmyth.co.zw")
+    smtp_host = os.environ.get("SMTP_HOST", os.environ.get("MAIL_SERVER", "localhost"))
+    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+    smtp_user = os.environ.get("SMTP_USER", sender_email)
+    smtp_pass = os.environ.get("SMTP_PASS", os.environ.get("MAIL_PASSWORD", ""))
+
+    email_msg = EmailMessage()
+    email_msg["Subject"] = f"Your PodEvents Ticket ({booking.ticket_code}) — {ev_title}"
+    email_msg["From"] = f"PodEvents <{sender_email}>"
+    email_msg["To"] = to_email
+    email_msg["Reply-To"] = sender_email
+    email_msg.set_content(
+        f"Hello {booking.full_name},\n\n"
+        f"Your PodEvents ticket for {ev_title} is {booking.status}.\n"
+        f"Date: {ev_date}\nVenue: {ev_loc}\n"
+        f"Ticket Code: {booking.ticket_code}\n"
+        f"Booking Number: #PM-{booking.id:04d}\n"
+        f"Tier & Quantity: {booking.tier} x {booking.quantity}\n\n"
+        f"Open & Print your Verified Digital Pass:\n{pass_url}\n\n"
+        f"— PodEvents | PodMyth Group (events@podmyth.co.zw)"
+    )
+
+    try:
+        if smtp_pass:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=12) as server:
+                server.starttls()
+                server.login(smtp_user, smtp_pass)
+                server.send_message(email_msg)
+        else:
+            with smtplib.SMTP(smtp_host, 25, timeout=8) as server:
+                server.send_message(email_msg)
+        flash(f"Ticket {booking.ticket_code} emailed to {to_email} from {sender_email}.", "success")
+    except Exception as exc:
+        flash(
+            f"SMTP not configured on this host ({exc}). Set SMTP_HOST/SMTP_PASS for {sender_email}, or use the Mail App / WhatsApp button.",
+            "error",
+        )
+    return redirect("/auth/tickets")
 
 
 @auth.route("/auth/tickets/status/<int:id>", methods=["POST"])
@@ -1276,3 +1565,50 @@ def admin_inquiries():
 
     inquiries = ServiceInquiry.query.order_by(ServiceInquiry.date_submitted.desc()).all()
     return render_template("main.inquiries.html", user=current_user, inquiries=inquiries)
+
+
+@auth.route("/auth/messages")
+@admin_required
+def admin_messages():
+    from .models import Messages
+
+    raw_msgs = Messages.query.order_by(Messages.date_added.desc()).all()
+    accounts_by_id = {a.id: a for a in Account.query.all()}
+    msgs = [
+        {
+            "id": m.id,
+            "sender": accounts_by_id[m.sender_id].username if m.sender_id in accounts_by_id else "Visitor",
+            "email": accounts_by_id[m.sender_id].email if m.sender_id in accounts_by_id else "",
+            "content": m.content,
+            "date_added": m.date_added,
+            "is_read": m.is_read,
+        }
+        for m in raw_msgs
+    ]
+    return render_template("main.messages.html", user=current_user, messages_list=msgs)
+
+
+@auth.route("/auth/messages/read/<int:msg_id>", methods=["POST"])
+@admin_required
+def admin_message_read(msg_id):
+    from .models import Messages
+
+    m = Messages.query.get(msg_id)
+    if m:
+        m.is_read = True
+        db.session.commit()
+        flash("Message marked as read.", "success")
+    return redirect("/auth/messages")
+
+
+@auth.route("/auth/messages/delete/<int:msg_id>", methods=["POST"])
+@admin_required
+def admin_message_delete(msg_id):
+    from .models import Messages
+
+    m = Messages.query.get(msg_id)
+    if m:
+        db.session.delete(m)
+        db.session.commit()
+        flash("Message deleted.", "success")
+    return redirect("/auth/messages")

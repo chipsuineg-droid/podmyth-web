@@ -1022,6 +1022,27 @@ def register_event(event_id):
     return redirect(url_for("views.podevents"))
 
 
+def _load_instance_json(filename):
+    import json
+    p = os.path.join(current_app.instance_path, filename)
+    if not os.path.exists(p):
+        return {}
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_instance_json(filename, data):
+    import json
+    os.makedirs(current_app.instance_path, exist_ok=True)
+    p = os.path.join(current_app.instance_path, filename)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
 @views.route("/podevents/book/<int:event_id>", methods=["POST"])
 def book_event_ticket(event_id):
     from .models import Event, TicketBooking, TicketMeta
@@ -1109,7 +1130,50 @@ def book_event_ticket(event_id):
     db.session.add(meta)
     db.session.commit()
 
+    delivery_channel = (request.form.get("delivery_channel") or "WhatsApp & Email").strip()
+    delivery_target = (request.form.get("delivery_target") or "").strip() or f"{phone} / {email}"
+    deliv_map = _load_instance_json("ticket_delivery.json")
+    deliv_map[ticket_code] = {"channel": delivery_channel, "target": delivery_target}
+    _save_instance_json("ticket_delivery.json", deliv_map)
+
+    if not request.form.get("skip_survey"):
+        s_topic = (request.form.get("survey_topic") or "").strip()
+        s_level = (request.form.get("survey_experience") or "").strip()
+        s_pref = (request.form.get("survey_preference") or "").strip()
+        if s_topic or s_level or s_pref:
+            surv_map = _load_instance_json("event_surveys.json")
+            surv_map[ticket_code] = {
+                "topic": s_topic,
+                "experience": s_level,
+                "preference": s_pref,
+            }
+            _save_instance_json("event_surveys.json", surv_map)
+
     flash(f"Ticket {ticket_code} issued for {event.title}.", "success")
+    return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
+
+
+@views.route("/podevents/ticket/<ticket_code>/delivery", methods=["POST"])
+def update_ticket_delivery(ticket_code):
+    from .models import TicketBooking
+
+    booking = TicketBooking.query.filter_by(ticket_code=ticket_code).first()
+    if not booking:
+        flash("Ticket pass not found.", "error")
+        return redirect(url_for("views.podevents"))
+
+    channel = (request.form.get("delivery_channel") or "WhatsApp").strip()
+    target = (request.form.get("delivery_target") or "").strip()
+    if target:
+        if "@" in target:
+            booking.email = target
+        else:
+            booking.phone = target
+        db.session.commit()
+        deliv_map = _load_instance_json("ticket_delivery.json")
+        deliv_map[ticket_code] = {"channel": channel, "target": target}
+        _save_instance_json("ticket_delivery.json", deliv_map)
+        flash("Delivery contact saved. The PodEvents admin will approve and send your ticket there.", "success")
     return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
 
 
@@ -1135,6 +1199,9 @@ def view_ticket(ticket_code):
     )
     whatsapp_link = f"https://wa.me/263784881010?text={quote(wa_text)}"
 
+    delivery_info = _load_instance_json("ticket_delivery.json").get(booking.ticket_code)
+    survey_info = _load_instance_json("event_surveys.json").get(booking.ticket_code)
+
     return render_template(
         "ticket.confirmation.html",
         booking=booking,
@@ -1142,6 +1209,8 @@ def view_ticket(ticket_code):
         ticket_meta=ticket_meta,
         barcode=barcode,
         whatsapp_link=whatsapp_link,
+        delivery_info=delivery_info,
+        survey_info=survey_info,
     )
 
 

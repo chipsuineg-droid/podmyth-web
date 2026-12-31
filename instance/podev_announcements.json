@@ -1,0 +1,26 @@
+[
+  {
+    "badge": "",
+    "text": "5 Days Left For Capital Markets Early Bird Tickets To Close!",
+    "href": "/podevents",
+    "external": false
+  },
+  {
+    "badge": "Events",
+    "text": "Secure Your Capital Markets Coffee Date Tickets Today!",
+    "href": "/podevents",
+    "external": false
+  },
+  {
+    "badge": "MedStore",
+    "text": "Use code PODMYTH5 for 5% off clinical scrubs",
+    "href": "/podmerch",
+    "external": false
+  },
+  {
+    "badge": "PodGuide",
+    "text": "Access 10,000+ medical MCQs, Brainstorm cases & OSCE prep free",
+    "href": "https://www.podguide.org.zw/",
+    "external": true
+  }
+]

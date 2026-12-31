@@ -5953,6 +5953,12 @@ button {
     box-shadow: none !important;
     border: 1px solid #d2d2d7 !important;
   }
+  .pm-ticket-pass--pending .pm-ticket-pass__body > *:not(.pm-print-only-blocked) {
+    display: none !important;
+  }
+  .pm-ticket-pass--pending .pm-print-only-blocked {
+    display: block !important;
+  }
 }
 
 /* ============================================================================

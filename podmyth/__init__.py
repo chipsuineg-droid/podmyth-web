@@ -37,6 +37,60 @@ def create_app():
     login_manager.init_app(app)
     login_manager.login_view = "views.home"
 
+    @app.context_processor
+    def _inject_admin_counts():
+        from flask import request as _req
+        from flask_login import current_user as _cu
+        if not (_req.path or "").startswith("/auth"):
+            return {}
+        try:
+            if not (_cu.is_authenticated and getattr(_cu, "is_admin", False)):
+                return {}
+            from .models import TicketBooking, ServiceInquiry, Messages, Order
+            return {
+                "admin_counts": {
+                    "pending_tickets": TicketBooking.query.filter_by(status="Pending Verification").count(),
+                    "inquiries": ServiceInquiry.query.count(),
+                    "unread_messages": Messages.query.filter_by(is_read=False).count(),
+                    "orders": Order.query.count(),
+                }
+            }
+        except Exception:
+            return {}
+
+    @app.before_request
+    def _track_site_visitor():
+        import json
+        from datetime import date
+        from flask import request as _req
+
+        if _req.method != "GET":
+            return
+        p = _req.path or "/"
+        if p.startswith("/static/") or p.startswith("/auth/") or p == "/favicon.ico":
+            return
+        stats_path = path.join(app.instance_path, "site_stats.json")
+        try:
+            os.makedirs(app.instance_path, exist_ok=True)
+            data = {"total_views": 0, "unique_visitors": 0, "daily": {}}
+            if path.exists(stats_path):
+                with open(stats_path, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                    if isinstance(loaded, dict):
+                        data.update(loaded)
+            data["total_views"] = int(data.get("total_views", 0)) + 1
+            today_key = date.today().isoformat()
+            daily = data.get("daily") or {}
+            daily[today_key] = int(daily.get(today_key, 0)) + 1
+            data["daily"] = daily
+            if not session.get("_pm_v"):
+                session["_pm_v"] = 1
+                data["unique_visitors"] = int(data.get("unique_visitors", 0)) + 1
+            with open(stats_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+        except Exception:
+            pass
+
     def truncate_words(s, num_words):
         if not s:
             return ""

@@ -4,7 +4,7 @@
 
 {% block page %}
 <section style="padding: 44px 20px 84px; background:#f5f5f7;">
-  <div class="pm-container" style="max-width:760px;">
+  <div class="pm-container" style="max-width:740px;">
     <div class="pm-no-print" style="margin-bottom:20px; text-align:center;">
       <a href="/podevents" class="pm-link-arrow" style="font-size:14px;">&lsaquo; Back to PodEvents</a>
     </div>
@@ -12,28 +12,30 @@
     <div class="pm-steps pm-no-print" aria-label="Completed Checkout Steps">
       <div class="pm-step is-done">1. Your Details</div>
       <div class="pm-step is-done">2. Payment &amp; POP</div>
-      <div class="pm-step is-done">3. Digital Pass</div>
+      <div class="pm-step {% if booking.status == 'Confirmed' %}is-done{% else %}is-active{% endif %}">3. Digital Pass</div>
     </div>
 
-    <div class="pm-ticket-pass" style="border:1px solid #d2d2d7; border-radius:22px; overflow:hidden; background:#ffffff; box-shadow:0 18px 48px rgba(0,0,0,0.08);">
+    {% set is_verified = (booking.status == 'Confirmed') %}
+
+    <div class="pm-ticket-pass {% if not is_verified %}pm-ticket-pass--pending{% endif %}" style="border:1px solid #d2d2d7; border-radius:24px; overflow:hidden; background:#ffffff; box-shadow:0 22px 54px rgba(0,0,0,0.08);">
       <!-- Full-Bleed Event Photo Banner -->
-      <div style="position:relative; height:220px; background:#141416; overflow:hidden;">
+      <div style="position:relative; height:210px; background:#141416; overflow:hidden;">
         {% if event %}
           <img src="{{ event.image | event_img }}" alt="{{ event.title }}" onerror="this.src='/static/img/team.jpg'" style="width:100%; height:100%; object-fit:cover; object-position:center center; display:block;" />
         {% else %}
           <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodMyth Event" style="width:100%; height:100%; object-fit:cover; display:block;" />
         {% endif %}
-        <div style="position:absolute; inset:0; background:rgba(12,12,16,0.58); display:flex; flex-direction:column; justify-content:space-between; padding:22px 26px; color:#ffffff;">
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,12,16,0.86) 0%, rgba(12,12,16,0.45) 100%); display:flex; flex-direction:column; justify-content:space-between; padding:22px 26px; color:#ffffff;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <span style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#e5e5ea;">PodMYTH &middot; PodEvents Pass</span>
-            <span style="padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; background:{% if booking.status == 'Confirmed' %}#198754{% elif booking.status == 'Pending Verification' %}#d97706{% else %}#0071e3{% endif %}; color:#ffffff;">
+            <span style="font-size:11.5px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:#e5e5ea;">PodMYTH &middot; PodEvents Gate Pass</span>
+            <span style="padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; background:{% if is_verified %}#198754{% elif booking.status == 'Pending Verification' %}#d97706{% else %}#0071e3{% endif %}; color:#ffffff;">
               {{ booking.status }}
             </span>
           </div>
           <div>
             {% if event %}
               <div style="font-size:12px; font-weight:600; color:#d2d2d7; margin-bottom:4px;">{{ event.category }}</div>
-              <h1 style="margin:0 0 4px; font-size:clamp(1.45rem, 3vw, 2rem); font-weight:700; color:#ffffff; line-height:1.15;">{{ event.title }}</h1>
+              <h1 style="margin:0 0 4px; font-size:clamp(1.4rem, 3vw, 1.95rem); font-weight:700; color:#ffffff; line-height:1.15;">{{ event.title }}</h1>
               <p style="margin:0; font-size:13.5px; color:#e5e5ea;">{{ event.event_date }} &middot; {{ event.location }}</p>
             {% else %}
               <h1 style="margin:0; font-size:24px; font-weight:700; color:#ffffff;">PodMyth Event</h1>
@@ -42,18 +44,20 @@
         </div>
       </div>
 
-      <div class="pm-ticket-pass__body" style="padding:26px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
+      <div class="pm-ticket-pass__body" style="padding:28px;">
+        <!-- Code & Booking Number Header -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; padding-bottom:18px; border-bottom:1px solid #ececef; margin-bottom:20px;">
           <div>
-            <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:#6e6e73; margin-bottom:4px;">Ticket Code</div>
-            <div class="pm-ticket-pass__code" style="font-size:22px; font-weight:700; letter-spacing:0.04em; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#1d1d1f;">{{ booking.ticket_code }}</div>
+            <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:#6e6e73; margin-bottom:4px;">Ticket Code</div>
+            <div class="pm-ticket-pass__code" style="font-size:23px; font-weight:700; letter-spacing:0.04em; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#1d1d1f;">{{ booking.ticket_code }}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:#6e6e73; margin-bottom:4px;">Booking No.</div>
+            <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:#6e6e73; margin-bottom:4px;">Booking Reference</div>
             <div style="font-size:18px; font-weight:600; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#1d1d1f;">#PM-{{ "%04d"|format(booking.id) }}</div>
           </div>
         </div>
 
+        <!-- Ticket Details Grid -->
         <div class="pm-grid-2" style="gap:16px; font-size:14px; padding-bottom:22px; border-bottom:2px dashed #d2d2d7;">
           <div>
             <div style="font-size:12px; color:#6e6e73;">Attendee</div>
@@ -77,43 +81,68 @@
           </div>
           {% if ticket_meta and ticket_meta.payment_ref %}
           <div>
-            <div style="font-size:12px; color:#6e6e73;">EcoCash / Payment Ref</div>
+            <div style="font-size:12px; color:#6e6e73;">Payment Reference</div>
             <strong style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">{{ ticket_meta.payment_ref }}</strong>
           </div>
           {% endif %}
-          {% if ticket_meta and ticket_meta.promo_code %}
           <div>
-            <div style="font-size:12px; color:#6e6e73;">Promo Savings</div>
-            <strong style="color:#136f3a;">{{ ticket_meta.promo_code }} (-${{ "%.2f"|format(ticket_meta.discount_amount) }})</strong>
-          </div>
-          {% endif %}
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">Total</div>
+            <div style="font-size:12px; color:#6e6e73;">Total Paid</div>
             <strong>{% if booking.total_price == 0 %}Free{% else %}${{ "%.2f"|format(booking.total_price) }}{% endif %}</strong>
           </div>
         </div>
 
-        {% if barcode %}
-        <div class="pm-barcode-box" style="margin:22px 0 0; text-align:center; background:#f5f5f7; padding:18px; border-radius:14px;">
-          <svg viewBox="0 0 {{ barcode.width }} 58" width="{{ barcode.width }}" height="58" style="max-width:100%;" role="img" aria-label="Gate barcode for {{ booking.ticket_code }}">
-            {% for bx, bw in barcode.bars %}
-              <rect x="{{ bx }}" y="2" width="{{ bw }}" height="54" fill="#1d1d1f" />
-            {% endfor %}
-          </svg>
-          <div style="margin-top:8px; font-size:12px; color:#6e6e73; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
-            GATE PASS &middot; {{ booking.ticket_code }} &middot; #PM-{{ "%04d"|format(booking.id) }}
+        {% if is_verified %}
+          <!-- Verified Barcode + Print / Save Pass -->
+          {% if barcode %}
+          <div class="pm-barcode-box" style="margin:22px 0 0; text-align:center; background:#f5f5f7; padding:18px; border-radius:14px;">
+            <svg viewBox="0 0 {{ barcode.width }} 58" width="{{ barcode.width }}" height="58" style="max-width:100%;" role="img" aria-label="Gate barcode for {{ booking.ticket_code }}">
+              {% for bx, bw in barcode.bars %}
+                <rect x="{{ bx }}" y="2" width="{{ bw }}" height="54" fill="#1d1d1f" />
+              {% endfor %}
+            </svg>
+            <div style="margin-top:8px; font-size:12px; color:#6e6e73; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+              VERIFIED GATE PASS &middot; {{ booking.ticket_code }} &middot; #PM-{{ "%04d"|format(booking.id) }}
+            </div>
           </div>
-        </div>
-        {% endif %}
-
-        <div class="pm-cta-row pm-cta-row--left pm-no-print" style="margin-top:24px;">
-          <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="pm-btn pm-btn-primary">Confirm via WhatsApp</a>
-          <button type="button" onclick="window.print()" class="pm-btn pm-btn-outline">Print / Save Pass</button>
-          {% if event %}
-            <a href="/podevents/event/{{ event.id }}/calendar.ics" class="pm-btn pm-btn-ghost">Add to Calendar</a>
           {% endif %}
-          <a href="/podevents/lookup?tab=verify&amp;code={{ booking.ticket_code }}" class="pm-link-arrow" style="font-size:13px;">Verify Pass &rsaquo;</a>
-        </div>
+
+          <div class="pm-cta-row pm-cta-row--left pm-no-print" style="margin-top:24px;">
+            <button type="button" onclick="window.print()" class="pm-btn pm-btn-primary">Print / Download Pass</button>
+            <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="pm-btn pm-btn-outline">Share via WhatsApp</a>
+            {% if event %}
+              <a href="/podevents/event/{{ event.id }}/calendar.ics" class="pm-btn pm-btn-ghost">Add to Calendar</a>
+            {% endif %}
+            <a href="/podevents/lookup?tab=verify&amp;code={{ booking.ticket_code }}" class="pm-link-arrow" style="font-size:13px;">Verify Pass &rsaquo;</a>
+          </div>
+        {% else %}
+          <!-- Pending Verification Gate (No Print/Download until Admin Approves) -->
+          <div class="pm-no-print" style="margin-top:24px; padding:22px; border-radius:16px; background:#fef7e0; border:1px solid #f5d07a;">
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#b06000; margin-bottom:6px;">
+              Pending Admin Verification
+            </div>
+            <p style="margin:0 0 14px; font-size:14px; line-height:1.55; color:#4a3500;">
+              Your ticket cannot be printed or downloaded until the PodEvents admin verifies your payment. Once approved, your verified pass will be unlocked and sent from <strong>events@podmyth.co.zw</strong> or WhatsApp.
+            </p>
+            <form action="/podevents/ticket/{{ booking.ticket_code }}/delivery" method="POST" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <select name="delivery_channel" class="pm-select" style="width:auto; min-width:140px; background:#ffffff;">
+                <option value="WhatsApp" {% if delivery_info and delivery_info.channel == 'WhatsApp' %}selected{% endif %}>WhatsApp</option>
+                <option value="Email (events@podmyth.co.zw)" {% if delivery_info and 'Email' in delivery_info.channel %}selected{% endif %}>Email</option>
+              </select>
+              <input type="text"
+                     name="delivery_target"
+                     class="pm-input"
+                     style="flex:1; min-width:200px; background:#ffffff;"
+                     value="{{ delivery_info.target if delivery_info else booking.phone }}"
+                     placeholder="Enter WhatsApp number or email to receive your ticket"
+                     required />
+              <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Save Delivery Contact</button>
+            </form>
+          </div>
+
+          <div class="pm-print-only-blocked" style="display:none; padding:24px; text-align:center; font-weight:700; color:#c80000;">
+            PENDING VERIFICATION &mdash; NOT VALID FOR ENTRY UNTIL APPROVED BY PODEVENTS ADMIN.
+          </div>
+        {% endif %}
       </div>
     </div>
   </div>

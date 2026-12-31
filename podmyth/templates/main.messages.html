@@ -1,0 +1,78 @@
+{% extends "admin.base.html" %}
+{% block title %}Messages | PodMyth Admin{% endblock %}
+{% block page_name %}{{ user.username }}{% endblock %}
+{% block activepage %}Messages{% endblock %}
+
+{% block page %}
+<div class="pm-adm-wrap">
+  <div class="pm-adm-head">
+    <div>
+      <div class="pm-adm-eyebrow">Inbox</div>
+      <h1 class="pm-adm-title">Messages ({{ messages_list|length }})</h1>
+      <p class="pm-adm-sub">Direct messages from registered members and visitors.</p>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="pm-adm-flash" style="background:{% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="pm-adm-table-wrap">
+    <table class="pm-adm-table">
+      <thead>
+        <tr>
+          <th>Sender</th>
+          <th>Message</th>
+          <th>Status</th>
+          <th>Received</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if messages_list %}
+          {% for m in messages_list %}
+          <tr>
+            <td>
+              <strong>{{ m.sender }}</strong>
+              {% if m.email %}<div style="font-size:12px; color:#6e6e73;">{{ m.email }}</div>{% endif %}
+            </td>
+            <td style="max-width:460px;">{{ m.content }}</td>
+            <td>
+              <span class="pm-adm-badge {% if m.is_read %}pm-adm-badge--gray{% else %}pm-adm-badge--red{% endif %}">
+                {{ 'Read' if m.is_read else 'New' }}
+              </span>
+            </td>
+            <td style="font-size:12px; color:#6e6e73; white-space:nowrap;">{{ m.date_added.strftime('%d %b %Y %H:%M') if m.date_added else '-' }}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                {% if not m.is_read %}
+                  <form action="/auth/messages/read/{{ m.id }}" method="POST" style="margin:0;">
+                    <button type="submit" class="pm-adm-btn pm-adm-btn--primary pm-adm-btn--sm">Mark Read</button>
+                  </form>
+                {% endif %}
+                {% if m.email %}
+                  <a href="mailto:{{ m.email }}" class="pm-adm-btn pm-adm-btn--outline pm-adm-btn--sm">Reply</a>
+                {% endif %}
+                <form action="/auth/messages/delete/{{ m.id }}" method="POST" style="margin:0;" onsubmit="return confirm('Delete this message?');">
+                  <button type="submit" class="pm-adm-btn pm-adm-btn--danger pm-adm-btn--sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5" style="text-align:center; padding:32px; color:#6e6e73;">Your inbox is empty.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

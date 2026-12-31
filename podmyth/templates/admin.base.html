@@ -4,203 +4,543 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{%block title%} {% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.style.css')}}" />
+    <title>{% block title %}Admin | PodMyth{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/logo-icon.png') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
- 
-  </head>
-  <body>
     <style>
-      sidebar::-webkit-scrollbar {
-          display: none; /* For Chrome, Safari, and Edge */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #f5f5f7;
+        color: #1d1d1f;
+        -webkit-font-smoothing: antialiased;
+      }
+      .pm-admin-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+      .pm-admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 248px;
+        background: #ffffff;
+        border-right: 1px solid #e5e5ea;
+        display: flex;
+        flex-direction: column;
+        z-index: 950;
+        overflow-y: auto;
+        scrollbar-width: none;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .pm-admin-sidebar::-webkit-scrollbar { display: none; }
+      .pm-admin-sidebar__head {
+        padding: 18px 18px 14px;
+        border-bottom: 1px solid #f0f0f3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .pm-admin-sidebar__logo {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+      }
+      .pm-admin-sidebar__logo img {
+        height: 22px;
+        width: auto;
+        display: block;
+      }
+      .pm-admin-sidebar__user {
+        padding: 12px 18px 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #6e6e73;
+      }
+      .pm-admin-nav {
+        padding: 6px 12px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .pm-admin-nav__group-title {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #86868b;
+        padding: 0 10px 6px;
+      }
+      .pm-admin-nav__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .pm-admin-nav__list a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #1d1d1f;
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .pm-admin-nav__list a:hover {
+        background: #f5f5f7;
+      }
+      .pm-admin-nav__list a.is-active {
+        background: #0071e3;
+        color: #ffffff;
+        font-weight: 600;
+      }
+      .pm-admin-nav__list a svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        opacity: 0.72;
+      }
+      .pm-admin-nav__list a.is-active svg {
+        opacity: 1;
+      }
+      .pm-admin-main {
+        flex: 1;
+        margin-left: 248px;
+        min-width: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .pm-admin-mobile-bar {
+        display: none;
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        height: 54px;
+        background: rgba(255, 255, 255, 0.92);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid #e5e5ea;
+        padding: 0 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .pm-admin-mobile-btn {
+        border: 1px solid #d2d2d7;
+        background: #ffffff;
+        color: #1d1d1f;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .pm-admin-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        z-index: 940;
+      }
+      .pm-admin-backdrop.is-open { display: block; }
+      .pm-admin-backbar {
+        padding: 16px 24px 0;
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .pm-admin-backlink {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #0071e3;
+        text-decoration: none;
+      }
+      .pm-admin-backlink:hover { text-decoration: underline; }
+
+      /* Shared Unified Apple Admin Components */
+      .pm-adm-wrap {
+        padding: 24px 24px 64px;
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .pm-adm-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .pm-adm-eyebrow {
+        font-size: 11.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6e6e73;
+      }
+      .pm-adm-title {
+        margin: 4px 0 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: #1d1d1f;
+      }
+      .pm-adm-sub {
+        margin: 4px 0 0;
+        font-size: 14px;
+        color: #6e6e73;
+      }
+      .pm-adm-card {
+        background: #ffffff;
+        border: 1px solid #e5e5ea;
+        border-radius: 18px;
+        padding: 20px 22px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      }
+      .pm-adm-table-wrap {
+        background: #ffffff;
+        border: 1px solid #e5e5ea;
+        border-radius: 18px;
+        overflow-x: auto;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      }
+      .pm-adm-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      .pm-adm-table th {
+        text-align: left;
+        padding: 12px 16px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6e6e73;
+        background: #fafafa;
+        border-bottom: 1px solid #ececef;
+        white-space: nowrap;
+      }
+      .pm-adm-table td {
+        padding: 13px 16px;
+        border-bottom: 1px solid #f2f2f5;
+        color: #1d1d1f;
+        vertical-align: middle;
+      }
+      .pm-adm-table tr:last-child td { border-bottom: none; }
+      .pm-adm-table tr:hover td { background: #fafafc; }
+      .pm-adm-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 15px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color 0.15s ease;
+      }
+      .pm-adm-btn--primary { background: #0071e3; color: #ffffff; }
+      .pm-adm-btn--primary:hover { background: #0062c4; color: #ffffff; }
+      .pm-adm-btn--dark { background: #1d1d1f; color: #ffffff; }
+      .pm-adm-btn--outline { background: #ffffff; color: #1d1d1f; border-color: #d2d2d7; }
+      .pm-adm-btn--success { background: #198754; color: #ffffff; }
+      .pm-adm-btn--danger { background: #fff0f0; color: #c80000; border-color: #f5c2c7; }
+      .pm-adm-btn--sm { padding: 5px 11px; font-size: 12px; }
+      .pm-adm-badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .pm-adm-badge--green { background: #e6f4ea; color: #137333; }
+      .pm-adm-badge--amber { background: #fef7e0; color: #b06000; }
+      .pm-adm-badge--blue { background: #e8f2fc; color: #0066cc; }
+      .pm-adm-badge--red { background: #fde8ea; color: #a61b2b; }
+      .pm-adm-badge--gray { background: #f2f2f5; color: #515154; }
+      .pm-adm-input {
+        padding: 8px 12px;
+        border: 1px solid #d2d2d7;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 13.5px;
+        background: #ffffff;
+        color: #1d1d1f;
+      }
+      .pm-adm-flash {
+        padding: 11px 16px;
+        border-radius: 12px;
+        font-size: 13.5px;
+        font-weight: 500;
+        margin-bottom: 16px;
+        color: #ffffff;
+      }
+      .pm-adm-pill-count {
+        margin-left: auto;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #f0f0f5;
+        color: #1d1d1f;
+      }
+      .pm-adm-pill-count--alert {
+        background: #d92d20;
+        color: #ffffff;
+      }
+      .pm-admin-nav__list a.is-active .pm-adm-pill-count {
+        background: rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+      }
+      @media (max-width: 900px) {
+        .pm-admin-sidebar {
+          transform: translateX(-100%);
+        }
+        .pm-admin-sidebar.is-open {
+          transform: translateX(0);
+        }
+        .pm-admin-main {
+          margin-left: 0;
+        }
+        .pm-admin-mobile-bar {
+          display: flex;
+        }
       }
     </style>
-    <nav class="sidebar" style="overflow: auto; scrollbar-width: none;">
-      <a href="/auth/home" class="logo"> <img class="navbar-brand img-fluid" src="{{ url_for('static', filename='img/pdy-logo.png') }}" alt="logo"></a>
+  </head>
+  <body>
+    <div class="pm-admin-backdrop" id="pmAdminBackdrop"></div>
 
-      <div class="menu-content">
-        <ul class="menu-items">
-          <div class="menu-title">{%block page_name %}{% endblock%}</div>
+    <div class="pm-admin-shell">
+      <aside class="pm-admin-sidebar" id="pmAdminSidebar" aria-label="Admin Navigation">
+        <div class="pm-admin-sidebar__head">
+          <a href="/auth/home" class="pm-admin-sidebar__logo" aria-label="PodMyth Admin Home">
+            <img src="{{ url_for('static', filename='img/podmyth-nav-logo.png') }}" alt="PodMYTH Impact" />
+          </a>
+          <span style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#1d1d1f; background:#f2f2f5; padding:3px 9px; border-radius:999px;">{% block page_name %}{% endblock %}</span>
+        </div>
 
-          <li class="item">
-            <a href="/auth/home">Home{% block activepage %}{% endblock %}</a>
-          </li>
-          <li class="item">
-            <a href="/" target="_blank">View Public Website</a>
-          </li>
-          <li class="item">
-            <div class="submenu-item">
-              <span>User Profiles Dashboard</span>
-              <i class="fa-solid fa-chevron-right"></i>
-            </div>
-        
-            <ul class="menu-items submenu">
-              <div class="menu-title">
-                <i class="fa-solid fa-chevron-left"></i>
-                Main Dashboard
-              </div>
-              <li class="item">
-                <a href="/auth/users">View Users Profiles</a>
+        <nav class="pm-admin-nav" style="padding-top:12px;">
+          <div>
+            <div class="pm-admin-nav__group-title">Overview</div>
+            <ul class="pm-admin-nav__list">
+              <li>
+                <a href="/auth/home" class="{% if request.path == '/auth/home' %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                  <span>Analytics</span>
+                </a>
               </li>
-              <li class="item">
-                <a href="/auth/users/addnew">Create User Profile</a>
+              <li>
+                <a href="/auth/messages" class="{% if request.path.startswith('/auth/messages') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>Messages</span>
+                  {% if admin_counts is defined and admin_counts.unread_messages > 0 %}
+                    <span class="pm-adm-pill-count pm-adm-pill-count--alert">{{ admin_counts.unread_messages }}</span>
+                  {% endif %}
+                </a>
+              </li>
+              <li>
+                <a href="/auth/inquiries" class="{% if request.path.startswith('/auth/inquiries') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <span>Inquiries</span>
+                  {% if admin_counts is defined and admin_counts.inquiries > 0 %}
+                    <span class="pm-adm-pill-count">{{ admin_counts.inquiries }}</span>
+                  {% endif %}
+                </a>
+              </li>
+              <li>
+                <a href="/" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  <span>View Website</span>
+                </a>
               </li>
             </ul>
-        
-          </li>
-        
-        
-          <li class="item">
-            <div class="submenu-item">
-              <span>PodCast Dashboard</span>
-              <i class="fa-solid fa-chevron-right"></i>
-            </div>
-        
-            <ul class="menu-items submenu">
-              <div class="menu-title">
-                <i class="fa-solid fa-chevron-left"></i>
-                Main Dashboard
-              </div>
-              <li class="item">
-                <a href="/auth/podcast/episodes">View All PodCast Episodes</a>
-              </li>
-              <li class="item">
-                <a href="/auth/podcast/upload">Upload New PodCast</a>
-              </li>
-              <li class="item">
-                <a href="#">PodCast Notifications</a>
-              </li>
-              <li class="item">
-                <a href="#">PodCast Active Viewers Statistics</a>
-              </li>
-            </ul>
-          </li>
-        
-          <li class="item">
-            <div class="submenu-item">
-              <span>PodMerch Dashboard</span>
-              <i class="fa-solid fa-chevron-right"></i>
-            </div>
-        
-            <ul class="menu-items submenu">
-              <div class="menu-title">
-                <i class="fa-solid fa-chevron-left"></i>
-                Main Dashboard
-              </div>
-              <li class="item">
-                <a href="/auth/podmerch">View All PodMerch Products</a>
-              </li>
-              <li class="item">
-                <a href="/auth/podmerch/prices">Zimbabwe USD Price Sheet</a>
-              </li>
-              <li class="item">
-                <a href="/auth/podmerch/upload">Upload PodMerch Product</a>
-              </li>
-              <li class="item">
-                <a href="#">PodMerch Notifications</a>
-              </li>
-              <li class="item">
-                <a href="/auth/podmerch/orders">PodMerch Order Reviews</a>
-              </li>
-              <li class="item">
-                <a href="#">PodMerch Sales Statistics</a>
-              </li>
-            </ul>
-          </li>
-        
-          <li class="item">
-            <div class="submenu-item">
-              <span>PodTech Dashboard</span>
-              <i class="fa-solid fa-chevron-right"></i>
-            </div>
-        
-            <ul class="menu-items submenu">
-              <div class="menu-title">
-                <i class="fa-solid fa-chevron-left"></i>
-                Main Dashboard
-              </div>
-              <li class="item">
-                <a href="#">View All PodTech Products</a>
-              </li>
-              <li class="item">
-                <a href="#">Create New PodTech Product</a>
-              </li>
-              <li class="item">
-                <a href="#">PodTech Notifications</a>
-              </li>
-              <li class="item">
-                <a href="#">PodTech Sales Statistics</a>
-              </li>
-            </ul>
-          </li>
+          </div>
 
-          <li class="item">
-            <div class="submenu-item">
-              <span>PodArticle Dashboard</span>
-              <i class="fa-solid fa-chevron-right"></i>
-            </div>
-        
-            <ul class="menu-items submenu">
-              <div class="menu-title">
-                <i class="fa-solid fa-chevron-left"></i>
-                Main Dashboard
-              </div>
-              <li class="item">
-                <a href="#">View All PodArticles</a>
+          <div>
+            <div class="pm-admin-nav__group-title">PodEvents</div>
+            <ul class="pm-admin-nav__list">
+              <li>
+                <a href="/auth/tickets" class="{% if request.path.startswith('/auth/tickets') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                  <span>Tickets &amp; POPs</span>
+                  {% if admin_counts is defined and admin_counts.pending_tickets > 0 %}
+                    <span class="pm-adm-pill-count pm-adm-pill-count--alert">{{ admin_counts.pending_tickets }}</span>
+                  {% endif %}
+                </a>
               </li>
-              <li class="item">
-                <a href="/podarticle/upload">Create New PodArticle</a>
-              </li>
-              <li class="item">
-                <a href="#">PodArticle Notifications</a>
+              <li>
+                <a href="/auth/events" class="{% if request.path.startswith('/auth/events') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>Manage Events</span>
+                </a>
               </li>
             </ul>
-          </li>
+          </div>
 
-          <li class="item">
-            <a href="/auth/events">PodEvents Dashboard</a>
-          </li>
-          <li class="item">
-            <a href="/auth/tickets">Event Ticket Bookings</a>
-          </li>
-          <li class="item">
-            <a href="/auth/inquiries">Partner &amp; Guest Inquiries</a>
-          </li>
-          <li class="item">
-            <a href="/auth/podai/waitlist">PodAI Waitlist</a>
-          </li>
+          <div>
+            <div class="pm-admin-nav__group-title">Med Store</div>
+            <ul class="pm-admin-nav__list">
+              <li>
+                <a href="/auth/podmerch/orders" class="{% if request.path.startswith('/auth/podmerch/orders') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <span>Store Orders</span>
+                  {% if admin_counts is defined and admin_counts.orders > 0 %}
+                    <span class="pm-adm-pill-count">{{ admin_counts.orders }}</span>
+                  {% endif %}
+                </a>
+              </li>
+              <li>
+                <a href="/auth/podmerch/prices" class="{% if request.path.startswith('/auth/podmerch/prices') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  <span>USD Price Sheet</span>
+                </a>
+              </li>
+              <li>
+                <a href="/auth/podmerch" class="{% if request.path == '/auth/podmerch' %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+                  <span>Products</span>
+                </a>
+              </li>
+              <li>
+                <a href="/auth/podmerch/upload" class="{% if request.path.startswith('/auth/podmerch/upload') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                  <span>Add Product</span>
+                </a>
+              </li>
+            </ul>
+          </div>
 
+          <div>
+            <div class="pm-admin-nav__group-title">PodCast &amp; Media</div>
+            <ul class="pm-admin-nav__list">
+              <li>
+                <a href="/auth/podcast/episodes" class="{% if request.path.startswith('/auth/podcast/episodes') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  <span>PodCast Episodes</span>
+                </a>
+              </li>
+              <li>
+                <a href="/auth/podcast/upload" class="{% if request.path.startswith('/auth/podcast/upload') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Upload Episode</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="pm-admin-nav__group-title">PodArticles &amp; PodAI</div>
+            <ul class="pm-admin-nav__list">
+              <li>
+                <a href="/podarticle/upload" class="{% if request.path.startswith('/podarticle/upload') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+                  <span>Upload Article</span>
+                </a>
+              </li>
+              <li>
+                <a href="/auth/podai/waitlist" class="{% if request.path.startswith('/auth/podai/waitlist') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>PodAI Waitlist</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="pm-admin-nav__group-title">Account</div>
+            <ul class="pm-admin-nav__list">
+              <li>
+                <a href="/auth/users" class="{% if request.path == '/auth/users' %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>Users</span>
+                </a>
+              </li>
+              <li>
+                <a href="/auth/users/addnew" class="{% if request.path == '/auth/users/addnew' %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                  <span>Add User</span>
+                </a>
+              </li>
+              <li>
+                <a href="/auth/changepassword" class="{% if request.path.startswith('/auth/changepassword') %}is-active{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Password</span>
+                </a>
+              </li>
+              <li>
+                <a href="/logout">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  <span>Sign Out</span>
+                </a>
+              </li>
+            </ul>
+          </div>
           {% block links %}{% endblock %}
-          <li class="item">
-            <a href="/auth/messages">Messages</a>
-          </li>
-          <li class="item">
-            <a href="/auth/profile/edit/{{user.id}}">Edit Profile</a>
-          </li>
-        
-          <li class="item">
-            <a href="/auth/changepassword">Change Password</a>
-          </li>
-          <li class="item">
-            <a href="/logout">Sign Out</a>
-          </li>
-        </ul>
-      </div>
-    </nav>
+        </nav>
+      </aside>
 
-    <nav class="navbar">
-      <i class="fa-solid fa-bars" id="sidebar-close"></i>
-    </nav>
+      <main class="pm-admin-main">
+        <div class="pm-admin-mobile-bar">
+          <a href="/auth/home" class="pm-admin-sidebar__logo">
+            <img src="{{ url_for('static', filename='img/podmyth-nav-logo.png') }}" alt="PodMYTH Impact" />
+          </a>
+          <button type="button" class="pm-admin-mobile-btn" id="pmAdminMenuBtn">Menu</button>
+        </div>
 
-    <main class="main container">
-      {% block page %}{% endblock %}
-    </main>
+        {% if request.path != '/auth/home' %}
+        <div class="pm-admin-backbar">
+          <a href="/auth/home" class="pm-admin-backlink">&lsaquo; Back to Analytics</a>
+          <span style="font-size:12px; color:#86868b;">{% block activepage %}{% endblock %}</span>
+        </div>
+        {% endif %}
 
-    <script src="{{ url_for('static', filename="js/admin.script.js")}}"></script>
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+        {% block page %}{% endblock %}
+      </main>
+    </div>
 
-  
+    <script>
+      (function () {
+        var btn = document.getElementById("pmAdminMenuBtn");
+        var sidebar = document.getElementById("pmAdminSidebar");
+        var backdrop = document.getElementById("pmAdminBackdrop");
+        if (!btn || !sidebar || !backdrop) return;
+        function closeMenu() {
+          sidebar.classList.remove("is-open");
+          backdrop.classList.remove("is-open");
+        }
+        btn.addEventListener("click", function () {
+          sidebar.classList.toggle("is-open");
+          backdrop.classList.toggle("is-open");
+        });
+        backdrop.addEventListener("click", closeMenu);
+      })();
+    </script>
   </body>
 </html>

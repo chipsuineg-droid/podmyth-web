@@ -108,6 +108,66 @@
             </div>
           </div>
 
+          <!-- Ticket Delivery Preference -->
+          <div style="margin:22px 0; padding:18px 20px; border-radius:14px; background:#f5f5f7; border:1px solid var(--border-subtle);">
+            <h2 class="pm-step-heading" style="margin:0 0 6px; font-size:16px;">Where should we send your approved ticket?</h2>
+            <p style="margin:0 0 12px; font-size:13px; color:var(--ink-secondary);">
+              Once verified by our team, your printable pass will be sent from <strong>events@podmyth.co.zw</strong> or via WhatsApp.
+            </p>
+            <div class="pm-grid-2" style="gap:12px;">
+              <div class="pm-form-group" style="margin-bottom:0;">
+                <label for="chkDelivChannel">Preferred Channel</label>
+                <select id="chkDelivChannel" name="delivery_channel" class="pm-select">
+                  <option value="WhatsApp & Email">Both WhatsApp &amp; Email</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Email (events@podmyth.co.zw)">Email (events@podmyth.co.zw)</option>
+                </select>
+              </div>
+              <div class="pm-form-group" style="margin-bottom:0;">
+                <label for="chkDelivTarget">Confirm Number or Email (Optional)</label>
+                <input id="chkDelivTarget" type="text" name="delivery_target" class="pm-input" placeholder="Leave blank to use above contact" />
+              </div>
+            </div>
+          </div>
+
+          {% if 'coffee' in event.title|lower or 'coffee' in event.category|lower %}
+          <!-- Optional Coffee Date Survey -->
+          <div style="margin:0 0 24px; padding:18px 20px; border-radius:14px; background:#ffffff; border:1px solid #d2d2d7;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+              <div>
+                <span class="pm-eyebrow">Optional Survey</span>
+                <h2 style="margin:2px 0 0; font-size:17px; font-weight:600;">Participate in a Small Survey</h2>
+              </div>
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:#0071e3; cursor:pointer;">
+                <input type="checkbox" name="skip_survey" value="1" onchange="document.getElementById('pmCoffeeSurveyFields').style.display = this.checked ? 'none' : 'grid';" />
+                Skip Survey
+              </label>
+            </div>
+            <p style="margin:0 0 14px; font-size:13px; color:var(--ink-secondary);">
+              Help us tailor the Coffee Date session for you. You can choose to skip at any time.
+            </p>
+            <div id="pmCoffeeSurveyFields" class="pm-grid-2" style="gap:12px;">
+              <div class="pm-form-group" style="margin-bottom:0;">
+                <label for="survTopic">Topic you are most excited about</label>
+                <input id="survTopic" type="text" name="survey_topic" class="pm-input" placeholder="e.g. ZSE beginner stocks, dividends" />
+              </div>
+              <div class="pm-form-group" style="margin-bottom:0;">
+                <label for="survExp">Investing experience</label>
+                <select id="survExp" name="survey_experience" class="pm-select">
+                  <option value="">Select (Optional)</option>
+                  <option value="Beginner">Complete Beginner</option>
+                  <option value="Intermediate">Already Investing</option>
+                  <option value="Advanced">Experienced Investor</option>
+                </select>
+              </div>
+              <div class="pm-form-group" style="margin-bottom:0; grid-column:1 / -1;">
+                <label for="survPref">Coffee / Refreshment Preference</label>
+                <input id="survPref" type="text" name="survey_preference" class="pm-input" placeholder="e.g. Cappuccino, Tea, No preference" />
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
           <!-- Promo / Voucher Code -->
           <div style="margin-bottom:26px;">
             <label for="pmPromoInput" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">

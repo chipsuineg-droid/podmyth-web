@@ -1,77 +1,166 @@
 {% extends "admin.base.html" %}
-{% block title %}Event Ticket Bookings &amp; Proof of Payment{% endblock %}
+{% block title %}PodEvents Tickets &amp; Delivery | PodMyth{% endblock %}
 {% block page_name %}{{ user.username }}{% endblock %}
 {% block activepage %}/Tickets{% endblock %}
 
 {% block page %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
-<div class="container" style="padding: 24px; max-width: 1240px; margin: 0 auto;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+<div style="padding: 24px 24px 64px; max-width: 1280px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
     <div>
-      <h2 style="margin:0;">Online Event Ticket Bookings ({{ bookings|length }})</h2>
-      <p style="margin:4px 0 0; color:#6e6e73; font-size:14px;">Review EcoCash references and Proof of Payment uploads, and approve passes in one click.</p>
+      <h2 style="margin:0; font-size:26px; font-weight:700; color:#1d1d1f;">PodEvents Ticket Management ({{ bookings|length }})</h2>
+      <p style="margin:4px 0 0; color:#6e6e73; font-size:14px;">Create manual tickets, verify EcoCash POPs, and send verified passes via Email (events@podmyth.co.zw) or WhatsApp.</p>
     </div>
-    <a href="/auth/events" style="padding:9px 16px; background:#0071e3; color:#fff; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">&lsaquo; Manage PodEvents</a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="/auth/home" style="padding:9px 15px; background:#f5f5f7; color:#1d1d1f; border-radius:999px; text-decoration:none; font-size:13px; font-weight:600;">Analytics</a>
+      <a href="/auth/events" style="padding:9px 15px; background:#1d1d1f; color:#fff; border-radius:999px; text-decoration:none; font-size:13px; font-weight:600;">Manage PodEvents</a>
+    </div>
   </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       {% for category, message in messages %}
-        <div style="padding: 10px 14px; margin: 10px 0; border-radius: 6px; color: white; background-color: {% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
+        <div style="padding: 11px 16px; margin: 10px 0 18px; border-radius: 10px; font-size:13.5px; font-weight:500; color: white; background-color: {% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
           {{ message }}
         </div>
       {% endfor %}
     {% endif %}
   {% endwith %}
 
-  <div class="table container" style="overflow-x:auto;">
+  <!-- Admin Manual Ticket Creator (e.g. for Coffee Date / Off-Site Attendees) -->
+  <div style="background:#ffffff; border:1px solid #e5e5ea; border-radius:18px; padding:22px 24px; margin-bottom:24px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0; font-size:17px; font-weight:600; color:#1d1d1f;">Create &amp; Issue a Ticket</h3>
+        <p style="margin:3px 0 0; font-size:13px; color:#6e6e73;">Use this to issue verified digital passes for attendees who registered off-site (e.g. Coffee Date guests).</p>
+      </div>
+    </div>
+    <form action="/auth/tickets/create" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; align-items:end;">
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Event *</label>
+        <select name="event_id" required style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px; background:#fff;">
+          {% for ev in events %}
+            <option value="{{ ev.id }}">{{ ev.title }} ({{ ev.event_date }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Attendee Name *</label>
+        <input type="text" name="full_name" placeholder="Full name" required style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Email Address</label>
+        <input type="email" name="email" placeholder="guest@example.com" style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">WhatsApp / Phone</label>
+        <input type="tel" name="phone" placeholder="+26377..." style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Tier</label>
+        <select name="tier" style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px; background:#fff;">
+          <option value="Standard">Standard</option>
+          <option value="Student">Student</option>
+          <option value="VIP">VIP</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Qty &amp; Status</label>
+        <div style="display:flex; gap:6px;">
+          <input type="number" name="quantity" value="1" min="1" max="20" style="width:62px; padding:9px 8px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+          <select name="status" style="flex:1; padding:9px 8px; border:1px solid #d2d2d7; border-radius:10px; font-size:13px; background:#fff;">
+            <option value="Confirmed">Confirmed</option>
+            <option value="Pending Verification">Pending</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Payment Ref</label>
+        <input type="text" name="payment_ref" placeholder="EcoCash / Cash" style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+      </div>
+      <div>
+        <button type="submit" style="width:100%; padding:10px 16px; background:#0071e3; color:#ffffff; border:none; border-radius:10px; font-size:13.5px; font-weight:600; cursor:pointer;">+ Create Ticket</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Status Filter Tabs -->
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+    {% for st in ['All', 'Pending Verification', 'Confirmed', 'Reserved'] %}
+      <a href="/auth/tickets?status={{ st | urlencode }}"
+         style="padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:600; text-decoration:none; {% if status_filter == st %}background:#1d1d1f; color:#fff;{% else %}background:#f5f5f7; color:#1d1d1f;{% endif %}">
+        {{ st }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="table container" style="overflow-x:auto; background:#ffffff; border-radius:16px; border:1px solid #e5e5ea; padding:12px;">
     <table id="Books">
-      <caption>Ticket Bookings &amp; POP Verification</caption>
       <tr>
         <th>Ticket Code</th>
         <th>Event</th>
-        <th>Attendee</th>
-        <th>Contact</th>
-        <th>Tier &amp; Qty</th>
-        <th>Total</th>
-        <th>Payment &amp; Ref</th>
-        <th>Proof of Payment</th>
+        <th>Attendee &amp; Survey</th>
+        <th>Delivery Contact</th>
+        <th>Tier &amp; Total</th>
+        <th>POP &amp; Ref</th>
         <th>Status</th>
-        <th>Actions</th>
+        <th>Verify &amp; Send Pass</th>
       </tr>
       {% for b in bookings %}
       {% set m = meta_map.get(b.id) %}
+      {% set s = surveys_map.get(b.ticket_code) %}
+      {% set d = delivery_map.get(b.ticket_code) %}
       <tr>
-        <td><a href="/podevents/ticket/{{ b.ticket_code }}" target="_blank"><strong>{{ b.ticket_code }}</strong></a></td>
-        <td>{{ events_map.get(b.event_id, 'Event #' ~ b.event_id) }}</td>
-        <td>{{ b.full_name }}</td>
-        <td>{{ b.phone }}<br><small style="color:#6e6e73;">{{ b.email }}</small></td>
-        <td>{{ b.tier }} &times; {{ b.quantity }}</td>
-        <td>{% if b.total_price == 0 %}Free{% else %}${{ "%.2f"|format(b.total_price) }}{% endif %}</td>
         <td>
-          <strong>{{ m.payment_method if m else 'EcoCash' }}</strong>
-          {% if m and m.payment_ref %}<br><small>Ref: {{ m.payment_ref }}</small>{% endif %}
+          <a href="/podevents/ticket/{{ b.ticket_code }}" target="_blank" style="color:#0071e3; text-decoration:none;"><strong>{{ b.ticket_code }}</strong></a>
+          <div style="font-size:11px; color:#6e6e73;">#PM-{{ "%04d"|format(b.id) }}</div>
         </td>
+        <td>{{ events_map.get(b.event_id, 'Event #' ~ b.event_id) }}</td>
         <td>
-          {% if m and m.pop_image %}
-            <a href="{{ url_for('static', filename=m.pop_image) }}" target="_blank" style="color:#0071e3; font-weight:600;">View POP &rsaquo;</a>
-          {% else %}
-            <span style="color:#8e8e93;">None</span>
+          <strong>{{ b.full_name }}</strong>
+          {% if s %}
+            <div style="margin-top:4px; font-size:11.5px; color:#515154; background:#f5f5f7; padding:4px 8px; border-radius:8px;">
+              Survey: {{ s.topic or 'Answered' }}{% if s.preference %} ({{ s.preference }}){% endif %}
+            </div>
           {% endif %}
         </td>
         <td>
-          <span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; background:{% if b.status == 'Confirmed' %}#e6f4ea; color:#137333{% elif b.status == 'Pending Verification' %}#fef7e0; color:#b06000{% else %}#f1f3f4; color:#3c4043{% endif %};">
+          <div>{{ b.phone }}</div>
+          <small style="color:#6e6e73;">{{ b.email }}</small>
+          {% if d %}<div style="font-size:11px; color:#0071e3;">Pref: {{ d.channel }}</div>{% endif %}
+        </td>
+        <td>
+          {{ b.tier }} &times; {{ b.quantity }}<br>
+          <strong>{% if b.total_price == 0 %}Free{% else %}${{ "%.2f"|format(b.total_price) }}{% endif %}</strong>
+        </td>
+        <td>
+          <strong>{{ m.payment_method if m else 'EcoCash' }}</strong>
+          {% if m and m.payment_ref %}<br><small>{{ m.payment_ref }}</small>{% endif %}
+          {% if m and m.pop_image %}
+            <br><a href="{{ url_for('static', filename=m.pop_image) }}" target="_blank" style="color:#0071e3; font-weight:600; font-size:12px;">View POP &rsaquo;</a>
+          {% endif %}
+        </td>
+        <td>
+          <span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600; background:{% if b.status == 'Confirmed' %}#e6f4ea; color:#137333{% elif b.status == 'Pending Verification' %}#fef7e0; color:#b06000{% else %}#f1f3f4; color:#3c4043{% endif %};">
             {{ b.status }}
           </span>
         </td>
         <td>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             {% if b.status != 'Confirmed' %}
               <form action="/auth/tickets/status/{{ b.id }}" method="POST" style="margin:0;">
                 <input type="hidden" name="status" value="Confirmed" />
-                <button type="submit" style="padding:5px 10px; background:#198754; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px;">Approve</button>
+                <button type="submit" style="padding:5px 10px; background:#198754; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Approve</button>
               </form>
             {% endif %}
+            <form action="/auth/tickets/send/{{ b.id }}" method="POST" style="margin:0;">
+              <input type="hidden" name="channel" value="email" />
+              <button type="submit" title="Send from events@podmyth.co.zw" style="padding:5px 10px; background:#0071e3; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Email</button>
+            </form>
+            <form action="/auth/tickets/send/{{ b.id }}" method="POST" target="_blank" style="margin:0;">
+              <input type="hidden" name="channel" value="whatsapp" />
+              <button type="submit" style="padding:5px 10px; background:#25D366; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">WhatsApp</button>
+            </form>
             <form action="/auth/tickets/delete/{{ b.id }}" method="POST" style="margin:0;" onsubmit="return confirm('Delete ticket {{ b.ticket_code }}?');">
               <button type="submit" style="padding:5px 10px; background:#fff0f0; color:#c80000; border:1px solid #f5c2c7; border-radius:6px; cursor:pointer; font-size:12px;">Delete</button>
             </form>
