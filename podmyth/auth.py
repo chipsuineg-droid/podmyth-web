@@ -1386,6 +1386,7 @@ def _load_json_instance(filename):
 @admin_required
 def admin_tickets():
     from .models import TicketBooking, TicketMeta, Event
+    from .views import get_gsheet_sync_settings
 
     status_filter = (request.args.get("status") or "All").strip()
     query = TicketBooking.query.order_by(TicketBooking.date_booked.desc())
@@ -1407,7 +1408,20 @@ def admin_tickets():
         surveys_map=surveys_map,
         delivery_map=delivery_map,
         status_filter=status_filter,
+        gsheet_sync=get_gsheet_sync_settings(),
     )
+
+
+@auth.route("/auth/tickets/gsheet-sync", methods=["POST"])
+@admin_required
+def admin_gsheet_sync():
+    from .views import set_gsheet_sync_settings
+
+    webapp_url = (request.form.get("webapp_url") or "").strip()
+    webhook_secret = (request.form.get("webhook_secret") or "").strip()
+    set_gsheet_sync_settings(webapp_url, webhook_secret)
+    flash("Google Sheets 2-way sync settings saved.", "success")
+    return redirect("/auth/tickets")
 
 
 @auth.route("/auth/tickets/create", methods=["POST"])

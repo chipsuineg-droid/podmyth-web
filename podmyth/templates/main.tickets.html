@@ -88,6 +88,35 @@
     </form>
   </div>
 
+  <!-- 2-Way Google Sheets & Form Sync -->
+  <details class="pm-adm-card" style="padding:18px 22px; margin-bottom:20px;">
+    <summary style="cursor:pointer; font-size:14px; font-weight:600; color:#1d1d1f; list-style:none; display:flex; align-items:center; justify-content:space-between;">
+      <span>Google Form &amp; Sheet 2-Way Sync</span>
+      <span class="pm-adm-badge {% if gsheet_sync and gsheet_sync.webapp_url %}pm-adm-badge--green{% else %}pm-adm-badge--gray{% endif %}">
+        {% if gsheet_sync and gsheet_sync.webapp_url %}Connected{% else %}Setup{% endif %}
+      </span>
+    </summary>
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid #ececef;">
+      <form action="/auth/tickets/gsheet-sync" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; align-items:end; margin-bottom:14px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Google Apps Script Web App URL (Website &rarr; Sheet)</label>
+          <input type="url" name="webapp_url" value="{{ gsheet_sync.webapp_url if gsheet_sync else '' }}" placeholder="https://script.google.com/macros/s/.../exec" class="pm-adm-input" style="width:100%;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Webhook Secret (Shared Key)</label>
+          <input type="text" name="webhook_secret" value="{{ gsheet_sync.webhook_secret if gsheet_sync else '' }}" class="pm-adm-input" style="width:100%; font-family:monospace;" />
+        </div>
+        <div>
+          <button type="submit" class="pm-adm-btn pm-adm-btn--dark" style="width:100%; padding:10px 16px; border-radius:10px;">Save Sync Settings</button>
+        </div>
+      </form>
+      <div style="font-size:12.5px; color:#515154; background:#f5f5f7; padding:12px 14px; border-radius:10px; line-height:1.5;">
+        <strong>Form &rarr; Website Webhook URL:</strong>
+        <code style="user-select:all; color:#1d1d1f;">{{ request.url_root.rstrip('/') }}/api/podevents/gform-webhook</code>
+      </div>
+    </div>
+  </details>
+
   <!-- Status Filter Pills -->
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
     {% for st in ['All', 'Pending Verification', 'Confirmed', 'Reserved'] %}

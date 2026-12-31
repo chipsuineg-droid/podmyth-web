@@ -771,36 +771,114 @@ def _podev_settings_path():
     return os.path.join(current_app.root_path, "..", "instance", "podev_settings.json")
 
 
-def get_ecocash_merchant():
+def _load_podev_settings():
     import json
 
-    default = {"merchant_code": "028776", "merchant_name": "PodMyth Group"}
     p = _podev_settings_path()
     try:
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:
                 data = json.load(f)
-            return {
-                "merchant_code": (data.get("merchant_code") or "028776").strip(),
-                "merchant_name": (data.get("merchant_name") or "PodMyth Group").strip(),
-            }
+                if isinstance(data, dict):
+                    return data
     except Exception:
         pass
-    return default
+    return {}
 
 
-def set_ecocash_merchant(code, name):
+def _save_podev_settings(data):
     import json
 
     p = _podev_settings_path()
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    data = {
-        "merchant_code": (code or "028776").strip(),
-        "merchant_name": (name or "PodMyth Group").strip(),
-    }
     with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     return data
+
+
+def get_ecocash_merchant():
+    data = _load_podev_settings()
+    return {
+        "merchant_code": (data.get("merchant_code") or "028776").strip(),
+        "merchant_name": (data.get("merchant_name") or "PodMyth Group").strip(),
+    }
+
+
+def set_ecocash_merchant(code, name):
+    data = _load_podev_settings()
+    data["merchant_code"] = (code or "028776").strip()
+    data["merchant_name"] = (name or "PodMyth Group").strip()
+    return _save_podev_settings(data)
+
+
+def get_gsheet_sync_settings():
+    import secrets
+
+    data = _load_podev_settings()
+    secret = (os.environ.get("PODMYTH_GSHEET_WEBHOOK_SECRET") or data.get("gsheet_webhook_secret") or "").strip()
+    if not secret:
+        secret = secrets.token_hex(16)
+        data["gsheet_webhook_secret"] = secret
+        _save_podev_settings(data)
+    webapp_url = (os.environ.get("PODMYTH_GSHEET_WEBAPP_URL") or data.get("gsheet_webapp_url") or "").strip()
+    return {
+        "webapp_url": webapp_url,
+        "webhook_secret": secret,
+    }
+
+
+def set_gsheet_sync_settings(webapp_url, webhook_secret=None):
+    data = _load_podev_settings()
+    data["gsheet_webapp_url"] = (webapp_url or "").strip()
+    if webhook_secret is not None and webhook_secret.strip():
+        data["gsheet_webhook_secret"] = webhook_secret.strip()
+    return _save_podev_settings(data)
+
+
+def _push_to_gsheet(event_title, booking, ticket_meta=None, delivery=None, survey=None):
+    import json
+    import threading
+    import urllib.request
+
+    cfg = get_gsheet_sync_settings()
+    url = cfg.get("webapp_url") or ""
+    if not url or not url.startswith(("https://", "http://")):
+        return
+
+    payload = {
+        "secret": cfg.get("webhook_secret", ""),
+        "source": "podmyth-website",
+        "ticket_code": booking.ticket_code,
+        "booking_no": f"PM-{booking.id:04d}",
+        "event_title": event_title or "",
+        "full_name": booking.full_name or "",
+        "phone": booking.phone or "",
+        "email": booking.email or "",
+        "tier": booking.tier or "Early Bird",
+        "quantity": booking.quantity or 1,
+        "total_price": float(booking.total_price or 0.0),
+        "status": booking.status or "Pending Verification",
+        "payment_method": ticket_meta.payment_method if ticket_meta else "",
+        "payment_ref": ticket_meta.payment_ref if ticket_meta else "",
+        "delivery_channel": (delivery or {}).get("channel", ""),
+        "delivery_target": (delivery or {}).get("target", ""),
+        "survey": survey or {},
+    }
+    raw = json.dumps(payload).encode("utf-8")
+
+    def _send():
+        try:
+            req = urllib.request.Request(
+                url,
+                data=raw,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=4).read()
+        except Exception:
+            pass
+
+    threading.Thread(target=_send, daemon=True).start()
 
 
 def _announcements_path():
@@ -1137,6 +1215,7 @@ def book_event_ticket(event_id):
             }
             _save_instance_json("event_surveys.json", surv_map)
 
+    _push_to_gsheet(event.title, booking, ticket_meta=meta, delivery=deliv_map.get(ticket_code))
     flash(f"Ticket {ticket_code} issued for {event.title}.", "success")
     return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
 
@@ -1161,6 +1240,10 @@ def update_ticket_delivery(ticket_code):
         deliv_map = _load_instance_json("ticket_delivery.json")
         deliv_map[ticket_code] = {"channel": channel, "target": target}
         _save_instance_json("ticket_delivery.json", deliv_map)
+        from .models import Event, TicketMeta
+        ev = Event.query.get(booking.event_id)
+        meta = TicketMeta.query.filter_by(booking_id=booking.id).first()
+        _push_to_gsheet(ev.title if ev else "", booking, ticket_meta=meta, delivery=deliv_map[ticket_code])
         flash("Delivery contact saved. The PodEvents admin will approve and send your ticket there.", "success")
     return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
 
@@ -1200,10 +1283,115 @@ def update_ticket_survey(ticket_code):
             "heard_from": s_heard,
         }
         _save_instance_json("event_surveys.json", surv_map)
+        from .models import Event, TicketMeta
+        ev = Event.query.get(booking.event_id)
+        meta = TicketMeta.query.filter_by(booking_id=booking.id).first()
+        deliv = _load_instance_json("ticket_delivery.json").get(ticket_code)
+        _push_to_gsheet(ev.title if ev else "", booking, ticket_meta=meta, delivery=deliv, survey=surv_map[ticket_code])
         flash("Pre-event survey saved. Thank you!", "success")
     else:
         flash("Please answer at least one survey question before saving, or skip for now.", "error")
     return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
+
+
+@views.route("/api/podevents/gform-webhook", methods=["POST"])
+def gform_webhook():
+    import hmac
+    import secrets
+    from .models import Event, TicketBooking, TicketMeta
+
+    cfg = get_gsheet_sync_settings()
+    expected = cfg.get("webhook_secret") or ""
+    data = request.get_json(silent=True) or {}
+    provided = (request.headers.get("X-PodMyth-Webhook-Secret") or data.get("secret") or "").strip()
+    if not expected or not provided or not hmac.compare_digest(expected, provided):
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+
+    if data.get("source") == "podmyth-website":
+        return jsonify({"ok": True, "ignored": "echo"}), 200
+
+    norm = {(str(k) or "").strip().lower(): (str(v) if v is not None else "").strip() for k, v in data.items()}
+    full_name = data.get("full_name") or next((v for k, v in norm.items() if "full name" in k and v), "")
+    email = data.get("email") or next((v for k, v in norm.items() if "email" in k and v), "")
+    phone = data.get("phone") or next((v for k, v in norm.items() if ("whatsapp" in k or "phone" in k) and v), "N/A")
+    if not full_name or not email:
+        return jsonify({"ok": False, "error": "Missing full_name or email"}), 400
+
+    event_id = data.get("event_id")
+    ev = Event.query.get(int(event_id)) if event_id else None
+    if not ev:
+        ev = Event.query.filter(Event.title.ilike("%capital markets%")).first() or Event.query.order_by(Event.id.desc()).first()
+    if not ev:
+        return jsonify({"ok": False, "error": "No target event found"}), 404
+
+    tier = (data.get("tier") or "Early Bird").strip()
+    pop_url = data.get("pop_url") or next((v for k, v in norm.items() if "proof of payment" in k and v), "")
+    payer_name = data.get("payer_name") or next((v for k, v in norm.items() if "name used to make payment" in k and v), "")
+    pay_ref = (data.get("payment_ref") or payer_name or pop_url or "").strip()
+
+    existing = TicketBooking.query.filter(
+        TicketBooking.event_id == ev.id,
+        db.func.lower(TicketBooking.email) == email.lower(),
+    ).first()
+    created = False
+    if existing:
+        booking = existing
+        code = booking.ticket_code
+    else:
+        base_price = _parse_base_price(ev.price)
+        unit_price = _compute_tier_price(base_price, tier)
+        code = f"PM-2026-{secrets.token_hex(3).upper()}"
+        while TicketBooking.query.filter_by(ticket_code=code).first():
+            code = f"PM-2026-{secrets.token_hex(3).upper()}"
+        booking = TicketBooking(
+            ticket_code=code,
+            event_id=ev.id,
+            full_name=full_name,
+            email=email,
+            phone=phone,
+            tier=tier,
+            quantity=1,
+            unit_price=unit_price,
+            total_price=unit_price,
+            status="Pending Verification",
+        )
+        db.session.add(booking)
+        db.session.flush()
+        db.session.add(
+            TicketMeta(
+                booking_id=booking.id,
+                payment_method="EcoCash (POP Uploaded)" if pop_url else "Google Form",
+                payment_ref=pay_ref or None,
+            )
+        )
+        db.session.commit()
+        created = True
+
+    deliv_raw = data.get("delivery_channel") or next((v for k, v in norm.items() if "receive your ticket" in k and v), "")
+    if deliv_raw:
+        deliv_map = _load_instance_json("ticket_delivery.json")
+        chan = "Email" if "email" in deliv_raw.lower() else "WhatsApp"
+        deliv_map[code] = {"channel": chan, "target": email if chan == "Email" else phone}
+        _save_instance_json("ticket_delivery.json", deliv_map)
+
+    surv_entry = {
+        "age_group": data.get("age_group") or next((v for k, v in norm.items() if "age group" in k and v), ""),
+        "organization": data.get("organization") or next((v for k, v in norm.items() if ("organization" in k or "institution" in k) and v), ""),
+        "gender": data.get("gender") or next((v for k, v in norm.items() if k.startswith("gender") and v), ""),
+        "occupation": data.get("occupation") or next((v for k, v in norm.items() if "occupation" in k and v), ""),
+        "experience": data.get("experience") or next((v for k, v in norm.items() if "understanding" in k and v), ""),
+        "invested_before": data.get("invested_before") or next((v for k, v in norm.items() if "ever invested" in k and v), ""),
+        "topic": data.get("topic") or next((v for k, v in norm.items() if "which areas" in k and v), ""),
+        "misconception": data.get("misconception") or next((v for k, v in norm.items() if "misconception" in k and v), ""),
+        "preference": data.get("preference") or next((v for k, v in norm.items() if "valuable" in k and v), ""),
+        "heard_from": data.get("heard_from") or next((v for k, v in norm.items() if "hear about" in k and v), ""),
+    }
+    if any(surv_entry.values()):
+        surv_map = _load_instance_json("event_surveys.json")
+        surv_map[code] = surv_entry
+        _save_instance_json("event_surveys.json", surv_map)
+
+    return jsonify({"ok": True, "created": created, "ticket_code": code, "status": booking.status}), (201 if created else 200)
 
 
 @views.route("/podevents/ticket/<ticket_code>")
