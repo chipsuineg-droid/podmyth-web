@@ -158,7 +158,11 @@ def _parse_base_price(price_str):
 
 
 def _compute_tier_price(base_price, tier):
-    tier_norm = (tier or "General").strip().lower()
+    tier_norm = (tier or "Early Bird").strip().lower()
+    if "early" in tier_norm:
+        return round(base_price, 2)
+    if "standard" in tier_norm:
+        return round(base_price * 1.5, 2) if base_price > 0 else 15.0
     if "student" in tier_norm:
         return round(base_price * 0.8, 2) if base_price > 0 else 0.0
     if "vip" in tier_norm:
@@ -214,36 +218,20 @@ def _build_event_tiers(base_price):
 
     return [
         {
-            "key": "Student",
-            "label": "Student Pass",
-            "badge": "20% Student Rate",
-            "price": _compute_tier_price(base_price, "Student"),
-            "summary": "Valid for medical and university students with campus ID.",
-            "terms": "Personal digital pass. Valid student ID required at gate check-in. Transferable by support request and non-resalable. Full refund if event is cancelled.",
+            "key": "Early Bird",
+            "label": "Early Bird",
+            "badge": "Early Bird",
+            "price": _compute_tier_price(base_price, "Early Bird"),
+            "summary": "Early bird event admission with verified digital pass and barcode.",
+            "terms": "Personal digital pass delivered after verification. Transferable before check-in. Full refund if organizer cancels.",
         },
         {
-            "key": "General",
-            "label": "General Admission",
-            "badge": "On Sale",
-            "price": _compute_tier_price(base_price, "General"),
-            "summary": "Full event admission, hydration access, and official media zone entry.",
-            "terms": "Personal digital pass delivered immediately with gate barcode. Transferable before check-in. Full refund if organizer cancels.",
-        },
-        {
-            "key": "VIP",
-            "label": "VIP Pass",
-            "badge": "Priority Access",
-            "price": _compute_tier_price(base_price, "VIP"),
-            "summary": "Fast-track entry lane, priority seating, and PodCast media lounge access.",
-            "terms": "Includes priority check-in and hospitality zone access. Non-resalable. Organizer cancellation refund policy applies.",
-        },
-        {
-            "key": "Group of 5",
-            "label": "Group of 5",
-            "badge": "Save 10%",
-            "price": _compute_tier_price(base_price, "Group of 5"),
-            "summary": "Five bundled passes under one primary reference for cohorts and clinics.",
-            "terms": "Admits five attendees under one verified group reference at gate check-in. Transferable by support request prior to event day.",
+            "key": "Standard",
+            "label": "Standard",
+            "badge": "Standard Fee",
+            "price": _compute_tier_price(base_price, "Standard"),
+            "summary": "Standard event admission with verified digital pass and barcode.",
+            "terms": "Personal digital pass delivered after verification. Transferable before check-in. Full refund if organizer cancels.",
         },
     ]
 
@@ -598,7 +586,7 @@ def podevents():
         reg_counts[ev.id] = rsvp_count + int(ticket_qty)
         bp = _parse_base_price(ev.price)
         base_prices[ev.id] = bp
-        from_prices[ev.id] = _compute_tier_price(bp, "Student")
+        from_prices[ev.id] = _compute_tier_price(bp, "Early Bird")
         cal = _parse_event_calendar_info(ev)
         event_meta[ev.id] = cal
         img_val = (ev.image or "team.jpg").strip()
@@ -883,7 +871,7 @@ def podevents_checkout(event_id):
     tiers = _build_event_tiers(base_price)
     valid_keys = [t["key"] for t in tiers]
     if selected_tier not in valid_keys:
-        selected_tier = "General"
+        selected_tier = valid_keys[0] if valid_keys else "Early Bird"
 
     unit_price = _compute_tier_price(base_price, selected_tier)
     subtotal = round(unit_price * quantity, 2)
