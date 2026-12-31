@@ -1165,6 +1165,32 @@ def update_ticket_delivery(ticket_code):
     return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
 
 
+@views.route("/podevents/ticket/<ticket_code>/survey", methods=["POST"])
+def update_ticket_survey(ticket_code):
+    from .models import TicketBooking
+
+    booking = TicketBooking.query.filter_by(ticket_code=ticket_code).first()
+    if not booking:
+        flash("Ticket pass not found.", "error")
+        return redirect(url_for("views.podevents"))
+
+    s_topic = (request.form.get("survey_topic") or "").strip()
+    s_level = (request.form.get("survey_experience") or "").strip()
+    s_pref = (request.form.get("survey_preference") or "").strip()
+    if s_topic or s_level or s_pref:
+        surv_map = _load_instance_json("event_surveys.json")
+        surv_map[ticket_code] = {
+            "topic": s_topic,
+            "experience": s_level,
+            "preference": s_pref,
+        }
+        _save_instance_json("event_surveys.json", surv_map)
+        flash("Pre-event survey saved. Thank you!", "success")
+    else:
+        flash("Please answer at least one survey question before submitting.", "error")
+    return redirect(url_for("views.view_ticket", ticket_code=ticket_code))
+
+
 @views.route("/podevents/ticket/<ticket_code>")
 def view_ticket(ticket_code):
     from .models import Event, TicketBooking, TicketMeta

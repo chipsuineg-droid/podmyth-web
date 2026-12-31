@@ -256,6 +256,32 @@
   .pm-tk-wa__title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #128c7e; margin: 0 0 10px; }
   .pm-tk-wa__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .pm-tk-feedback { margin-top: 12px; text-align: center; font-size: 13px; color: #515154; min-height: 20px; }
+  .pm-tk-pend-card {
+    background: #ffffff; border: 1px solid #d2d2d7; border-radius: 16px;
+    padding: 20px; margin-bottom: 14px;
+  }
+  .pm-tk-pend-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: #1d1d1f; }
+  .pm-tk-pend-card p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #515154; }
+  .pm-tk-pend-banner {
+    background: #fffaeb; border: 1px solid #fedf89; border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.5; color: #7a2e0e;
+  }
+  .pm-tk-pend-saved {
+    display: inline-block; background: #ecfdf3; color: #067647; border: 1px solid #abefc6;
+    border-radius: 999px; font-size: 12px; font-weight: 600; padding: 4px 10px; margin-bottom: 12px;
+  }
+  .pm-tk-field { margin-bottom: 12px; }
+  .pm-tk-field label { display: block; font-size: 12px; font-weight: 600; color: #515154; margin-bottom: 5px; }
+  .pm-tk-input {
+    width: 100%; box-sizing: border-box; padding: 10px 12px;
+    border: 1px solid #d2d2d7; border-radius: 10px; font-size: 14px; font-family: inherit;
+    background: #ffffff; color: #1d1d1f;
+  }
+  .pm-tk-chan-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .pm-tk-chan-opt {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    border: 1px solid #d2d2d7; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
 
   /* ── Small screens: stacked on screen only (exports keep 800px) ── */
   @media (max-width: 860px) {
@@ -437,6 +463,76 @@
         </button>
       </div>
       <div id="pmTicketFeedback" class="pm-tk-feedback" aria-live="polite"></div>
+    </section>
+    {% else %}
+    <section class="pm-tk-controls" aria-label="Pending verification actions">
+      <div class="pm-tk-pend-banner">
+        <strong>Ticket Pending Verification:</strong> Our PodEvents admins are verifying your payment. Once approved, they will send your verified pass directly to your chosen WhatsApp or Email.
+      </div>
+
+      <div class="pm-tk-pend-card">
+        <h3>Where would you like to receive your ticket?</h3>
+        <p>Choose WhatsApp or Email and confirm the contact where our admins should send your verified pass.</p>
+        {% if delivery_info %}
+        <div class="pm-tk-pend-saved">Saved: {{ delivery_info.channel }} &mdash; {{ delivery_info.target }}</div>
+        {% endif %}
+        <form action="{{ url_for('views.update_ticket_delivery', ticket_code=booking.ticket_code) }}" method="POST">
+          <div class="pm-tk-chan-row">
+            <label class="pm-tk-chan-opt">
+              <input type="radio" name="delivery_channel" value="WhatsApp" {% if not delivery_info or delivery_info.channel != 'Email' %}checked{% endif %} onchange="document.getElementById('pmDelivTarget').value='{{ booking.phone or '' }}'; document.getElementById('pmDelivTarget').placeholder='+263 77 000 0000';">
+              WhatsApp
+            </label>
+            <label class="pm-tk-chan-opt">
+              <input type="radio" name="delivery_channel" value="Email" {% if delivery_info and delivery_info.channel == 'Email' %}checked{% endif %} onchange="document.getElementById('pmDelivTarget').value='{{ booking.email or '' }}'; document.getElementById('pmDelivTarget').placeholder='name@example.com';">
+              Email
+            </label>
+          </div>
+          <div class="pm-tk-field">
+            <label for="pmDelivTarget">WhatsApp Number or Email Address</label>
+            <input id="pmDelivTarget" type="text" name="delivery_target" class="pm-tk-input" required value="{{ delivery_info.target if delivery_info else (booking.phone or booking.email or '') }}" placeholder="+263 77 000 0000 or name@example.com" />
+          </div>
+          <button type="submit" class="pm-tbtn pm-tbtn--primary" style="width:100%;">Save Delivery Preference</button>
+        </form>
+      </div>
+
+      <div class="pm-tk-pend-card">
+        <h3>Pre-Event Survey</h3>
+        <p>Help us tailor the session to what you want to learn. Your responses go straight to the PodEvents dashboard.</p>
+        {% if survey_info %}
+        <div class="pm-tk-pend-saved">Survey Submitted{% if survey_info.topic %}: {{ survey_info.topic }}{% endif %}</div>
+        {% endif %}
+        <p style="margin-bottom:12px;">
+          <a href="#pmSurveyForm" onclick="var el=document.getElementById('pmSurveyForm'); el.style.display=el.style.display==='none'?'block':'none'; return false;" style="color:#0071e3; font-weight:600; text-decoration:none;">
+            Fill in a Pre-Event Survey &rsaquo;
+          </a>
+        </p>
+        <form id="pmSurveyForm" action="{{ url_for('views.update_ticket_survey', ticket_code=booking.ticket_code) }}" method="POST" style="display:{{ 'block' if not survey_info else 'none' }};">
+          <div class="pm-tk-field">
+            <label for="pmSurveyTopic">Which topic are you most interested in?</label>
+            <select id="pmSurveyTopic" name="survey_topic" class="pm-tk-input">
+              <option value="">Select a topic...</option>
+              <option value="Investing Basics" {% if survey_info and survey_info.topic == 'Investing Basics' %}selected{% endif %}>Investing Basics</option>
+              <option value="The Zimbabwe Market (ZSE & VFEX)" {% if survey_info and survey_info.topic == 'The Zimbabwe Market (ZSE & VFEX)' %}selected{% endif %}>The Zimbabwe Market (ZSE &amp; VFEX)</option>
+              <option value="Building Wealth Early" {% if survey_info and survey_info.topic == 'Building Wealth Early' %}selected{% endif %}>Building Wealth Early</option>
+              <option value="Financial Discipline & Managing Risk" {% if survey_info and survey_info.topic == 'Financial Discipline & Managing Risk' %}selected{% endif %}>Financial Discipline &amp; Managing Risk</option>
+            </select>
+          </div>
+          <div class="pm-tk-field">
+            <label for="pmSurveyExp">Current Experience Level</label>
+            <select id="pmSurveyExp" name="survey_experience" class="pm-tk-input">
+              <option value="">Select level...</option>
+              <option value="Beginner" {% if survey_info and survey_info.experience == 'Beginner' %}selected{% endif %}>Beginner</option>
+              <option value="Intermediate" {% if survey_info and survey_info.experience == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+              <option value="Active Investor" {% if survey_info and survey_info.experience == 'Active Investor' %}selected{% endif %}>Active Investor</option>
+            </select>
+          </div>
+          <div class="pm-tk-field">
+            <label for="pmSurveyPref">Any specific question for the speakers?</label>
+            <input id="pmSurveyPref" type="text" name="survey_preference" class="pm-tk-input" value="{{ survey_info.preference if survey_info else '' }}" placeholder="Optional question or expectation..." />
+          </div>
+          <button type="submit" class="pm-tbtn" style="width:100%;">Submit Pre-Event Survey</button>
+        </form>
+      </div>
     </section>
     {% endif %}
   </div>

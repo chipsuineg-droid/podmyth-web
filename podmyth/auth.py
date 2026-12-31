@@ -1262,8 +1262,11 @@ def import_google_form_csv(id):
             full_name = next((v for k, v in norm.items() if "name" in k and v), "")
             email = next((v for k, v in norm.items() if "email" in k and v), "")
             phone = next((v for k, v in norm.items() if ("phone" in k or "whatsapp" in k or "mobile" in k or "contact" in k) and v), "N/A")
-            tier = next((v for k, v in norm.items() if "tier" in k and v), "General")
+            tier = next((v for k, v in norm.items() if "tier" in k and v), "Early Bird")
             pay_ref = next((v for k, v in norm.items() if ("ref" in k or "ecocash" in k or "proof" in k or "transaction" in k) and v), "")
+            status_val = next((v for k, v in norm.items() if "status" in k and v), "")
+            if not status_val:
+                status_val = "Pending Verification"
             qty_raw = next((v for k, v in norm.items() if ("qty" in k or "quantity" in k or "tickets" in k) and v), "1")
             try:
                 qty = max(1, min(20, int(qty_raw)))
@@ -1289,7 +1292,7 @@ def import_google_form_csv(id):
                 quantity=qty,
                 unit_price=unit_price,
                 total_price=total_price,
-                status="Confirmed",
+                status=status_val,
             )
             db.session.add(booking)
             db.session.flush()
