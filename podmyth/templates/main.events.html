@@ -4,15 +4,16 @@
 {% block activepage %}/PodEvents{% endblock %}
 
 {% block page %}
-<div class="container" style="padding: 24px; max-width: 1200px; margin: 0 auto;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+<div class="pm-adm-wrap">
+  <div class="pm-adm-head">
     <div>
-      <h2 style="margin:0; font-weight:700;">PodEvents Manager Dashboard</h2>
-      <p style="margin:4px 0 0; color:#6e6e73; font-size:14px;">Create, edit, or delete events, update ticket prices and photos, configure your EcoCash merchant code, and import Google Form responses.</p>
+      <div class="pm-adm-eyebrow">PodEvents Administration</div>
+      <h1 class="pm-adm-title">PodEvents Manager</h1>
+      <p class="pm-adm-sub">Create, edit, or delete events, update ticket prices and photos, configure EcoCash merchant details, and import Google Forms.</p>
     </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <a href="/auth/tickets" style="padding:10px 16px; background:#1d1d1f; color:#fff; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">Ticket Bookings &amp; POP Verification</a>
-      <a href="/podevents" target="_blank" style="padding:10px 16px; background:#f5f5f7; color:#1d1d1f; border:1px solid #d2d2d7; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">View Public PodEvents &rsaquo;</a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="/auth/tickets" class="pm-adm-btn pm-adm-btn--primary">Tickets &amp; POPs</a>
+      <a href="/podevents" target="_blank" rel="noopener" class="pm-adm-btn pm-adm-btn--outline">View Public PodEvents &rsaquo;</a>
     </div>
   </div>
 
@@ -67,7 +68,7 @@
   <!-- Top Notifications Bar Announcements Manager -->
   <div style="background:#fff; padding:20px; border-radius:14px; margin-bottom:24px; border:1px solid #e5e5ea;">
     <h4 style="margin:0 0 10px; font-size:15px;">Top Notifications Bar Announcements</h4>
-    <form action="/auth/announcements/add" method="POST" style="display:grid; grid-template-columns: 140px 1fr 220px auto; gap:10px; margin-bottom:14px;">
+    <form action="/auth/announcements/add" method="POST" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:14px;">
       <input type="text" name="badge" placeholder="Label (optional)" style="padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px;" />
       <input type="text" name="text" placeholder="Announcement message (e.g. 10% off scrubs with STUDENT10) *" required style="padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px;" />
       <input type="text" name="href" placeholder="Link URL (e.g. /podevents)" value="/podevents" required style="padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px;" />

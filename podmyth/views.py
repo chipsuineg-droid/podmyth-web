@@ -1191,13 +1191,22 @@ def view_ticket(ticket_code):
     pay_label = ticket_meta.payment_method if ticket_meta else "EcoCash"
     barcode = _build_ticket_barcode_bars(booking.ticket_code)
 
+    pass_url = url_for("views.view_ticket", ticket_code=booking.ticket_code, _external=True)
+    ev_title = event.title if event else "PodMyth Event"
+    ev_date = event.event_date if event else ""
+    ev_loc = event.location if event else ""
     wa_text = (
-        f"Hello PodEvents, here is my verified gate pass {booking.ticket_code} for "
-        f"{event.title if event else 'PodMyth Event'} "
-        f"(Name: {booking.full_name}, Tier: {booking.tier}, Qty: {booking.quantity}, "
-        f"Payment: {pay_label}, Total: ${booking.total_price:.2f})."
+        f"PodEvents Verified Gate Pass\n"
+        f"Event: {ev_title}\n"
+        f"Date: {ev_date} | Venue: {ev_loc}\n"
+        f"Attendee: {booking.full_name}\n"
+        f"Ticket Code: {booking.ticket_code} (#PM-{booking.id:04d})\n"
+        f"Tier: {booking.tier} x {booking.quantity} ({pay_label})\n"
+        f"View Pass: {pass_url}"
     )
-    whatsapp_link = f"https://wa.me/263784881010?text={quote(wa_text)}"
+    whatsapp_link = f"https://wa.me/?text={quote(wa_text)}"
+    email_subject = quote(f"PodEvents Ticket ({booking.ticket_code}) - {ev_title}")
+    email_share_link = f"mailto:{quote(booking.email or '')}?subject={email_subject}&body={quote(wa_text)}"
 
     delivery_info = _load_instance_json("ticket_delivery.json").get(booking.ticket_code)
     survey_info = _load_instance_json("event_surveys.json").get(booking.ticket_code)
@@ -1209,6 +1218,7 @@ def view_ticket(ticket_code):
         ticket_meta=ticket_meta,
         barcode=barcode,
         whatsapp_link=whatsapp_link,
+        email_share_link=email_share_link,
         delivery_info=delivery_info,
         survey_info=survey_info,
     )

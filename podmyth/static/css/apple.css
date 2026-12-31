@@ -5941,17 +5941,39 @@ button {
 }
 
 @media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+  .pm-site-header,
+  .pm-top-ticker,
   .pm-nav-wrap,
+  .pm-footer-dark,
   .pm-footer,
+  .pm-toast-stack,
   .pm-no-print {
     display: none !important;
   }
-  body {
+  html,
+  body,
+  main,
+  section {
     background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .pm-ticket-pass,
+  .pm-ticket-pass * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .pm-ticket-pass {
+    max-width: 680px !important;
+    margin: 0 auto !important;
     box-shadow: none !important;
     border: 1px solid #d2d2d7 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   .pm-ticket-pass--pending .pm-ticket-pass__body > *:not(.pm-print-only-blocked) {
     display: none !important;

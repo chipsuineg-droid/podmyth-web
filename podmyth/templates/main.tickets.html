@@ -1,174 +1,186 @@
 {% extends "admin.base.html" %}
 {% block title %}PodEvents Tickets &amp; Delivery | PodMyth{% endblock %}
 {% block page_name %}{{ user.username }}{% endblock %}
-{% block activepage %}/Tickets{% endblock %}
+{% block activepage %}Tickets{% endblock %}
 
 {% block page %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
-<div style="padding: 24px 24px 64px; max-width: 1280px; margin: 0 auto; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+<div class="pm-adm-wrap">
+  <div class="pm-adm-head">
     <div>
-      <h2 style="margin:0; font-size:26px; font-weight:700; color:#1d1d1f;">PodEvents Ticket Management ({{ bookings|length }})</h2>
-      <p style="margin:4px 0 0; color:#6e6e73; font-size:14px;">Create manual tickets, verify EcoCash POPs, and send verified passes via Email (events@podmyth.co.zw) or WhatsApp.</p>
+      <div class="pm-adm-eyebrow">PodEvents Ticketing</div>
+      <h1 class="pm-adm-title">Tickets &amp; Verification ({{ bookings|length }})</h1>
+      <p class="pm-adm-sub">Issue passes for off-site guests, verify EcoCash POPs, and send verified tickets via Email (events@podmyth.co.zw) or WhatsApp.</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <a href="/auth/home" style="padding:9px 15px; background:#f5f5f7; color:#1d1d1f; border-radius:999px; text-decoration:none; font-size:13px; font-weight:600;">Analytics</a>
-      <a href="/auth/events" style="padding:9px 15px; background:#1d1d1f; color:#fff; border-radius:999px; text-decoration:none; font-size:13px; font-weight:600;">Manage PodEvents</a>
+      <a href="/auth/events" class="pm-adm-btn pm-adm-btn--dark">Manage Events</a>
+      <a href="/podevents" target="_blank" rel="noopener" class="pm-adm-btn pm-adm-btn--outline">Public PodEvents &rsaquo;</a>
     </div>
   </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       {% for category, message in messages %}
-        <div style="padding: 11px 16px; margin: 10px 0 18px; border-radius: 10px; font-size:13.5px; font-weight:500; color: white; background-color: {% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
+        <div class="pm-adm-flash" style="background:{% if category == 'success' %}#198754{% else %}#dc3545{% endif %};">
           {{ message }}
         </div>
       {% endfor %}
     {% endif %}
   {% endwith %}
 
-  <!-- Admin Manual Ticket Creator (e.g. for Coffee Date / Off-Site Attendees) -->
-  <div style="background:#ffffff; border:1px solid #e5e5ea; border-radius:18px; padding:22px 24px; margin-bottom:24px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-      <div>
-        <h3 style="margin:0; font-size:17px; font-weight:600; color:#1d1d1f;">Create &amp; Issue a Ticket</h3>
-        <p style="margin:3px 0 0; font-size:13px; color:#6e6e73;">Use this to issue verified digital passes for attendees who registered off-site (e.g. Coffee Date guests).</p>
-      </div>
+  <!-- Create & Issue a Ticket -->
+  <div class="pm-adm-card" style="margin-bottom:24px;">
+    <div style="margin-bottom:16px;">
+      <h2 style="margin:0; font-size:17px; font-weight:600; color:#1d1d1f;">Create &amp; Issue a Ticket</h2>
+      <p style="margin:4px 0 0; font-size:13px; color:#6e6e73;">Generate an instant digital gate pass for guests who registered off-site (e.g. Coffee Date attendees).</p>
     </div>
-    <form action="/auth/tickets/create" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; align-items:end;">
+    <form action="/auth/tickets/create" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; align-items:end;">
       <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Event *</label>
-        <select name="event_id" required style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px; background:#fff;">
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Event *</label>
+        <select name="event_id" required class="pm-adm-input" style="width:100%;">
           {% for ev in events %}
             <option value="{{ ev.id }}">{{ ev.title }} ({{ ev.event_date }})</option>
           {% endfor %}
         </select>
       </div>
       <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Attendee Name *</label>
-        <input type="text" name="full_name" placeholder="Full name" required style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Attendee Name *</label>
+        <input type="text" name="full_name" placeholder="Full name" required class="pm-adm-input" style="width:100%;" />
       </div>
       <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Email Address</label>
-        <input type="email" name="email" placeholder="guest@example.com" style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Email Address</label>
+        <input type="email" name="email" placeholder="guest@example.com" class="pm-adm-input" style="width:100%;" />
       </div>
       <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">WhatsApp / Phone</label>
-        <input type="tel" name="phone" placeholder="+26377..." style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">WhatsApp / Phone</label>
+        <input type="tel" name="phone" placeholder="+26377..." class="pm-adm-input" style="width:100%;" />
       </div>
       <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Tier</label>
-        <select name="tier" style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px; background:#fff;">
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Tier</label>
+        <select name="tier" class="pm-adm-input" style="width:100%;">
           <option value="Standard">Standard</option>
           <option value="Student">Student</option>
           <option value="VIP">VIP</option>
         </select>
       </div>
       <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Qty &amp; Status</label>
-        <div style="display:flex; gap:6px;">
-          <input type="number" name="quantity" value="1" min="1" max="20" style="width:62px; padding:9px 8px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
-          <select name="status" style="flex:1; padding:9px 8px; border:1px solid #d2d2d7; border-radius:10px; font-size:13px; background:#fff;">
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Qty &amp; Status</label>
+        <div style="display:flex; gap:8px;">
+          <input type="number" name="quantity" value="1" min="1" max="20" class="pm-adm-input" style="width:68px;" />
+          <select name="status" class="pm-adm-input" style="flex:1;">
             <option value="Confirmed">Confirmed</option>
             <option value="Pending Verification">Pending</option>
           </select>
         </div>
       </div>
       <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:4px;">Payment Ref</label>
-        <input type="text" name="payment_ref" placeholder="EcoCash / Cash" style="width:100%; padding:9px 10px; border:1px solid #d2d2d7; border-radius:10px; font-size:13.5px;" />
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Payment Method</label>
+        <select name="payment_method" class="pm-adm-input" style="width:100%;">
+          <option value="EcoCash">EcoCash</option>
+          <option value="Cash">Cash</option>
+        </select>
       </div>
       <div>
-        <button type="submit" style="width:100%; padding:10px 16px; background:#0071e3; color:#ffffff; border:none; border-radius:10px; font-size:13.5px; font-weight:600; cursor:pointer;">+ Create Ticket</button>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Payment Ref (Optional)</label>
+        <input type="text" name="payment_ref" placeholder="Reference ID" class="pm-adm-input" style="width:100%;" />
+      </div>
+      <div>
+        <button type="submit" class="pm-adm-btn pm-adm-btn--primary" style="width:100%; padding:10px 16px; border-radius:10px;">+ Create Ticket</button>
       </div>
     </form>
   </div>
 
-  <!-- Status Filter Tabs -->
-  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+  <!-- Status Filter Pills -->
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
     {% for st in ['All', 'Pending Verification', 'Confirmed', 'Reserved'] %}
       <a href="/auth/tickets?status={{ st | urlencode }}"
-         style="padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:600; text-decoration:none; {% if status_filter == st %}background:#1d1d1f; color:#fff;{% else %}background:#f5f5f7; color:#1d1d1f;{% endif %}">
+         class="pm-adm-btn pm-adm-btn--sm {% if status_filter == st %}pm-adm-btn--dark{% else %}pm-adm-btn--outline{% endif %}">
         {{ st }}
       </a>
     {% endfor %}
   </div>
 
-  <div class="table container" style="overflow-x:auto; background:#ffffff; border-radius:16px; border:1px solid #e5e5ea; padding:12px;">
-    <table id="Books">
-      <tr>
-        <th>Ticket Code</th>
-        <th>Event</th>
-        <th>Attendee &amp; Survey</th>
-        <th>Delivery Contact</th>
-        <th>Tier &amp; Total</th>
-        <th>POP &amp; Ref</th>
-        <th>Status</th>
-        <th>Verify &amp; Send Pass</th>
-      </tr>
+  <!-- Spacious Apple Ticket Cards -->
+  {% if bookings %}
+    <div style="display:flex; flex-direction:column; gap:14px;">
       {% for b in bookings %}
       {% set m = meta_map.get(b.id) %}
       {% set s = surveys_map.get(b.ticket_code) %}
       {% set d = delivery_map.get(b.ticket_code) %}
-      <tr>
-        <td>
-          <a href="/podevents/ticket/{{ b.ticket_code }}" target="_blank" style="color:#0071e3; text-decoration:none;"><strong>{{ b.ticket_code }}</strong></a>
-          <div style="font-size:11px; color:#6e6e73;">#PM-{{ "%04d"|format(b.id) }}</div>
-        </td>
-        <td>{{ events_map.get(b.event_id, 'Event #' ~ b.event_id) }}</td>
-        <td>
-          <strong>{{ b.full_name }}</strong>
-          {% if s %}
-            <div style="margin-top:4px; font-size:11.5px; color:#515154; background:#f5f5f7; padding:4px 8px; border-radius:8px;">
-              Survey: {{ s.topic or 'Answered' }}{% if s.preference %} ({{ s.preference }}){% endif %}
-            </div>
-          {% endif %}
-        </td>
-        <td>
-          <div>{{ b.phone }}</div>
-          <small style="color:#6e6e73;">{{ b.email }}</small>
-          {% if d %}<div style="font-size:11px; color:#0071e3;">Pref: {{ d.channel }}</div>{% endif %}
-        </td>
-        <td>
-          {{ b.tier }} &times; {{ b.quantity }}<br>
-          <strong>{% if b.total_price == 0 %}Free{% else %}${{ "%.2f"|format(b.total_price) }}{% endif %}</strong>
-        </td>
-        <td>
-          <strong>{{ m.payment_method if m else 'EcoCash' }}</strong>
-          {% if m and m.payment_ref %}<br><small>{{ m.payment_ref }}</small>{% endif %}
-          {% if m and m.pop_image %}
-            <br><a href="{{ url_for('static', filename=m.pop_image) }}" target="_blank" style="color:#0071e3; font-weight:600; font-size:12px;">View POP &rsaquo;</a>
-          {% endif %}
-        </td>
-        <td>
-          <span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600; background:{% if b.status == 'Confirmed' %}#e6f4ea; color:#137333{% elif b.status == 'Pending Verification' %}#fef7e0; color:#b06000{% else %}#f1f3f4; color:#3c4043{% endif %};">
+      <article class="pm-adm-card" style="padding:20px 22px;">
+        <!-- Card Top Header -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid #f0f0f3; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <a href="/podevents/ticket/{{ b.ticket_code }}" target="_blank" rel="noopener" style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:15px; font-weight:700; color:#0071e3; text-decoration:none;">
+              {{ b.ticket_code }}
+            </a>
+            <span style="font-size:12px; color:#86868b; font-family:monospace;">#PM-{{ "%04d"|format(b.id) }}</span>
+            <span style="font-size:14px; font-weight:600; color:#1d1d1f;">{{ events_map.get(b.event_id, 'Event #' ~ b.event_id) }}</span>
+          </div>
+          <span class="pm-adm-badge {% if b.status == 'Confirmed' %}pm-adm-badge--green{% elif b.status == 'Pending Verification' %}pm-adm-badge--amber{% else %}pm-adm-badge--gray{% endif %}">
             {{ b.status }}
           </span>
-        </td>
-        <td>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            {% if b.status != 'Confirmed' %}
-              <form action="/auth/tickets/status/{{ b.id }}" method="POST" style="margin:0;">
-                <input type="hidden" name="status" value="Confirmed" />
-                <button type="submit" style="padding:5px 10px; background:#198754; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Approve</button>
-              </form>
+        </div>
+
+        <!-- 4-Column Responsive Info Grid -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:16px; font-size:13.5px;">
+          <div>
+            <div class="pm-adm-eyebrow" style="margin-bottom:3px;">Attendee</div>
+            <strong>{{ b.full_name }}</strong>
+            {% if s %}
+              <div style="margin-top:4px; font-size:11.5px; color:#515154; background:#f5f5f7; padding:4px 8px; border-radius:8px;">
+                Survey: {{ s.topic or 'Answered' }}{% if s.preference %} ({{ s.preference }}){% endif %}
+              </div>
             {% endif %}
-            <form action="/auth/tickets/send/{{ b.id }}" method="POST" style="margin:0;">
-              <input type="hidden" name="channel" value="email" />
-              <button type="submit" title="Send from events@podmyth.co.zw" style="padding:5px 10px; background:#0071e3; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Email</button>
-            </form>
-            <form action="/auth/tickets/send/{{ b.id }}" method="POST" target="_blank" style="margin:0;">
-              <input type="hidden" name="channel" value="whatsapp" />
-              <button type="submit" style="padding:5px 10px; background:#25D366; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">WhatsApp</button>
-            </form>
-            <form action="/auth/tickets/delete/{{ b.id }}" method="POST" style="margin:0;" onsubmit="return confirm('Delete ticket {{ b.ticket_code }}?');">
-              <button type="submit" style="padding:5px 10px; background:#fff0f0; color:#c80000; border:1px solid #f5c2c7; border-radius:6px; cursor:pointer; font-size:12px;">Delete</button>
-            </form>
           </div>
-        </td>
-      </tr>
+          <div>
+            <div class="pm-adm-eyebrow" style="margin-bottom:3px;">Delivery Contact</div>
+            <div>{{ b.phone }}</div>
+            <div style="font-size:12px; color:#6e6e73; word-break:break-word;">{{ b.email }}</div>
+            {% if d %}<div style="font-size:11.5px; color:#0071e3; margin-top:2px;">Prefers: {{ d.channel }}</div>{% endif %}
+          </div>
+          <div>
+            <div class="pm-adm-eyebrow" style="margin-bottom:3px;">Tier &amp; Total</div>
+            <div>{{ b.tier }} &times; {{ b.quantity }}</div>
+            <strong>{% if b.total_price == 0 %}Free{% else %}${{ "%.2f"|format(b.total_price) }}{% endif %}</strong>
+          </div>
+          <div>
+            <div class="pm-adm-eyebrow" style="margin-bottom:3px;">Payment &amp; POP</div>
+            <div>{{ m.payment_method if m else 'EcoCash' }}</div>
+            {% if m and m.payment_ref %}<div style="font-size:12px; color:#6e6e73;">Ref: {{ m.payment_ref }}</div>{% endif %}
+            {% if m and m.pop_image %}
+              <a href="{{ url_for('static', filename=m.pop_image) }}" target="_blank" rel="noopener" style="font-size:12px; font-weight:600; color:#0071e3; text-decoration:none;">View POP &rsaquo;</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Action Buttons Row -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          {% if b.status != 'Confirmed' %}
+            <form action="/auth/tickets/status/{{ b.id }}" method="POST" style="margin:0;">
+              <input type="hidden" name="status" value="Confirmed" />
+              <button type="submit" class="pm-adm-btn pm-adm-btn--success pm-adm-btn--sm">Approve &amp; Unlock Pass</button>
+            </form>
+          {% endif %}
+          <a href="/podevents/ticket/{{ b.ticket_code }}" target="_blank" rel="noopener" class="pm-adm-btn pm-adm-btn--dark pm-adm-btn--sm">Open / Print Pass</a>
+          <form action="/auth/tickets/send/{{ b.id }}" method="POST" style="margin:0;">
+            <input type="hidden" name="channel" value="email" />
+            <button type="submit" title="Send from events@podmyth.co.zw" class="pm-adm-btn pm-adm-btn--primary pm-adm-btn--sm">Email Ticket</button>
+          </form>
+          <form action="/auth/tickets/send/{{ b.id }}" method="POST" target="_blank" style="margin:0;">
+            <input type="hidden" name="channel" value="whatsapp" />
+            <button type="submit" class="pm-adm-btn pm-adm-btn--outline pm-adm-btn--sm">Send WhatsApp</button>
+          </form>
+          <form action="/auth/tickets/delete/{{ b.id }}" method="POST" style="margin:0; margin-left:auto;" onsubmit="return confirm('Delete ticket {{ b.ticket_code }}?');">
+            <button type="submit" class="pm-adm-btn pm-adm-btn--danger pm-adm-btn--sm">Delete</button>
+          </form>
+        </div>
+      </article>
       {% endfor %}
-    </table>
-  </div>
+    </div>
+  {% else %}
+    <div class="pm-adm-card" style="text-align:center; padding:36px;">
+      <p style="margin:0; color:#6e6e73;">No tickets found for this filter.</p>
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

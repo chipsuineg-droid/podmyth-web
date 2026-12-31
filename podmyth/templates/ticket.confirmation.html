@@ -1,150 +1,646 @@
 {% extends "base.html" %}
-{% block title %}Ticket {{ booking.ticket_code }} | PodEvents | PodMyth{% endblock %}
-{% block body_class %}pm-page-white{% endblock %}
+
+{# ── Display values ─────────────────────────────────────────── #}
+{% set is_verified = booking.status in ['Confirmed', 'Verified', 'Approved'] %}
+{% set raw_title = event.title|replace(' : ', ': ') %}
+{% set is_coffee_date = raw_title.lower().endswith(' coffee date') %}
+{% set is_coffee = is_coffee_date or 'coffee' in (event.category or '')|lower %}
+{% set display_title = raw_title[:-12] if is_coffee_date else raw_title %}
+{% set eyebrow = 'Coffee Date' if is_coffee else (event.category or 'PodEvents') %}
+{% set event_time = '10:00 – 14:00 hrs' if is_coffee else '' %}
+{% set theme_img = url_for('static', filename='img/zse-coffee-banner.jpg') if is_coffee else (event.image if event.image and event.image.startswith('http') else url_for('static', filename='img/' ~ (event.image or 'contactTeam.jpg'))) %}
+{% set pay_blob = (((ticket_meta.payment_method or '') ~ ' ' ~ (ticket_meta.payment_ref or ''))|lower) if ticket_meta else '' %}
+{% set pay_method = 'EcoCash' if 'ecocash' in pay_blob else ('Cash' if 'cash' in pay_blob else ((ticket_meta.payment_method if ticket_meta and ticket_meta.payment_method else 'EcoCash'))) %}
+
+{% block title %}{{ display_title }} | Ticket {{ booking.ticket_code }} | PodMyth{% endblock %}
+
+{% block head_extra %}
+<style>
+  .pm-tk-page {
+    background: #f5f5f7;
+    min-height: calc(100vh - 120px);
+    padding: clamp(24px, 4vw, 52px) 16px 72px;
+  }
+  .pm-tk-shell { max-width: 848px; margin: 0 auto; }
+  .pm-tk-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500; color: #515154;
+    text-decoration: none; margin: 0 0 6px 24px;
+  }
+  .pm-tk-back:hover { color: #1d1d1f; }
+
+  /* Export frame: the exact area captured for JPEG / PDF */
+  .pm-tk-frame { background: #f5f5f7; padding: 24px; }
+
+  /* ── Ticket (design size 800px wide) ───────────────────────── */
+  .pm-tk {
+    position: relative;
+    width: 800px;
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
+    color: #1d1d1f;
+    font-family: inherit;
+  }
+
+  .pm-tk__main { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+
+  /* Header with event theme picture */
+  .pm-tk__head {
+    position: relative;
+    height: 196px;
+    background-color: #111114;
+    overflow: hidden;
+  }
+  .pm-tk__head-img {
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 60%;
+    background-size: cover;
+    background-position: center 55%;
+    background-repeat: no-repeat;
+  }
+  .pm-tk__head-fade {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #111114 0%, #111114 40%, rgba(17, 17, 20, 0.72) 58%, rgba(17, 17, 20, 0.10) 100%);
+  }
+  .pm-tk__head-inner {
+    position: relative; z-index: 1; height: 100%;
+    box-sizing: border-box;
+    padding: 20px 24px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    color: #ffffff;
+  }
+  .pm-tk__head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .pm-tk__logo { display: block; height: 30px; width: auto; }
+  .pm-tk__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 11px 0 9px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .pm-tk__pill svg { display: block; flex-shrink: 0; }
+  /* Keep icon and label locked together in html2canvas exports. */
+  .pm-tk.is-export .pm-tk__pill svg,
+  .pm-tk.is-export .pm-tk__pill-text { position: relative; top: -2px; }
+  .pm-tk__pill--ok { background: rgba(255, 255, 255, 0.95); color: #067647; }
+  .pm-tk__pill--wait { background: rgba(255, 255, 255, 0.95); color: #b54708; }
+  .pm-tk__eyebrow {
+    display: block;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #ff453a;
+    margin: 0 0 6px;
+  }
+  .pm-tk__title {
+    margin: 0;
+    max-width: 440px;
+    font-size: 20px; font-weight: 700; line-height: 1.22; letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+  .pm-tk__when {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    margin-top: 10px;
+    font-size: 12.5px; color: rgba(255, 255, 255, 0.86);
+  }
+  .pm-tk__when-time { font-weight: 600; color: #ffffff; white-space: nowrap; }
+
+  /* Body with low-opacity theme picture */
+  .pm-tk__body { position: relative; flex: 1 1 auto; overflow: hidden; }
+  .pm-tk__tint {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    opacity: 0.08;
+  }
+  .pm-tk__body-inner { position: relative; z-index: 1; padding: 18px 24px 18px; }
+
+  .pm-tk__codes { display: flex; gap: 10px; margin-bottom: 14px; }
+  .pm-tk__code {
+    flex: 1 1 0;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    padding: 9px 12px 10px;
+  }
+  .pm-tk__label {
+    display: block;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
+    color: #6e6e73;
+    margin-bottom: 3px;
+  }
+  .pm-tk__mono {
+    display: block;
+    line-height: 1.25;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: #1d1d1f;
+  }
+  .pm-tk__name { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 14px; }
+  .pm-tk__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+  .pm-tk__span-2 { grid-column: span 2; }
+  .pm-tk__val { display: block; font-size: 14px; font-weight: 600; color: #1d1d1f; word-break: break-word; }
+  .pm-tk__val--strong { font-size: 15px; font-weight: 700; }
+
+  .pm-tk__foot {
+    background: #111114;
+    color: rgba(255, 255, 255, 0.82);
+    height: 36px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 11.5px; letter-spacing: 0.02em;
+  }
+  .pm-tk__foot-dot { opacity: 0.5; }
+
+  /* Perforation */
+  .pm-tk__perf {
+    position: relative;
+    z-index: 5;
+    flex: 0 0 0;
+    width: 0;
+    border-left: 2px dashed #d2d2d7;
+  }
+  .pm-tk__perf::before,
+  .pm-tk__perf::after {
+    content: "";
+    position: absolute;
+    left: -12px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #f5f5f7;
+  }
+  .pm-tk__perf::before { top: -11px; }
+  .pm-tk__perf::after { bottom: -11px; }
+
+  /* Stub */
+  .pm-tk__stub {
+    position: relative;
+    flex: 0 0 250px;
+    width: 250px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .pm-tk__stub-inner {
+    position: relative; z-index: 1;
+    flex: 1 1 auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 22px 18px;
+  }
+  .pm-tk__admit { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #6e6e73; }
+  .pm-tk__admit-n { font-size: 30px; font-weight: 700; line-height: 1.1; margin: 2px 0 2px; }
+  .pm-tk__tier { font-size: 12px; font-weight: 600; color: #515154; margin-bottom: 16px; }
+  .pm-tk__barcode {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 10px 10px 8px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    line-height: 0;
+  }
+  .pm-tk__barcode canvas { display: block; }
+  .pm-tk__barcode-cap {
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; letter-spacing: 0.14em; color: #3a3a3c;
+  }
+  .pm-tk__pending {
+    font-size: 12.5px; line-height: 1.5; color: #7a2e0e;
+    background: #fffaeb; border: 1px solid #fedf89; border-radius: 10px;
+    padding: 12px;
+  }
+  .pm-tk__stub-foot {
+    position: relative; z-index: 1;
+    background: #111114; color: rgba(255, 255, 255, 0.82);
+    height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .pm-tk__stub-contact { display: none; }
+
+  /* ── Controls (outside the ticket) ─────────────────────────── */
+  .pm-tk-controls {
+    max-width: 800px;
+    margin: 8px auto 0;
+    padding: 22px 24px 0;
+    border-top: 1px solid #d2d2d7;
+  }
+  .pm-tk-controls__heading {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #6e6e73; margin: 0 0 12px; text-align: center;
+  }
+  .pm-tk-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pm-tbtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 16px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; text-decoration: none;
+    border: 1px solid #d2d2d7; background: #ffffff; color: #1d1d1f;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .pm-tbtn:hover { background: #f9f9fb; border-color: #86868b; }
+  .pm-tbtn:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+  .pm-tbtn[disabled] { opacity: 0.6; cursor: progress; }
+  .pm-tbtn--primary { background: #1d1d1f; color: #ffffff; border-color: #1d1d1f; }
+  .pm-tbtn--primary:hover { background: #323236; border-color: #323236; }
+  .pm-tbtn--wa { background: #128c7e; color: #ffffff; border-color: #128c7e; }
+  .pm-tbtn--wa:hover { background: #0e7367; border-color: #0e7367; }
+  .pm-tk-wa {
+    grid-column: 1 / -1;
+    background: #ffffff; border: 1px solid #d2d2d7; border-radius: 14px; padding: 14px;
+  }
+  .pm-tk-wa__title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #128c7e; margin: 0 0 10px; }
+  .pm-tk-wa__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pm-tk-feedback { margin-top: 12px; text-align: center; font-size: 13px; color: #515154; min-height: 20px; }
+
+  /* ── Small screens: stacked on screen only (exports keep 800px) ── */
+  @media (max-width: 860px) {
+    .pm-tk-page { padding-left: 12px; padding-right: 12px; }
+    .pm-tk-frame:not(.is-export) { padding: 12px 0; }
+    .pm-tk-back { margin-left: 4px; }
+    .pm-tk:not(.is-export) { flex-direction: column; width: 100%; }
+    .pm-tk:not(.is-export) .pm-tk__head { height: auto; min-height: 236px; }
+    .pm-tk:not(.is-export) .pm-tk__head-img { width: 100%; }
+    .pm-tk:not(.is-export) .pm-tk__head-fade {
+      background: linear-gradient(180deg, rgba(17, 17, 20, 0.45) 0%, rgba(17, 17, 20, 0.78) 45%, #111114 100%);
+    }
+    .pm-tk:not(.is-export) .pm-tk__head-inner { min-height: 236px; padding: 18px; }
+    .pm-tk:not(.is-export) .pm-tk__logo { height: 26px; }
+    .pm-tk:not(.is-export) .pm-tk__title { font-size: 18px; max-width: none; }
+    .pm-tk:not(.is-export) .pm-tk__when { flex-direction: column; gap: 2px; }
+    .pm-tk:not(.is-export) .pm-tk__body-inner { padding: 16px 18px; }
+    .pm-tk:not(.is-export) .pm-tk__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pm-tk:not(.is-export) .pm-tk__span-2 { grid-column: 1 / -1; }
+    .pm-tk:not(.is-export) .pm-tk__main > .pm-tk__foot { display: none; }
+    .pm-tk:not(.is-export) .pm-tk__perf { width: 100%; height: 0; flex: 0 0 auto; border-left: 0; border-top: 2px dashed #d2d2d7; }
+    .pm-tk:not(.is-export) .pm-tk__perf::before,
+    .pm-tk:not(.is-export) .pm-tk__perf::after { top: -12px; bottom: auto; }
+    .pm-tk:not(.is-export) .pm-tk__perf::before { left: -11px; }
+    .pm-tk:not(.is-export) .pm-tk__perf::after { left: auto; right: -11px; }
+    .pm-tk:not(.is-export) .pm-tk__stub { flex: 0 0 auto; width: 100%; }
+    .pm-tk:not(.is-export) .pm-tk__stub-foot { height: auto; min-height: 38px; padding: 8px 12px; flex-direction: column; gap: 2px; letter-spacing: 0.04em; text-transform: none; font-weight: 500; }
+    .pm-tk:not(.is-export) .pm-tk__stub-scan { display: none; }
+    .pm-tk:not(.is-export) .pm-tk__stub-contact { display: block; }
+    .pm-tk-controls { padding-left: 0; padding-right: 0; }
+  }
+  @media (max-width: 560px) {
+    .pm-tk-actions, .pm-tk-wa__opts { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
 
 {% block page %}
-<section style="padding: 44px 20px 84px; background:#f5f5f7;">
-  <div class="pm-container" style="max-width:740px;">
-    <div class="pm-no-print" style="margin-bottom:20px; text-align:center;">
-      <a href="/podevents" class="pm-link-arrow" style="font-size:14px;">&lsaquo; Back to PodEvents</a>
-    </div>
+<div class="pm-tk-page">
+  <div class="pm-tk-shell">
+    <a href="{{ url_for('views.podevents') }}" class="pm-tk-back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Back to PodEvents
+    </a>
 
-    <div class="pm-steps pm-no-print" aria-label="Completed Checkout Steps">
-      <div class="pm-step is-done">1. Your Details</div>
-      <div class="pm-step is-done">2. Payment &amp; POP</div>
-      <div class="pm-step {% if booking.status == 'Confirmed' %}is-done{% else %}is-active{% endif %}">3. Digital Pass</div>
-    </div>
+    <div id="pmTicketExport" class="pm-tk-frame">
+      <article id="pmTicketPassCard" class="pm-tk" aria-label="PodMyth digital ticket {{ booking.ticket_code }}">
 
-    {% set is_verified = (booking.status == 'Confirmed') %}
+        <div class="pm-tk__main">
+          <header class="pm-tk__head">
+            <div class="pm-tk__head-img" style="background-image: url('{{ theme_img }}');"></div>
+            <div class="pm-tk__head-fade"></div>
+            <div class="pm-tk__head-inner">
+              <div class="pm-tk__head-top">
+                <img class="pm-tk__logo" src="{{ url_for('static', filename='img/podmyth-logo-white.png') }}" alt="PodMYTH Impact">
+                {% if is_verified %}
+                <span class="pm-tk__pill pm-tk__pill--ok">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span class="pm-tk__pill-text">Verified</span>
+                </span>
+                {% else %}
+                <span class="pm-tk__pill pm-tk__pill--wait"><span class="pm-tk__pill-text">Pending</span></span>
+                {% endif %}
+              </div>
+              <div>
+                <span class="pm-tk__eyebrow">{{ eyebrow }}</span>
+                <h1 class="pm-tk__title">{{ display_title }}</h1>
+                <div class="pm-tk__when">
+                  <span>{{ event.event_date }} &middot; {{ event.location }}</span>
+                  {% if event_time %}<span class="pm-tk__when-time">{{ event_time }}</span>{% endif %}
+                </div>
+              </div>
+            </div>
+          </header>
 
-    <div class="pm-ticket-pass {% if not is_verified %}pm-ticket-pass--pending{% endif %}" style="border:1px solid #d2d2d7; border-radius:24px; overflow:hidden; background:#ffffff; box-shadow:0 22px 54px rgba(0,0,0,0.08);">
-      <!-- Full-Bleed Event Photo Banner -->
-      <div style="position:relative; height:210px; background:#141416; overflow:hidden;">
-        {% if event %}
-          <img src="{{ event.image | event_img }}" alt="{{ event.title }}" onerror="this.src='/static/img/team.jpg'" style="width:100%; height:100%; object-fit:cover; object-position:center center; display:block;" />
-        {% else %}
-          <img src="{{ url_for('static', filename='img/team.jpg') }}" alt="PodMyth Event" style="width:100%; height:100%; object-fit:cover; display:block;" />
-        {% endif %}
-        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,12,16,0.86) 0%, rgba(12,12,16,0.45) 100%); display:flex; flex-direction:column; justify-content:space-between; padding:22px 26px; color:#ffffff;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <span style="font-size:11.5px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:#e5e5ea;">PodMYTH &middot; PodEvents Gate Pass</span>
-            <span style="padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; background:{% if is_verified %}#198754{% elif booking.status == 'Pending Verification' %}#d97706{% else %}#0071e3{% endif %}; color:#ffffff;">
-              {{ booking.status }}
-            </span>
+          <div class="pm-tk__body">
+            <div class="pm-tk__tint" style="background-image: url('{{ theme_img }}');"></div>
+            <div class="pm-tk__body-inner">
+              <div class="pm-tk__codes">
+                <div class="pm-tk__code">
+                  <span class="pm-tk__label">Ticket Code</span>
+                  <span class="pm-tk__mono">{{ booking.ticket_code }}</span>
+                </div>
+                <div class="pm-tk__code">
+                  <span class="pm-tk__label">Booking No.</span>
+                  <span class="pm-tk__mono">PM-{{ '%04d' % booking.id }}</span>
+                </div>
+              </div>
+
+              <span class="pm-tk__label">Attendee Name</span>
+              <p class="pm-tk__name">{{ booking.full_name }}</p>
+
+              <div class="pm-tk__grid">
+                <div>
+                  <span class="pm-tk__label">Ticket Tier</span>
+                  <span class="pm-tk__val">{{ booking.tier }} &times; {{ booking.quantity }}</span>
+                </div>
+                <div>
+                  <span class="pm-tk__label">Payment Method</span>
+                  <span class="pm-tk__val">{{ pay_method }}</span>
+                </div>
+                <div>
+                  <span class="pm-tk__label">Total Paid</span>
+                  <span class="pm-tk__val pm-tk__val--strong">${{ '%.2f' % booking.total_price }}</span>
+                </div>
+                <div>
+                  <span class="pm-tk__label">Phone</span>
+                  <span class="pm-tk__val">{{ booking.phone or 'Not provided' }}</span>
+                </div>
+                <div class="pm-tk__span-2">
+                  <span class="pm-tk__label">Email</span>
+                  <span class="pm-tk__val">{{ booking.email or 'Not provided' }}</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            {% if event %}
-              <div style="font-size:12px; font-weight:600; color:#d2d2d7; margin-bottom:4px;">{{ event.category }}</div>
-              <h1 style="margin:0 0 4px; font-size:clamp(1.4rem, 3vw, 1.95rem); font-weight:700; color:#ffffff; line-height:1.15;">{{ event.title }}</h1>
-              <p style="margin:0; font-size:13.5px; color:#e5e5ea;">{{ event.event_date }} &middot; {{ event.location }}</p>
+
+          <footer class="pm-tk__foot">
+            <span>www.podmyth.co.zw</span>
+            <span class="pm-tk__foot-dot">&middot;</span>
+            <span>events@podmyth.co.zw</span>
+          </footer>
+        </div>
+
+        <div class="pm-tk__perf" aria-hidden="true"></div>
+
+        <aside class="pm-tk__stub">
+          <div class="pm-tk__tint" style="background-image: url('{{ theme_img }}');"></div>
+          <div class="pm-tk__stub-inner">
+            <span class="pm-tk__admit">Admit</span>
+            <span class="pm-tk__admit-n">{{ booking.quantity }}</span>
+            <span class="pm-tk__tier">{{ booking.tier }}</span>
+            {% if is_verified %}
+            <div class="pm-tk__barcode">
+              <canvas id="pmTicketBarcode" width="0" height="0" aria-label="Barcode for {{ booking.ticket_code }}" role="img"></canvas>
+            </div>
+            <div class="pm-tk__barcode-cap">{{ booking.ticket_code }}</div>
             {% else %}
-              <h1 style="margin:0; font-size:24px; font-weight:700; color:#ffffff;">PodMyth Event</h1>
+            <div class="pm-tk__pending">Your booking is recorded. The barcode appears once the PodEvents team verifies your payment.</div>
             {% endif %}
           </div>
-        </div>
-      </div>
+          <div class="pm-tk__stub-foot">
+            <span class="pm-tk__stub-scan">Scan at entry</span>
+            <span class="pm-tk__stub-contact">www.podmyth.co.zw &middot; events@podmyth.co.zw</span>
+          </div>
+        </aside>
 
-      <div class="pm-ticket-pass__body" style="padding:28px;">
-        <!-- Code & Booking Number Header -->
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; padding-bottom:18px; border-bottom:1px solid #ececef; margin-bottom:20px;">
-          <div>
-            <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:#6e6e73; margin-bottom:4px;">Ticket Code</div>
-            <div class="pm-ticket-pass__code" style="font-size:23px; font-weight:700; letter-spacing:0.04em; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#1d1d1f;">{{ booking.ticket_code }}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:#6e6e73; margin-bottom:4px;">Booking Reference</div>
-            <div style="font-size:18px; font-weight:600; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#1d1d1f;">#PM-{{ "%04d"|format(booking.id) }}</div>
-          </div>
-        </div>
-
-        <!-- Ticket Details Grid -->
-        <div class="pm-grid-2" style="gap:16px; font-size:14px; padding-bottom:22px; border-bottom:2px dashed #d2d2d7;">
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">Attendee</div>
-            <strong>{{ booking.full_name }}</strong>
-          </div>
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">WhatsApp / Phone</div>
-            <strong>{{ booking.phone }}</strong>
-          </div>
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">Email</div>
-            <strong>{{ booking.email }}</strong>
-          </div>
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">Tier &amp; Quantity</div>
-            <strong>{{ booking.tier }} &times; {{ booking.quantity }}</strong>
-          </div>
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">Payment Method</div>
-            <strong>{{ ticket_meta.payment_method if ticket_meta else 'EcoCash' }}</strong>
-          </div>
-          {% if ticket_meta and ticket_meta.payment_ref %}
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">Payment Reference</div>
-            <strong style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">{{ ticket_meta.payment_ref }}</strong>
-          </div>
-          {% endif %}
-          <div>
-            <div style="font-size:12px; color:#6e6e73;">Total Paid</div>
-            <strong>{% if booking.total_price == 0 %}Free{% else %}${{ "%.2f"|format(booking.total_price) }}{% endif %}</strong>
-          </div>
-        </div>
-
-        {% if is_verified %}
-          <!-- Verified Barcode + Print / Save Pass -->
-          {% if barcode %}
-          <div class="pm-barcode-box" style="margin:22px 0 0; text-align:center; background:#f5f5f7; padding:18px; border-radius:14px;">
-            <svg viewBox="0 0 {{ barcode.width }} 58" width="{{ barcode.width }}" height="58" style="max-width:100%;" role="img" aria-label="Gate barcode for {{ booking.ticket_code }}">
-              {% for bx, bw in barcode.bars %}
-                <rect x="{{ bx }}" y="2" width="{{ bw }}" height="54" fill="#1d1d1f" />
-              {% endfor %}
-            </svg>
-            <div style="margin-top:8px; font-size:12px; color:#6e6e73; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
-              VERIFIED GATE PASS &middot; {{ booking.ticket_code }} &middot; #PM-{{ "%04d"|format(booking.id) }}
-            </div>
-          </div>
-          {% endif %}
-
-          <div class="pm-cta-row pm-cta-row--left pm-no-print" style="margin-top:24px;">
-            <button type="button" onclick="window.print()" class="pm-btn pm-btn-primary">Print / Download Pass</button>
-            <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="pm-btn pm-btn-outline">Share via WhatsApp</a>
-            {% if event %}
-              <a href="/podevents/event/{{ event.id }}/calendar.ics" class="pm-btn pm-btn-ghost">Add to Calendar</a>
-            {% endif %}
-            <a href="/podevents/lookup?tab=verify&amp;code={{ booking.ticket_code }}" class="pm-link-arrow" style="font-size:13px;">Verify Pass &rsaquo;</a>
-          </div>
-        {% else %}
-          <!-- Pending Verification Gate (No Print/Download until Admin Approves) -->
-          <div class="pm-no-print" style="margin-top:24px; padding:22px; border-radius:16px; background:#fef7e0; border:1px solid #f5d07a;">
-            <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#b06000; margin-bottom:6px;">
-              Pending Admin Verification
-            </div>
-            <p style="margin:0 0 14px; font-size:14px; line-height:1.55; color:#4a3500;">
-              Your ticket cannot be printed or downloaded until the PodEvents admin verifies your payment. Once approved, your verified pass will be unlocked and sent from <strong>events@podmyth.co.zw</strong> or WhatsApp.
-            </p>
-            <form action="/podevents/ticket/{{ booking.ticket_code }}/delivery" method="POST" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <select name="delivery_channel" class="pm-select" style="width:auto; min-width:140px; background:#ffffff;">
-                <option value="WhatsApp" {% if delivery_info and delivery_info.channel == 'WhatsApp' %}selected{% endif %}>WhatsApp</option>
-                <option value="Email (events@podmyth.co.zw)" {% if delivery_info and 'Email' in delivery_info.channel %}selected{% endif %}>Email</option>
-              </select>
-              <input type="text"
-                     name="delivery_target"
-                     class="pm-input"
-                     style="flex:1; min-width:200px; background:#ffffff;"
-                     value="{{ delivery_info.target if delivery_info else booking.phone }}"
-                     placeholder="Enter WhatsApp number or email to receive your ticket"
-                     required />
-              <button type="submit" class="pm-btn pm-btn-primary pm-btn-sm">Save Delivery Contact</button>
-            </form>
-          </div>
-
-          <div class="pm-print-only-blocked" style="display:none; padding:24px; text-align:center; font-weight:700; color:#c80000;">
-            PENDING VERIFICATION &mdash; NOT VALID FOR ENTRY UNTIL APPROVED BY PODEVENTS ADMIN.
-          </div>
-        {% endif %}
-      </div>
+      </article>
     </div>
+
+    {% if is_verified %}
+    <section class="pm-tk-controls" aria-label="Download and share ticket">
+      <p class="pm-tk-controls__heading">Download &amp; Share</p>
+      <div class="pm-tk-actions">
+        <button type="button" class="pm-tbtn pm-tbtn--primary" id="btnDownloadImage">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          Download as Image
+        </button>
+        <button type="button" class="pm-tbtn pm-tbtn--primary" id="btnDownloadPdf">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          Download as PDF
+        </button>
+
+        <div class="pm-tk-wa">
+          <p class="pm-tk-wa__title">Share via WhatsApp</p>
+          <div class="pm-tk-wa__opts">
+            <button type="button" class="pm-tbtn pm-tbtn--wa" id="btnShareWaImage">Share as Image</button>
+            <button type="button" class="pm-tbtn pm-tbtn--wa" id="btnShareWaPdf">Share as PDF</button>
+          </div>
+        </div>
+
+        <a href="{{ email_share_link }}" class="pm-tbtn" id="btnShareEmail">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Share via Email
+        </a>
+        <button type="button" class="pm-tbtn" id="btnAddCalendar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          Add to Calendar
+        </button>
+      </div>
+      <div id="pmTicketFeedback" class="pm-tk-feedback" aria-live="polite"></div>
+    </section>
+    {% endif %}
   </div>
-</section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  /* Every export is rendered at exactly 4x the 800px design size.
+     The barcode canvas is drawn at 4 px per module, so it maps 1:1
+     into the export with no resampling of the bars. */
+  var EXPORT_SCALE = 4;
+  var BAR_HEIGHT_CSS = 56;
+
+  var attendeeRaw = {{ booking.full_name|tojson }};
+  var ticketCode = {{ booking.ticket_code|tojson }};
+  var eventTitle = {{ display_title|tojson }};
+  var eventDate = {{ event.event_date|tojson }};
+  var eventLocation = {{ event.location|tojson }};
+  var waBaseLink = {{ whatsapp_link|tojson }};
+  var fallbackBars = {{ barcode|tojson }};
+
+  /* ── Barcode (Code 128) ─────────────────────────────────────── */
+  var barcodeCanvas = document.getElementById("pmTicketBarcode");
+  function drawBarcode() {
+    if (!barcodeCanvas) return;
+    if (window.JsBarcode) {
+      window.JsBarcode(barcodeCanvas, ticketCode, {
+        format: "CODE128",
+        width: EXPORT_SCALE,
+        height: BAR_HEIGHT_CSS * EXPORT_SCALE,
+        margin: 0,
+        displayValue: false,
+        background: "#ffffff",
+        lineColor: "#111111"
+      });
+    } else {
+      var w = fallbackBars.width;
+      barcodeCanvas.width = w * EXPORT_SCALE;
+      barcodeCanvas.height = BAR_HEIGHT_CSS * EXPORT_SCALE;
+      var ctx = barcodeCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, barcodeCanvas.width, barcodeCanvas.height);
+      ctx.fillStyle = "#111111";
+      fallbackBars.bars.forEach(function (b) {
+        ctx.fillRect(b[0] * EXPORT_SCALE, 0, b[1] * EXPORT_SCALE, barcodeCanvas.height);
+      });
+    }
+    barcodeCanvas.style.width = (barcodeCanvas.width / EXPORT_SCALE) + "px";
+    barcodeCanvas.style.height = BAR_HEIGHT_CSS + "px";
+  }
+  drawBarcode();
+
+  var frame = document.getElementById("pmTicketExport");
+  var feedback = document.getElementById("pmTicketFeedback");
+  if (!frame || !feedback) return;
+
+  function setStatus(msg) { feedback.textContent = msg; }
+
+  function buildFilename(ext) {
+    var cleanName = String(attendeeRaw || "Attendee").trim()
+      .replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    var cleanCode = String(ticketCode || "PASS").replace(/[^a-zA-Z0-9-]+/g, "");
+    return "Ticket_" + cleanName + "_" + cleanCode + "." + ext;
+  }
+
+  function waitForImages() {
+    var imgs = Array.prototype.slice.call(frame.querySelectorAll("img"));
+    return Promise.all(imgs.map(function (img) {
+      if (img.complete) return Promise.resolve();
+      return new Promise(function (res) { img.onload = img.onerror = res; });
+    }));
+  }
+
+  function renderTicketCanvas() {
+    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return Promise.all([fontsReady, waitForImages()]).then(function () {
+      return window.html2canvas(frame, {
+        scale: EXPORT_SCALE,
+        useCORS: true,
+        backgroundColor: "#f5f5f7",
+        logging: false,
+        windowWidth: 1280,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: function (doc) {
+          var f = doc.getElementById("pmTicketExport");
+          var c = doc.getElementById("pmTicketPassCard");
+          if (f) { f.classList.add("is-export"); f.style.width = "848px"; f.style.boxSizing = "border-box"; }
+          if (c) { c.classList.add("is-export"); }
+          /* Copy the live barcode pixels into the clone (1:1). */
+          var src = document.getElementById("pmTicketBarcode");
+          var dst = doc.getElementById("pmTicketBarcode");
+          if (src && dst && src.width) {
+            dst.width = src.width;
+            dst.height = src.height;
+            dst.getContext("2d").drawImage(src, 0, 0);
+            dst.style.width = (src.width / EXPORT_SCALE) + "px";
+            dst.style.height = BAR_HEIGHT_CSS + "px";
+          }
+        }
+      });
+    });
+  }
+  window.PMTicketExport = { render: renderTicketCanvas, filename: buildFilename };
+
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise(function (res, rej) {
+      canvas.toBlob(function (b) { b ? res(b) : rej(new Error("Could not encode image.")); }, type, quality);
+    });
+  }
+
+  function makeJpeg(canvas) { return canvasToBlob(canvas, "image/jpeg", 0.98); }
+
+  function makePdf(canvas) {
+    var ns = window.jspdf;
+    if (!ns || !ns.jsPDF) return Promise.reject(new Error("PDF library did not load."));
+    var pageW = 212; /* mm, same proportions as the image */
+    var pageH = Math.round((canvas.height / canvas.width) * pageW * 100) / 100;
+    var doc = new ns.jsPDF({ orientation: "landscape", unit: "mm", format: [pageW, pageH], compress: true });
+    /* High-quality JPEG keeps the 4 px barcode modules sharp at a sensible file size. */
+    doc.addImage(canvas.toDataURL("image/jpeg", 0.97), "JPEG", 0, 0, pageW, pageH, undefined, "NONE");
+    return Promise.resolve(doc.output("blob"));
+  }
+
+  function download(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function withBusy(btn, label, job) {
+    btn.disabled = true;
+    setStatus(label);
+    return job().catch(function (err) {
+      if (!err || err.name !== "AbortError") setStatus("Something went wrong: " + (err && err.message ? err.message : err));
+    }).then(function () { btn.disabled = false; });
+  }
+
+  var btnImg = document.getElementById("btnDownloadImage");
+  btnImg.addEventListener("click", function () {
+    withBusy(btnImg, "Preparing image...", function () {
+      return renderTicketCanvas().then(makeJpeg).then(function (blob) {
+        download(blob, buildFilename("jpg"));
+        setStatus("Downloaded " + buildFilename("jpg"));
+      });
+    });
+  });
+
+  var btnPdf = document.getElementById("btnDownloadPdf");
+  btnPdf.addEventListener("click", function () {
+    withBusy(btnPdf, "Preparing PDF...", function () {
+      return renderTicketCanvas().then(makePdf).then(function (blob) {
+        download(blob, buildFilename("pdf"));
+        setStatus("Downloaded " + buildFilename("pdf"));
+      });
+    });
+  });
+
+  function shareWhatsApp(btn, kind) {
+    var ext = kind === "pdf" ? "pdf" : "jpg";
+    var mime = kind === "pdf" ? "application/pdf" : "image/jpeg";
+    withBusy(btn, "Preparing ticket for WhatsApp...", function () {
+      return renderTicketCanvas().then(kind === "pdf" ? makePdf : makeJpeg).then(function (blob) {
+        var name = buildFilename(ext);
+        var file = new File([blob], name, { type: mime });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({
+            title: eventTitle + " | Ticket " + ticketCode,
+            text: "PodMyth ticket for " + attendeeRaw + " (" + ticketCode + ")",
+            files: [file]
+          }).then(function () { setStatus("Ticket shared."); });
+        }
+        download(blob, name);
+        window.open(waBaseLink, "_blank", "noopener");
+        setStatus("Saved " + name + ". WhatsApp is open, attach the saved file to your message.");
+      });
+    });
+  }
+  var btnWaImg = document.getElementById("btnShareWaImage");
+  var btnWaPdf = document.getElementById("btnShareWaPdf");
+  btnWaImg.addEventListener("click", function () { shareWhatsApp(btnWaImg, "jpg"); });
+  btnWaPdf.addEventListener("click", function () { shareWhatsApp(btnWaPdf, "pdf"); });
+
+  document.getElementById("btnAddCalendar").addEventListener("click", function () {
+    var ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PodMyth//PodEvents//EN",
+      "BEGIN:VEVENT",
+      "SUMMARY:" + eventTitle,
+      "DESCRIPTION:Attendee: " + attendeeRaw + " | Ticket: " + ticketCode + " | " + eventDate + " | Enquiries: events@podmyth.co.zw",
+      "LOCATION:" + eventLocation,
+      "DTSTART:20270116T080000Z",
+      "DTEND:20270116T120000Z",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    download(new Blob([ics], { type: "text/calendar;charset=utf-8" }), "PodEvents_" + ticketCode + ".ics");
+    setStatus("Calendar invite downloaded.");
+  });
+})();
+</script>
 {% endblock %}
