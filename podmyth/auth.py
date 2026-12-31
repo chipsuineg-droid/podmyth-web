@@ -1058,6 +1058,13 @@ def pendingOrder(order_id):
         return jasonify({"status": "error", "message": "Order not found."})
 
 
+def _redirect_events_or_tickets():
+    target = (request.args.get("next") or "").strip()
+    if target in ("/auth/tickets", "/auth/events"):
+        return redirect(target)
+    return redirect("/auth/events")
+
+
 @auth.route("/auth/events", methods=["GET", "POST"])
 @admin_required
 def admin_events():
@@ -1114,10 +1121,7 @@ def admin_events():
             db.session.add(ev)
             db.session.commit()
             flash(f"Event '{title}' created.", "success")
-        next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+        return _redirect_events_or_tickets()
 
     events = Event.query.order_by(Event.is_featured.desc(), Event.id.desc()).all()
     reg_counts = {
@@ -1149,10 +1153,7 @@ def edit_event(id):
     ev = Event.query.get(id)
     if not ev:
         flash("Event not found.", "error")
-        next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+        return _redirect_events_or_tickets()
 
     ev.title = (request.form.get("title") or ev.title).strip()
     ev.subtitle = (request.form.get("subtitle") or "").strip()
@@ -1183,10 +1184,7 @@ def edit_event(id):
 
     db.session.commit()
     flash(f"Event '{ev.title}' updated.", "success")
-    next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+    return _redirect_events_or_tickets()
 
 
 @auth.route("/auth/events/merchant", methods=["POST"])
@@ -1201,10 +1199,7 @@ def update_ecocash_merchant():
     else:
         set_ecocash_merchant(code, name)
         flash(f"EcoCash Merchant Code updated to {code} ({name}).", "success")
-    next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+    return _redirect_events_or_tickets()
 
 
 @auth.route("/auth/announcements/add", methods=["POST"])
@@ -1217,10 +1212,7 @@ def add_top_announcement():
     href = (request.form.get("href") or "/podevents").strip()
     if not text:
         flash("Please enter an announcement message.", "error")
-        next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+        return _redirect_events_or_tickets()
 
     items = list(get_top_announcements())
     items.insert(0, {
@@ -1231,10 +1223,7 @@ def add_top_announcement():
     })
     save_top_announcements(items)
     flash("Top bar announcement added.", "success")
-    next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+    return _redirect_events_or_tickets()
 
 
 @auth.route("/auth/announcements/delete/<int:idx>", methods=["POST"])
@@ -1247,10 +1236,7 @@ def delete_top_announcement(idx):
         items.pop(idx)
         save_top_announcements(items)
         flash("Announcement removed.", "success")
-    next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+    return _redirect_events_or_tickets()
 
 
 @auth.route("/auth/events/import-csv/<int:id>", methods=["POST"])
@@ -1265,18 +1251,12 @@ def import_google_form_csv(id):
     ev = Event.query.get(id)
     if not ev:
         flash("Event not found.", "error")
-        next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+        return _redirect_events_or_tickets()
 
     csv_file = request.files.get("csv_file")
     if not csv_file or not csv_file.filename:
         flash("Please choose a Google Forms CSV file to import.", "error")
-        next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+        return _redirect_events_or_tickets()
 
     try:
         from .views import _parse_base_price, _compute_tier_price, _load_instance_json, _save_instance_json
@@ -1369,10 +1349,7 @@ def import_google_form_csv(id):
     except Exception as exc:
         db.session.rollback()
         flash(f"Could not import CSV: {exc}", "error")
-    next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+    return _redirect_events_or_tickets()
 
 
 @auth.route("/auth/events/delete/<int:id>")
@@ -1392,10 +1369,7 @@ def delete_event(id):
         flash("Event deleted.", "success")
     else:
         flash("Event not found.", "error")
-    next_url = (request.args.get("next") or "").strip()
-    if next_url in ("/auth/tickets", "/auth/events"):
-        return redirect(next_url)
-    return redirect("/auth/events")
+    return _redirect_events_or_tickets()
 
 
 @auth.route("/auth/podai/waitlist")
