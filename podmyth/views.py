@@ -835,10 +835,18 @@ def set_gsheet_sync_settings(webapp_url, webhook_secret=None):
     return _save_podev_settings(data)
 
 
+def _is_zse_investment_event_title(title):
+    t = (title or "").lower()
+    return any(k in t for k in ("zimbabwe stock exchange", "investing", "capital markets", "zse", "coffee date"))
+
+
 def _push_to_gsheet(event_title, booking, ticket_meta=None, delivery=None, survey=None):
     import json
     import threading
     import urllib.request
+
+    if not _is_zse_investment_event_title(event_title):
+        return
 
     cfg = get_gsheet_sync_settings()
     url = cfg.get("webapp_url") or ""
@@ -1320,9 +1328,20 @@ def gform_webhook():
     event_id = data.get("event_id")
     ev = Event.query.get(int(event_id)) if event_id else None
     if not ev:
-        ev = Event.query.filter(Event.title.ilike("%capital markets%")).first() or Event.query.order_by(Event.id.desc()).first()
+        ev = (
+            Event.query.filter(
+                db.or_(
+                    Event.title.ilike("%zimbabwe stock exchange%"),
+                    Event.title.ilike("%investing%"),
+                    Event.title.ilike("%capital markets%"),
+                    Event.title.ilike("%coffee date%"),
+                )
+            )
+            .order_by(Event.id.desc())
+            .first()
+        )
     if not ev:
-        return jsonify({"ok": False, "error": "No target event found"}), 404
+        return jsonify({"ok": False, "error": "Investment/ZSE event not found"}), 404
 
     tier = (data.get("tier") or "Early Bird").strip()
     pop_url = data.get("pop_url") or next((v for k, v in norm.items() if "proof of payment" in k and v), "")
