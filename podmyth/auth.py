@@ -1526,14 +1526,37 @@ def admin_send_ticket(id):
         digits = "".join(ch for ch in raw_phone if ch.isdigit())
         if digits.startswith("0") and len(digits) == 10:
             digits = "263" + digits[1:]
-        msg = (
-            f"Hello {booking.full_name}, your PodEvents ticket is {booking.status}!\n"
-            f"Event: {ev_title}\n"
-            f"Date: {ev_date} | Venue: {ev_loc}\n"
-            f"Ticket Code: {booking.ticket_code} (#PM-{booking.id:04d})\n"
-            f"Tier: {booking.tier} x {booking.quantity}\n"
-            f"View & Print Pass: {pass_url}"
-        )
+        first_name = (booking.full_name or "").strip().split()[0] if (booking.full_name or "").strip() else "there"
+        from .views import _is_zse_investment_event_title
+
+        if _is_zse_investment_event_title(ev_title):
+            msg = (
+                f"Good day {first_name},\n\n"
+                f"Thank you for securing your seat at *Capital Markets Debunked: Investing on the Zimbabwe Stock Exchange and Other Stock Markets*. Please find your official event ticket attached.\n\n"
+                f"View & Print : {pass_url}\n\n"
+                f"*Event Details:*\n\n"
+                f"* *Date:* Saturday, 16 January 2027\n"
+                f"* *Time:* 1000 to 1400 hrs (Arrival and registration from 0930 hrs)\n"
+                f"* *Venue:* Eight2Five Innovation Hub, Harare\n\n"
+                f"Please present this ticket (printed or on your phone) at the registration desk on the day. Should you happen to lose your ticket, you can easily track and retrieve it on our website here: https://podmyth.co.zw/podevents/lookup\n\n"
+                f"Please also bring a plus one along to learn and grow together. If you notice any errors on your ticket or have any questions, please reach out to me directly on +263 774 874414 or at genius@podmyth.co.zw.\n\n"
+                f"We look forward to hosting you and kicking off 2027 on a strong financial note.\n\n"
+                f"Warm regards,\n\n"
+                f"Genius\n\n"
+                f"PodMyth Impact\n\n"
+                f"www.podmyth.co.zw"
+            )
+        else:
+            msg = (
+                f"Good day {first_name},\n\n"
+                f"Thank you for securing your seat at *{ev_title}*. Your ticket status is *{booking.status}*.\n\n"
+                f"View & Print : {pass_url}\n\n"
+                f"*Event Details:*\n"
+                f"* *Date:* {ev_date}\n"
+                f"* *Venue:* {ev_loc}\n"
+                f"* *Ticket Code:* {booking.ticket_code} (#PM-{booking.id:04d})\n\n"
+                f"Warm regards,\nPodMyth Impact\nwww.podmyth.co.zw"
+            )
         wa_url = f"https://wa.me/{digits}?text={quote(msg)}" if digits else f"https://wa.me/?text={quote(msg)}"
         return redirect(wa_url)
 

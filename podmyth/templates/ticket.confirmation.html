@@ -15,6 +15,13 @@
 {% block title %}{{ display_title }} | Ticket {{ booking.ticket_code }} | PodMyth{% endblock %}
 
 {% block head_extra %}
+{% set og_img_url = url_for('static', filename='img/zse-coffee-banner.jpg', _external=True) if is_coffee else (event.image if event.image and event.image.startswith('http') else url_for('static', filename='img/' ~ (event.image or 'contactTeam.jpg'), _external=True)) %}
+<meta property="og:type" content="website" />
+<meta property="og:title" content="{{ display_title }} — Official Ticket ({{ booking.ticket_code }})" />
+<meta property="og:description" content="Official PodMyth Digital Pass for {{ booking.full_name }} | {{ event.event_date }} • {{ event.location }}" />
+<meta property="og:image" content="{{ og_img_url }}" />
+<meta property="og:url" content="{{ request.url }}" />
+<meta name="twitter:card" content="summary_large_image" />
 <style>
   .pm-tk-page {
     background: #f5f5f7;
