@@ -1114,7 +1114,10 @@ def admin_events():
             db.session.add(ev)
             db.session.commit()
             flash(f"Event '{title}' created.", "success")
-        return redirect("/auth/events")
+        next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
+    return redirect("/auth/events")
 
     events = Event.query.order_by(Event.is_featured.desc(), Event.id.desc()).all()
     reg_counts = {
@@ -1146,7 +1149,10 @@ def edit_event(id):
     ev = Event.query.get(id)
     if not ev:
         flash("Event not found.", "error")
-        return redirect("/auth/events")
+        next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
+    return redirect("/auth/events")
 
     ev.title = (request.form.get("title") or ev.title).strip()
     ev.subtitle = (request.form.get("subtitle") or "").strip()
@@ -1177,6 +1183,9 @@ def edit_event(id):
 
     db.session.commit()
     flash(f"Event '{ev.title}' updated.", "success")
+    next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
     return redirect("/auth/events")
 
 
@@ -1192,6 +1201,9 @@ def update_ecocash_merchant():
     else:
         set_ecocash_merchant(code, name)
         flash(f"EcoCash Merchant Code updated to {code} ({name}).", "success")
+    next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
     return redirect("/auth/events")
 
 
@@ -1205,7 +1217,10 @@ def add_top_announcement():
     href = (request.form.get("href") or "/podevents").strip()
     if not text:
         flash("Please enter an announcement message.", "error")
-        return redirect("/auth/events")
+        next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
+    return redirect("/auth/events")
 
     items = list(get_top_announcements())
     items.insert(0, {
@@ -1216,6 +1231,9 @@ def add_top_announcement():
     })
     save_top_announcements(items)
     flash("Top bar announcement added.", "success")
+    next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
     return redirect("/auth/events")
 
 
@@ -1229,6 +1247,9 @@ def delete_top_announcement(idx):
         items.pop(idx)
         save_top_announcements(items)
         flash("Announcement removed.", "success")
+    next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
     return redirect("/auth/events")
 
 
@@ -1244,12 +1265,18 @@ def import_google_form_csv(id):
     ev = Event.query.get(id)
     if not ev:
         flash("Event not found.", "error")
-        return redirect("/auth/events")
+        next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
+    return redirect("/auth/events")
 
     csv_file = request.files.get("csv_file")
     if not csv_file or not csv_file.filename:
         flash("Please choose a Google Forms CSV file to import.", "error")
-        return redirect("/auth/events")
+        next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
+    return redirect("/auth/events")
 
     try:
         from .views import _parse_base_price, _compute_tier_price, _load_instance_json, _save_instance_json
@@ -1261,10 +1288,19 @@ def import_google_form_csv(id):
         surv_map = _load_instance_json("event_surveys.json")
         imported = 0
 
+        existing_emails = {
+            (b.email or "").strip().lower()
+            for b in TicketBooking.query.filter_by(event_id=ev.id).all()
+            if b.email
+        }
+
         for row in reader:
             norm = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
             full_name = next((v for k, v in norm.items() if "name" in k and "payment" not in k and v), "")
             email = next((v for k, v in norm.items() if "email" in k and v), "")
+            if not full_name or not email or email.lower() in existing_emails:
+                continue
+            existing_emails.add(email.lower())
             phone = next((v for k, v in norm.items() if ("phone" in k or "whatsapp" in k or "mobile" in k or "contact" in k) and v), "N/A")
             tier = next((v for k, v in norm.items() if "tier" in k and v), "Early Bird")
             pop_url = next((v for k, v in norm.items() if "proof of payment" in k and v), "")
@@ -1276,9 +1312,6 @@ def import_google_form_csv(id):
                 qty = max(1, min(20, int(qty_raw)))
             except ValueError:
                 qty = 1
-
-            if not full_name or not email:
-                continue
 
             unit_price = _compute_tier_price(base_price, tier)
             total_price = round(unit_price * qty, 2)
@@ -1336,6 +1369,9 @@ def import_google_form_csv(id):
     except Exception as exc:
         db.session.rollback()
         flash(f"Could not import CSV: {exc}", "error")
+    next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
     return redirect("/auth/events")
 
 
@@ -1356,6 +1392,9 @@ def delete_event(id):
         flash("Event deleted.", "success")
     else:
         flash("Event not found.", "error")
+    next_url = (request.args.get("next") or "").strip()
+    if next_url in ("/auth/tickets", "/auth/events"):
+        return redirect(next_url)
     return redirect("/auth/events")
 
 
