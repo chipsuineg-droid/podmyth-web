@@ -1404,6 +1404,8 @@ def admin_tickets():
     sync_res = sync_from_gsheet()
     if sync_res.get("imported", 0) > 0:
         flash(f"Synced {sync_res['imported']} new attendee(s) from Google Sheet.", "success")
+    elif not sync_res.get("ok") and sync_res.get("reason") not in (None, "not_configured"):
+        flash(f"Google Sheet sync notice: {sync_res.get('reason')}", "error")
 
     status_filter = (request.args.get("status") or "All").strip()
     query = TicketBooking.query.order_by(TicketBooking.date_booked.desc())

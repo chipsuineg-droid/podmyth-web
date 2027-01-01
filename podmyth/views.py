@@ -1008,8 +1008,16 @@ def sync_from_gsheet():
     full_url = f"{url}{sep}secret={quote(secret)}"
     try:
         req = urllib.request.Request(full_url, method="GET")
-        raw = urllib.request.urlopen(req, timeout=4).read().decode("utf-8", errors="replace")
+        raw = urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="replace")
+        if raw.lstrip().startswith("<"):
+            return {
+                "ok": False,
+                "imported": 0,
+                "reason": "Google Apps Script returned a webpage instead of JSON. Redeploy Code.gs as a New version (with doGet and Who has access: Anyone).",
+            }
         payload = json.loads(raw)
+        if isinstance(payload, dict) and payload.get("ok") is False:
+            return {"ok": False, "imported": 0, "reason": payload.get("error") or "Apps Script rejected sync request (check Webhook Secret)."}
         rows = payload.get("rows") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
             return {"ok": False, "imported": 0, "reason": "no_rows"}
@@ -1018,7 +1026,7 @@ def sync_from_gsheet():
             res = _upsert_zse_booking_from_payload(row)
             if res.get("created"):
                 imported += 1
-        return {"ok": True, "imported": imported}
+        return {"ok": True, "imported": imported, "total_rows": len(rows)}
     except Exception as exc:
         return {"ok": False, "imported": 0, "reason": str(exc)}
 
