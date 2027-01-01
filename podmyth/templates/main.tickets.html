@@ -12,6 +12,7 @@
       <p class="pm-adm-sub">Issue passes for off-site guests, verify EcoCash POPs, and send verified tickets via Email (events@podmyth.co.zw) or WhatsApp.</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="btnDownloadConfirmedPdf" class="pm-adm-btn pm-adm-btn--primary">Download Confirmed PDF ({{ confirmed_attendees|length }})</button>
       <a href="/auth/tickets" class="pm-adm-btn pm-adm-btn--outline">Refresh &amp; Sync</a>
       <a href="/auth/events" class="pm-adm-btn pm-adm-btn--dark">Manage Events</a>
       <a href="/podevents" target="_blank" rel="noopener" class="pm-adm-btn pm-adm-btn--outline">Public PodEvents &rsaquo;</a>
@@ -89,68 +90,27 @@
     </form>
   </div>
 
-  <!-- Import Google Forms CSV directly on Tickets page -->
-  <div class="pm-adm-card" style="padding:18px 22px; margin-bottom:20px;">
-    <h2 style="margin:0 0 8px; font-size:16px; font-weight:600; letter-spacing:-0.01em;">Import Google Forms CSV</h2>
-    <p style="margin:0 0 12px; font-size:13px; color:#515154;">Upload your exported Google Forms <code>.csv</code> file to generate Pending Verification tickets with survey answers and delivery preferences.</p>
-    {% if events %}
-    <form id="ticketsCsvImportForm" action="/auth/events/import-csv/{{ events[0].id }}?next=/auth/tickets" method="POST" enctype="multipart/form-data" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; align-items:end;">
-      <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Target Event</label>
-        <select onchange="document.getElementById('ticketsCsvImportForm').action='/auth/events/import-csv/' + this.value + '?next=/auth/tickets'" class="pm-adm-input" style="width:100%;">
-          {% for ev in events %}
-            <option value="{{ ev.id }}">{{ ev.title }} ({{ ev.event_date }})</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div>
-        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Google Form CSV File</label>
-        <input type="file" name="csv_file" accept=".csv" required class="pm-adm-input" style="width:100%; padding:7px 10px;" />
-      </div>
-      <div>
-        <button type="submit" class="pm-adm-btn pm-adm-btn--dark" style="width:100%; padding:10px 16px; border-radius:10px;">Import CSV Attendees</button>
-      </div>
+  <!-- Search Bar & Confirmed / Unconfirmed Filter Pills -->
+  <div class="pm-adm-card" style="padding:14px 18px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;">
+    <form action="/auth/tickets" method="GET" style="display:flex; gap:8px; flex:1 1 280px; min-width:220px;">
+      {% if status_filter and status_filter != 'All' %}
+        <input type="hidden" name="status" value="{{ status_filter }}" />
+      {% endif %}
+      <input id="pmTicketSearchInput" type="search" name="q" value="{{ search_q or '' }}" placeholder="Search by name, email, phone, or ticket code..." class="pm-adm-input" style="flex:1; min-width:0;" />
+      <button type="submit" class="pm-adm-btn pm-adm-btn--dark pm-adm-btn--sm">Search</button>
+      {% if search_q %}
+        <a href="/auth/tickets{% if status_filter and status_filter != 'All' %}?status={{ status_filter | urlencode }}{% endif %}" class="pm-adm-btn pm-adm-btn--outline pm-adm-btn--sm">Clear</a>
+      {% endif %}
     </form>
-    {% endif %}
-  </div>
 
-  <!-- 2-Way Google Sheets & Form Sync -->
-  <details class="pm-adm-card" style="padding:18px 22px; margin-bottom:20px;">
-    <summary style="cursor:pointer; font-size:14px; font-weight:600; color:#1d1d1f; list-style:none; display:flex; align-items:center; justify-content:space-between;">
-      <span>Google Form &amp; Sheet 2-Way Sync</span>
-      <span class="pm-adm-badge {% if gsheet_sync and gsheet_sync.webapp_url %}pm-adm-badge--green{% else %}pm-adm-badge--gray{% endif %}">
-        {% if gsheet_sync and gsheet_sync.webapp_url %}Connected{% else %}Setup{% endif %}
-      </span>
-    </summary>
-    <div style="margin-top:14px; padding-top:14px; border-top:1px solid #ececef;">
-      <form action="/auth/tickets/gsheet-sync" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; align-items:end; margin-bottom:14px;">
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Google Apps Script Web App URL (Website &rarr; Sheet)</label>
-          <input type="url" name="webapp_url" value="{{ gsheet_sync.webapp_url if gsheet_sync else '' }}" placeholder="https://script.google.com/macros/s/.../exec" class="pm-adm-input" style="width:100%;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Webhook Secret (Shared Key)</label>
-          <input type="text" name="webhook_secret" value="{{ gsheet_sync.webhook_secret if gsheet_sync else '' }}" class="pm-adm-input" style="width:100%; font-family:monospace;" />
-        </div>
-        <div>
-          <button type="submit" class="pm-adm-btn pm-adm-btn--dark" style="width:100%; padding:10px 16px; border-radius:10px;">Save Sync Settings</button>
-        </div>
-      </form>
-      <div style="font-size:12.5px; color:#515154; background:#f5f5f7; padding:12px 14px; border-radius:10px; line-height:1.5;">
-        <strong>Form &rarr; Website Webhook URL:</strong>
-        <code style="user-select:all; color:#1d1d1f;">{{ request.url_root.rstrip('/') }}/api/podevents/gform-webhook</code>
-      </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      {% for st in ['All', 'Unconfirmed', 'Confirmed'] %}
+        <a href="/auth/tickets?status={{ st | urlencode }}{% if search_q %}&q={{ search_q | urlencode }}{% endif %}"
+           class="pm-adm-btn pm-adm-btn--sm {% if status_filter == st %}pm-adm-btn--dark{% else %}pm-adm-btn--outline{% endif %}">
+          {{ st }}
+        </a>
+      {% endfor %}
     </div>
-  </details>
-
-  <!-- Status Filter Pills -->
-  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-    {% for st in ['All', 'Pending Verification', 'Confirmed', 'Reserved'] %}
-      <a href="/auth/tickets?status={{ st | urlencode }}"
-         class="pm-adm-btn pm-adm-btn--sm {% if status_filter == st %}pm-adm-btn--dark{% else %}pm-adm-btn--outline{% endif %}">
-        {{ st }}
-      </a>
-    {% endfor %}
   </div>
 
   <!-- Spacious Apple Ticket Cards -->
@@ -160,7 +120,7 @@
       {% set m = meta_map.get(b.id) %}
       {% set s = surveys_map.get(b.ticket_code) %}
       {% set d = delivery_map.get(b.ticket_code) %}
-      <article class="pm-adm-card" style="padding:20px 22px;">
+      <article class="pm-adm-card pm-ticket-row" data-search="{{ (b.full_name ~ ' ' ~ b.email ~ ' ' ~ b.phone ~ ' ' ~ b.ticket_code)|lower }}" style="padding:20px 22px;">
         <!-- Card Top Header -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid #f0f0f3; margin-bottom:14px;">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -240,4 +200,72 @@
     </div>
   {% endif %}
 </div>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function () {
+  var searchInput = document.getElementById("pmTicketSearchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      var q = (searchInput.value || "").trim().toLowerCase();
+      var rows = document.querySelectorAll(".pm-ticket-row");
+      rows.forEach(function (el) {
+        var hay = el.getAttribute("data-search") || "";
+        el.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  }
+
+  var btnPdf = document.getElementById("btnDownloadConfirmedPdf");
+  var confirmed = {{ confirmed_attendees|tojson }};
+  if (btnPdf) {
+    btnPdf.addEventListener("click", function () {
+      if (!confirmed || !confirmed.length) {
+        alert("No confirmed attendees to export yet.");
+        return;
+      }
+      var ns = window.jspdf;
+      if (!ns || !ns.jsPDF) {
+        alert("PDF library is still loading, please try again in a moment.");
+        return;
+      }
+      var doc = new ns.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.setTextColor(29, 29, 31);
+      doc.text("Capital Events Attendees — Confirmed Tickets", 14, 16);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(110, 110, 115);
+      doc.text("PodMYTH Impact  |  Total Confirmed: " + confirmed.length + "  |  Generated: " + new Date().toLocaleString(), 14, 22);
+
+      var bodyRows = confirmed.map(function (item, idx) {
+        return [
+          String(idx + 1),
+          item.ticket_code + " (" + item.booking_no + ")",
+          item.full_name,
+          item.phone,
+          item.email,
+          item.tier,
+          item.amount_paid,
+          item.confirmed_at
+        ];
+      });
+
+      doc.autoTable({
+        startY: 27,
+        head: [["#", "Ticket Number", "Full Name", "Phone", "Email", "Tier", "Amount Paid", "Confirmed Date/Time"]],
+        body: bodyRows,
+        styles: { font: "helvetica", fontSize: 9, cellPadding: 3, textColor: [29, 29, 31] },
+        headStyles: { fillColor: [29, 29, 31], textColor: [255, 255, 255], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [245, 245, 247] },
+        margin: { left: 14, right: 14 }
+      });
+
+      doc.save("Capital_Events_Confirmed_Attendees.pdf");
+    });
+  }
+})();
+</script>
 {% endblock %}

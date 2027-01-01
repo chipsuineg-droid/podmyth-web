@@ -1072,7 +1072,7 @@ def admin_events():
     from flask import current_app
     from werkzeug.utils import secure_filename
     from .models import Event, EventRegistration, TicketBooking
-    from .views import get_ecocash_merchant, get_top_announcements
+    from .views import get_ecocash_merchant, get_top_announcements, get_gsheet_sync_settings
 
     categories = [
         "Outreach", "Coffee", "Hike", "Picnic", "Symposium",
@@ -1139,6 +1139,7 @@ def admin_events():
         categories=categories,
         merchant_settings=get_ecocash_merchant(),
         announcements=get_top_announcements(),
+        gsheet_sync=get_gsheet_sync_settings(),
     )
 
 
@@ -1408,15 +1409,52 @@ def admin_tickets():
         flash(f"Google Sheet sync notice: {sync_res.get('reason')}", "error")
 
     status_filter = (request.args.get("status") or "All").strip()
+    search_q = (request.args.get("q") or "").strip()
     query = TicketBooking.query.order_by(TicketBooking.date_booked.desc())
-    if status_filter in {"Confirmed", "Pending Verification", "Reserved", "Cancelled"}:
+    if status_filter == "Unconfirmed":
+        query = query.filter(TicketBooking.status != "Confirmed")
+    elif status_filter in {"Confirmed", "Pending Verification", "Reserved", "Cancelled"}:
         query = query.filter_by(status=status_filter)
+    if search_q:
+        like_q = f"%{search_q}%"
+        query = query.filter(
+            db.or_(
+                TicketBooking.full_name.ilike(like_q),
+                TicketBooking.email.ilike(like_q),
+                TicketBooking.phone.ilike(like_q),
+                TicketBooking.ticket_code.ilike(like_q),
+            )
+        )
     bookings = query.all()
     events = Event.query.order_by(Event.id.desc()).all()
     events_map = {ev.id: ev.title for ev in events}
     meta_map = {m.booking_id: m for m in TicketMeta.query.all()}
     surveys_map = _load_json_instance("event_surveys.json")
     delivery_map = _load_json_instance("ticket_delivery.json")
+    confirmed_map = _load_json_instance("ticket_confirmations.json")
+    confirmed_rows = (
+        TicketBooking.query.filter_by(status="Confirmed")
+        .order_by(TicketBooking.date_booked.desc())
+        .all()
+    )
+    confirmed_attendees = []
+    for cb in confirmed_rows:
+        conf_ts = confirmed_map.get(cb.ticket_code)
+        if not conf_ts and cb.date_booked:
+            conf_ts = cb.date_booked.strftime("%Y-%m-%d %H:%M")
+        confirmed_attendees.append(
+            {
+                "ticket_code": cb.ticket_code,
+                "booking_no": f"PM-{cb.id:04d}",
+                "event_title": events_map.get(cb.event_id, f"Event #{cb.event_id}"),
+                "full_name": cb.full_name,
+                "phone": cb.phone or "—",
+                "email": cb.email or "—",
+                "tier": f"{cb.tier} x {cb.quantity}",
+                "amount_paid": "Free" if cb.total_price == 0 else f"${cb.total_price:.2f}",
+                "confirmed_at": conf_ts or "Confirmed",
+            }
+        )
     return render_template(
         "main.tickets.html",
         user=current_user,
@@ -1426,7 +1464,10 @@ def admin_tickets():
         meta_map=meta_map,
         surveys_map=surveys_map,
         delivery_map=delivery_map,
+        confirmed_map=confirmed_map,
+        confirmed_attendees=confirmed_attendees,
         status_filter=status_filter,
+        search_q=search_q,
         gsheet_sync=get_gsheet_sync_settings(),
     )
 
@@ -1440,7 +1481,7 @@ def admin_gsheet_sync():
     webhook_secret = (request.form.get("webhook_secret") or "").strip()
     set_gsheet_sync_settings(webapp_url, webhook_secret)
     flash("Google Sheets 2-way sync settings saved.", "success")
-    return redirect("/auth/tickets")
+    return _redirect_events_or_tickets()
 
 
 @auth.route("/auth/tickets/create", methods=["POST"])
@@ -1625,6 +1666,13 @@ def update_ticket_status(id):
     if new_status in {"Confirmed", "Pending Verification", "Reserved", "Cancelled"}:
         booking.status = new_status
         db.session.commit()
+        if new_status == "Confirmed":
+            from datetime import datetime
+            from .views import _load_instance_json, _save_instance_json
+
+            cmap = _load_instance_json("ticket_confirmations.json")
+            cmap[booking.ticket_code] = datetime.now().strftime("%Y-%m-%d %H:%M")
+            _save_instance_json("ticket_confirmations.json", cmap)
         flash(f"Ticket {booking.ticket_code} marked as {new_status}.", "success")
     return redirect("/auth/tickets")
 

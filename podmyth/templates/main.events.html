@@ -65,6 +65,33 @@
     </div>
   </div>
 
+  <!-- Google Form & Sheet 2-Way Sync -->
+  <div style="background:#fff; padding:20px; border-radius:14px; margin-bottom:24px; border:1px solid #e5e5ea;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+      <h4 style="margin:0; font-size:15px;">Google Form &amp; Sheet 2-Way Sync</h4>
+      <span class="pm-adm-badge {% if gsheet_sync and gsheet_sync.webapp_url %}pm-adm-badge--green{% else %}pm-adm-badge--gray{% endif %}">
+        {% if gsheet_sync and gsheet_sync.webapp_url %}Connected{% else %}Setup{% endif %}
+      </span>
+    </div>
+    <form action="/auth/tickets/gsheet-sync?next=/auth/events" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; align-items:end; margin-bottom:12px;">
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Google Apps Script Web App URL (Website &rarr; Sheet)</label>
+        <input type="url" name="webapp_url" value="{{ gsheet_sync.webapp_url if gsheet_sync else '' }}" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px;" />
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:600; color:#515154; margin-bottom:5px;">Webhook Secret (Shared Key)</label>
+        <input type="text" name="webhook_secret" value="{{ gsheet_sync.webhook_secret if gsheet_sync else '' }}" style="width:100%; padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px; font-family:monospace;" />
+      </div>
+      <div>
+        <button type="submit" style="width:100%; padding:9px 14px; background:#1d1d1f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px;">Save Sync Settings</button>
+      </div>
+    </form>
+    <div style="font-size:12.5px; color:#515154; background:#f5f5f7; padding:10px 12px; border-radius:8px; line-height:1.5;">
+      <strong>Form &rarr; Website Webhook URL:</strong>
+      <code style="user-select:all; color:#1d1d1f;">{{ request.url_root.rstrip('/') }}/api/podevents/gform-webhook</code>
+    </div>
+  </div>
+
   <!-- Top Notifications Bar Announcements Manager -->
   <div style="background:#fff; padding:20px; border-radius:14px; margin-bottom:24px; border:1px solid #e5e5ea;">
     <h4 style="margin:0 0 10px; font-size:15px;">Top Notifications Bar Announcements</h4>
