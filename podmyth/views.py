@@ -889,6 +889,140 @@ def _push_to_gsheet(event_title, booking, ticket_meta=None, delivery=None, surve
     threading.Thread(target=_send, daemon=True).start()
 
 
+def _upsert_zse_booking_from_payload(data):
+    import secrets
+    from .models import Event, TicketBooking, TicketMeta
+
+    if not isinstance(data, dict):
+        return {"ok": False, "error": "Invalid row payload", "status_code": 400}
+    if data.get("source") == "podmyth-website":
+        return {"ok": True, "ignored": "echo", "created": False, "status_code": 200}
+
+    norm = {(str(k) or "").strip().lower(): (str(v) if v is not None else "").strip() for k, v in data.items()}
+    full_name = data.get("full_name") or next((v for k, v in norm.items() if ("full name" in k or (k.startswith("name") and "payment" not in k)) and v), "")
+    email = data.get("email") or next((v for k, v in norm.items() if "email" in k and v), "")
+    phone = data.get("phone") or next((v for k, v in norm.items() if ("whatsapp" in k or "phone" in k) and v), "N/A")
+    if not full_name or not email:
+        return {"ok": False, "error": "Missing full_name or email", "status_code": 400}
+
+    event_id = data.get("event_id")
+    ev = Event.query.get(int(event_id)) if event_id else None
+    if not ev:
+        ev = (
+            Event.query.filter(
+                db.or_(
+                    Event.title.ilike("%zimbabwe stock exchange%"),
+                    Event.title.ilike("%investing%"),
+                    Event.title.ilike("%capital markets%"),
+                    Event.title.ilike("%coffee date%"),
+                )
+            )
+            .order_by(Event.id.desc())
+            .first()
+        )
+    if not ev:
+        return {"ok": False, "error": "Investment/ZSE event not found", "status_code": 404}
+
+    tier = (data.get("tier") or "Early Bird").strip()
+    pop_url = data.get("pop_url") or next((v for k, v in norm.items() if "proof of payment" in k and v), "")
+    payer_name = data.get("payer_name") or next((v for k, v in norm.items() if "name used to make payment" in k and v), "")
+    pay_ref = (data.get("payment_ref") or payer_name or pop_url or "").strip()
+
+    existing = TicketBooking.query.filter(
+        TicketBooking.event_id == ev.id,
+        db.func.lower(TicketBooking.email) == email.lower(),
+    ).first()
+    created = False
+    if existing:
+        booking = existing
+        code = booking.ticket_code
+    else:
+        base_price = _parse_base_price(ev.price)
+        unit_price = _compute_tier_price(base_price, tier)
+        code = f"PM-2026-{secrets.token_hex(3).upper()}"
+        while TicketBooking.query.filter_by(ticket_code=code).first():
+            code = f"PM-2026-{secrets.token_hex(3).upper()}"
+        booking = TicketBooking(
+            ticket_code=code,
+            event_id=ev.id,
+            full_name=full_name,
+            email=email,
+            phone=phone,
+            tier=tier,
+            quantity=1,
+            unit_price=unit_price,
+            total_price=unit_price,
+            status="Pending Verification",
+        )
+        db.session.add(booking)
+        db.session.flush()
+        db.session.add(
+            TicketMeta(
+                booking_id=booking.id,
+                payment_method="EcoCash (POP Uploaded)" if pop_url else "Google Form",
+                payment_ref=pay_ref or None,
+            )
+        )
+        db.session.commit()
+        created = True
+
+    deliv_raw = data.get("delivery_channel") or next((v for k, v in norm.items() if "receive your ticket" in k and v), "")
+    if deliv_raw:
+        deliv_map = _load_instance_json("ticket_delivery.json")
+        chan = "Email" if "email" in deliv_raw.lower() else "WhatsApp"
+        deliv_map[code] = {"channel": chan, "target": email if chan == "Email" else phone}
+        _save_instance_json("ticket_delivery.json", deliv_map)
+
+    surv_entry = {
+        "age_group": data.get("age_group") or next((v for k, v in norm.items() if "age group" in k and v), ""),
+        "organization": data.get("organization") or next((v for k, v in norm.items() if ("organization" in k or "institution" in k) and v), ""),
+        "gender": data.get("gender") or next((v for k, v in norm.items() if k.startswith("gender") and v), ""),
+        "occupation": data.get("occupation") or next((v for k, v in norm.items() if "occupation" in k and v), ""),
+        "experience": data.get("experience") or next((v for k, v in norm.items() if "understanding" in k and v), ""),
+        "invested_before": data.get("invested_before") or next((v for k, v in norm.items() if "ever invested" in k and v), ""),
+        "topic": data.get("topic") or next((v for k, v in norm.items() if "which areas" in k and v), ""),
+        "misconception": data.get("misconception") or next((v for k, v in norm.items() if "misconception" in k and v), ""),
+        "preference": data.get("preference") or next((v for k, v in norm.items() if "valuable" in k and v), ""),
+        "heard_from": data.get("heard_from") or next((v for k, v in norm.items() if "hear about" in k and v), ""),
+    }
+    if any(surv_entry.values()):
+        surv_map = _load_instance_json("event_surveys.json")
+        surv_map[code] = surv_entry
+        _save_instance_json("event_surveys.json", surv_map)
+
+    return {"ok": True, "created": created, "ticket_code": code, "status": booking.status, "status_code": 201 if created else 200}
+
+
+def sync_from_gsheet():
+    import json
+    import urllib.request
+    from urllib.parse import quote
+
+    cfg = get_gsheet_sync_settings()
+    url = cfg.get("webapp_url") or ""
+    secret = cfg.get("webhook_secret") or ""
+    if not url or not url.startswith(("https://", "http://")):
+        return {"ok": False, "imported": 0, "reason": "not_configured"}
+
+    sep = "&" if "?" in url else "?"
+    full_url = f"{url}{sep}secret={quote(secret)}"
+    try:
+        req = urllib.request.Request(full_url, method="GET")
+        raw = urllib.request.urlopen(req, timeout=4).read().decode("utf-8", errors="replace")
+        payload = json.loads(raw)
+        rows = payload.get("rows") if isinstance(payload, dict) else None
+        if not isinstance(rows, list):
+            return {"ok": False, "imported": 0, "reason": "no_rows"}
+        imported = 0
+        for row in rows:
+            res = _upsert_zse_booking_from_payload(row)
+            if res.get("created"):
+                imported += 1
+        return {"ok": True, "imported": imported}
+    except Exception as exc:
+        return {"ok": False, "imported": 0, "reason": str(exc)}
+
+
 def _announcements_path():
     return os.path.join(current_app.root_path, "..", "instance", "podev_announcements.json")
 
@@ -1305,8 +1439,6 @@ def update_ticket_survey(ticket_code):
 @views.route("/api/podevents/gform-webhook", methods=["POST"])
 def gform_webhook():
     import hmac
-    import secrets
-    from .models import Event, TicketBooking, TicketMeta
 
     cfg = get_gsheet_sync_settings()
     expected = cfg.get("webhook_secret") or ""
@@ -1315,102 +1447,9 @@ def gform_webhook():
     if not expected or not provided or not hmac.compare_digest(expected, provided):
         return jsonify({"ok": False, "error": "Unauthorized"}), 401
 
-    if data.get("source") == "podmyth-website":
-        return jsonify({"ok": True, "ignored": "echo"}), 200
-
-    norm = {(str(k) or "").strip().lower(): (str(v) if v is not None else "").strip() for k, v in data.items()}
-    full_name = data.get("full_name") or next((v for k, v in norm.items() if "full name" in k and v), "")
-    email = data.get("email") or next((v for k, v in norm.items() if "email" in k and v), "")
-    phone = data.get("phone") or next((v for k, v in norm.items() if ("whatsapp" in k or "phone" in k) and v), "N/A")
-    if not full_name or not email:
-        return jsonify({"ok": False, "error": "Missing full_name or email"}), 400
-
-    event_id = data.get("event_id")
-    ev = Event.query.get(int(event_id)) if event_id else None
-    if not ev:
-        ev = (
-            Event.query.filter(
-                db.or_(
-                    Event.title.ilike("%zimbabwe stock exchange%"),
-                    Event.title.ilike("%investing%"),
-                    Event.title.ilike("%capital markets%"),
-                    Event.title.ilike("%coffee date%"),
-                )
-            )
-            .order_by(Event.id.desc())
-            .first()
-        )
-    if not ev:
-        return jsonify({"ok": False, "error": "Investment/ZSE event not found"}), 404
-
-    tier = (data.get("tier") or "Early Bird").strip()
-    pop_url = data.get("pop_url") or next((v for k, v in norm.items() if "proof of payment" in k and v), "")
-    payer_name = data.get("payer_name") or next((v for k, v in norm.items() if "name used to make payment" in k and v), "")
-    pay_ref = (data.get("payment_ref") or payer_name or pop_url or "").strip()
-
-    existing = TicketBooking.query.filter(
-        TicketBooking.event_id == ev.id,
-        db.func.lower(TicketBooking.email) == email.lower(),
-    ).first()
-    created = False
-    if existing:
-        booking = existing
-        code = booking.ticket_code
-    else:
-        base_price = _parse_base_price(ev.price)
-        unit_price = _compute_tier_price(base_price, tier)
-        code = f"PM-2026-{secrets.token_hex(3).upper()}"
-        while TicketBooking.query.filter_by(ticket_code=code).first():
-            code = f"PM-2026-{secrets.token_hex(3).upper()}"
-        booking = TicketBooking(
-            ticket_code=code,
-            event_id=ev.id,
-            full_name=full_name,
-            email=email,
-            phone=phone,
-            tier=tier,
-            quantity=1,
-            unit_price=unit_price,
-            total_price=unit_price,
-            status="Pending Verification",
-        )
-        db.session.add(booking)
-        db.session.flush()
-        db.session.add(
-            TicketMeta(
-                booking_id=booking.id,
-                payment_method="EcoCash (POP Uploaded)" if pop_url else "Google Form",
-                payment_ref=pay_ref or None,
-            )
-        )
-        db.session.commit()
-        created = True
-
-    deliv_raw = data.get("delivery_channel") or next((v for k, v in norm.items() if "receive your ticket" in k and v), "")
-    if deliv_raw:
-        deliv_map = _load_instance_json("ticket_delivery.json")
-        chan = "Email" if "email" in deliv_raw.lower() else "WhatsApp"
-        deliv_map[code] = {"channel": chan, "target": email if chan == "Email" else phone}
-        _save_instance_json("ticket_delivery.json", deliv_map)
-
-    surv_entry = {
-        "age_group": data.get("age_group") or next((v for k, v in norm.items() if "age group" in k and v), ""),
-        "organization": data.get("organization") or next((v for k, v in norm.items() if ("organization" in k or "institution" in k) and v), ""),
-        "gender": data.get("gender") or next((v for k, v in norm.items() if k.startswith("gender") and v), ""),
-        "occupation": data.get("occupation") or next((v for k, v in norm.items() if "occupation" in k and v), ""),
-        "experience": data.get("experience") or next((v for k, v in norm.items() if "understanding" in k and v), ""),
-        "invested_before": data.get("invested_before") or next((v for k, v in norm.items() if "ever invested" in k and v), ""),
-        "topic": data.get("topic") or next((v for k, v in norm.items() if "which areas" in k and v), ""),
-        "misconception": data.get("misconception") or next((v for k, v in norm.items() if "misconception" in k and v), ""),
-        "preference": data.get("preference") or next((v for k, v in norm.items() if "valuable" in k and v), ""),
-        "heard_from": data.get("heard_from") or next((v for k, v in norm.items() if "hear about" in k and v), ""),
-    }
-    if any(surv_entry.values()):
-        surv_map = _load_instance_json("event_surveys.json")
-        surv_map[code] = surv_entry
-        _save_instance_json("event_surveys.json", surv_map)
-
-    return jsonify({"ok": True, "created": created, "ticket_code": code, "status": booking.status}), (201 if created else 200)
+    res = _upsert_zse_booking_from_payload(data)
+    sc = res.pop("status_code", 200)
+    return jsonify(res), sc
 
 
 @views.route("/podevents/ticket/<ticket_code>")

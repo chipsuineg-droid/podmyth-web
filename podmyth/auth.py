@@ -1399,7 +1399,11 @@ def _load_json_instance(filename):
 @admin_required
 def admin_tickets():
     from .models import TicketBooking, TicketMeta, Event
-    from .views import get_gsheet_sync_settings
+    from .views import get_gsheet_sync_settings, sync_from_gsheet
+
+    sync_res = sync_from_gsheet()
+    if sync_res.get("imported", 0) > 0:
+        flash(f"Synced {sync_res['imported']} new attendee(s) from Google Sheet.", "success")
 
     status_filter = (request.args.get("status") or "All").strip()
     query = TicketBooking.query.order_by(TicketBooking.date_booked.desc())
