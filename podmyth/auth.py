@@ -1437,20 +1437,31 @@ def admin_tickets():
         .order_by(TicketBooking.date_booked.desc())
         .all()
     )
+    events_by_id = {ev.id: ev for ev in events}
     confirmed_attendees = []
     for cb in confirmed_rows:
         conf_ts = confirmed_map.get(cb.ticket_code)
         if not conf_ts and cb.date_booked:
             conf_ts = cb.date_booked.strftime("%Y-%m-%d %H:%M")
+        ev_obj = events_by_id.get(cb.event_id)
+        ev_title = ev_obj.title if ev_obj else f"Event #{cb.event_id}"
+        ev_date = ev_obj.event_date if ev_obj else ""
+        ev_loc = ev_obj.location if ev_obj else ""
+        ev_time = "10:00 – 14:00 hrs" if "coffee" in ev_title.lower() or "investing" in ev_title.lower() or "zimbabwe stock exchange" in ev_title.lower() else ""
         confirmed_attendees.append(
             {
                 "ticket_code": cb.ticket_code,
                 "booking_no": f"PM-{cb.id:04d}",
-                "event_title": events_map.get(cb.event_id, f"Event #{cb.event_id}"),
+                "event_title": ev_title,
+                "event_date": ev_date,
+                "event_time": ev_time,
+                "event_location": ev_loc,
                 "full_name": cb.full_name,
                 "phone": cb.phone or "—",
                 "email": cb.email or "—",
                 "tier": f"{cb.tier} x {cb.quantity}",
+                "quantity": int(cb.quantity or 1),
+                "amount_num": float(cb.total_price or 0.0),
                 "amount_paid": "Free" if cb.total_price == 0 else f"${cb.total_price:.2f}",
                 "confirmed_at": conf_ts or "Confirmed",
             }

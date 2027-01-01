@@ -230,40 +230,124 @@
         return;
       }
       var doc = new ns.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      var pageW = doc.internal.pageSize.getWidth();
+      var pageH = doc.internal.pageSize.getHeight();
+      var primaryEv = confirmed[0] || {};
+      var evTitle = primaryEv.event_title || "Capital Events";
+      var evDate = primaryEv.event_date || "Saturday, 16 January 2027";
+      var evTime = primaryEv.event_time || "10:00 - 14:00 hrs";
+      var evLoc = primaryEv.event_location || "Eight2Five Innovation Hub, Harare";
+
+      /* PodMyth Brand Header Band */
+      doc.setFillColor(17, 17, 20);
+      doc.rect(0, 0, pageW, 28, "F");
+      doc.setFillColor(220, 38, 38);
+      doc.rect(0, 28, pageW, 1.6, "F");
+
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.setTextColor(29, 29, 31);
-      doc.text("Capital Events Attendees — Confirmed Tickets", 14, 16);
+      doc.setFontSize(15);
+      doc.setTextColor(255, 255, 255);
+      doc.text("PodMYTH Impact  |  Event Attendance Register", 14, 12.5);
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(110, 110, 115);
-      doc.text("PodMYTH Impact  |  Total Confirmed: " + confirmed.length + "  |  Generated: " + new Date().toLocaleString(), 14, 22);
+      doc.setFontSize(9.5);
+      doc.setTextColor(220, 220, 225);
+      doc.text(evTitle, 14, 19);
+      doc.text("Date: " + evDate + "   |   Time: " + evTime + "   |   Venue: " + evLoc, 14, 24.5);
 
+      doc.setFontSize(8.5);
+      doc.setTextColor(200, 200, 205);
+      doc.text("Generated: " + new Date().toLocaleString(), pageW - 14, 12.5, { align: "right" });
+      doc.text("www.podmyth.co.zw", pageW - 14, 18.5, { align: "right" });
+
+      var totalAttendees = 0;
+      var totalAmount = 0;
       var bodyRows = confirmed.map(function (item, idx) {
+        totalAttendees += Number(item.quantity || 1);
+        totalAmount += Number(item.amount_num || 0);
         return [
           String(idx + 1),
-          item.ticket_code + " (" + item.booking_no + ")",
+          item.ticket_code + "\n" + item.booking_no,
           item.full_name,
           item.phone,
           item.email,
           item.tier,
           item.amount_paid,
-          item.confirmed_at
+          item.confirmed_at,
+          ""
         ];
       });
 
       doc.autoTable({
-        startY: 27,
-        head: [["#", "Ticket Number", "Full Name", "Phone", "Email", "Tier", "Amount Paid", "Confirmed Date/Time"]],
+        startY: 34,
+        head: [["#", "Ticket No.", "Full Name", "Phone", "Email", "Tier", "Amount", "Confirmed", "Present  /  Signature"]],
         body: bodyRows,
-        styles: { font: "helvetica", fontSize: 9, cellPadding: 3, textColor: [29, 29, 31] },
-        headStyles: { fillColor: [29, 29, 31], textColor: [255, 255, 255], fontStyle: "bold" },
-        alternateRowStyles: { fillColor: [245, 245, 247] },
-        margin: { left: 14, right: 14 }
+        styles: {
+          font: "helvetica",
+          fontSize: 8.5,
+          cellPadding: { top: 3.5, right: 2.5, bottom: 3.5, left: 2.5 },
+          textColor: [29, 29, 31],
+          lineColor: [210, 210, 215],
+          lineWidth: 0.2,
+          valign: "middle"
+        },
+        headStyles: {
+          fillColor: [17, 17, 20],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 8.5
+        },
+        alternateRowStyles: { fillColor: [248, 248, 250] },
+        columnStyles: {
+          0: { cellWidth: 8, halign: "center" },
+          1: { cellWidth: 30 },
+          2: { cellWidth: 36, fontStyle: "bold" },
+          3: { cellWidth: 28 },
+          4: { cellWidth: 48 },
+          5: { cellWidth: 24 },
+          6: { cellWidth: 17, halign: "right", fontStyle: "bold" },
+          7: { cellWidth: 27 },
+          8: { cellWidth: 51 }
+        },
+        didDrawCell: function (data) {
+          if (data.section === "body" && data.column.index === 8) {
+            var cx = data.cell.x + 3;
+            var cy = data.cell.y + (data.cell.height / 2) - 2;
+            doc.setDrawColor(29, 29, 31);
+            doc.setLineWidth(0.35);
+            doc.rect(cx, cy, 4, 4);
+            doc.setDrawColor(160, 160, 168);
+            doc.setLineWidth(0.25);
+            doc.line(cx + 7, cy + 4, data.cell.x + data.cell.width - 3, cy + 4);
+          }
+        },
+        margin: { left: 14, right: 14, bottom: 26 }
       });
 
-      doc.save("Capital_Events_Confirmed_Attendees.pdf");
+      /* Bottom Summary Bar (Total Attendees & Total Amount) */
+      var finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 7 : 40;
+      if (finalY + 24 > pageH - 10) {
+        doc.addPage();
+        finalY = 18;
+      }
+      doc.setFillColor(245, 245, 247);
+      doc.setDrawColor(210, 210, 215);
+      doc.roundedRect(14, finalY, pageW - 28, 16, 2, 2, "FD");
+      doc.setFillColor(220, 38, 38);
+      doc.rect(14, finalY, 2.5, 16, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.setTextColor(29, 29, 31);
+      doc.text("Total Confirmed Attendees: " + totalAttendees + " (" + confirmed.length + " ticket" + (confirmed.length === 1 ? "" : "s") + ")", 21, finalY + 10);
+      doc.text("Total Amount Collected: $" + totalAmount.toFixed(2), pageW - 18, finalY + 10, { align: "right" });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(110, 110, 115);
+      doc.text("PodMYTH Impact  |  Official Doorstep Attendance Register  |  events@podmyth.co.zw", pageW / 2, finalY + 22, { align: "center" });
+
+      doc.save("Capital_Events_Attendance_Register.pdf");
     });
   }
 })();
