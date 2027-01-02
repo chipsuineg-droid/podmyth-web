@@ -28,10 +28,10 @@
              name="query"
              value="{{ query_val or '' }}"
              class="pm-input"
-             style="flex:1; min-width:240px;"
-             placeholder="{% if active_tab == 'verify' %}Enter gate code e.g. PM-2026-A1B2C3{% else %}Enter ticket code, email address, or phone number{% endif %}"
+             style="flex:1 1 200px; min-width:0;"
+             placeholder="{% if active_tab == 'verify' %}Enter gate code e.g. PM-2026-A1B2C3{% else %}Enter ticket code, email, or phone{% endif %}"
              required />
-      <button type="submit" class="pm-btn pm-btn-primary">
+      <button type="submit" class="pm-btn pm-btn-primary" style="flex:0 0 auto; padding:11px 20px; font-size:14px;">
         {% if active_tab == 'verify' %}Verify Pass{% else %}Find Tickets{% endif %}
       </button>
     </form>

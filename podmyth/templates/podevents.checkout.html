@@ -2,21 +2,44 @@
 {% block title %}Checkout | {{ event.title }} | PodEvents | PodMyth{% endblock %}
 {% block body_class %}pm-page-white{% endblock %}
 
+{% block head_extra %}
+<style>
+  .pm-chk-sec { padding: 44px 24px 88px; background: #ffffff; }
+  .pm-chk-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 44px; align-items: start; }
+  .pm-chk-summary { position: sticky; top: 84px; background: var(--bg-canvas); border-radius: 18px; padding: 26px; }
+  .pm-ecocash-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 16px; border-radius: 14px; background: #ffffff;
+    border: 2px solid #0071e3; text-align: left; width: 100%; cursor: pointer;
+  }
+  .pm-ecocash-btn__left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .pm-ecocash-btn__logo {
+    height: 30px; width: auto; max-width: 92px; object-fit: contain; flex-shrink: 0;
+    background: #ffffff; border-radius: 6px; padding: 2px 4px;
+  }
+  @media (max-width: 900px) {
+    .pm-chk-sec { padding: 24px 16px 64px; }
+    .pm-chk-grid { grid-template-columns: 1fr; gap: 28px; }
+    .pm-chk-summary { position: static; padding: 20px; }
+  }
+</style>
+{% endblock %}
+
 {% block page %}
-<section style="padding: 44px 24px 88px; background:#ffffff;">
+<section class="pm-chk-sec">
   <div class="pm-container--wide" style="max-width:1120px;">
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:20px;">
       <a href="/podevents/event/{{ event.id }}" class="pm-link-arrow" style="font-size:13px;">&lsaquo; Back to {{ event.title }}</a>
     </div>
 
-    <!-- SahwiGate 3-Step Checkout Progress Bar -->
+    <!-- 3-Step Checkout Progress Bar -->
     <div class="pm-steps" aria-label="Checkout Progress">
       <div class="pm-step is-active">1. Your Details</div>
-      <div class="pm-step">2. Payment Method</div>
+      <div class="pm-step">2. EcoCash Payment</div>
       <div class="pm-step">3. Digital Tickets</div>
     </div>
 
-    <div class="pm-configurator" style="grid-template-columns:1.1fr 0.9fr; gap:44px;">
+    <div class="pm-chk-grid">
       <!-- Left: Attendee Details, Tier Adjuster, Payment Method & Promo Code -->
       <div>
         <h1 style="margin:0 0 6px; font-size:clamp(1.9rem, 3.2vw, 2.5rem); font-weight:600; letter-spacing:-0.03em;">
@@ -67,23 +90,24 @@
             </div>
           </div>
 
-          <!-- Zimbabwe Local Payment Method Selector -->
+          <!-- EcoCash Payment Method Selector -->
           <div style="margin:26px 0 24px;">
             <h2 class="pm-step-heading">Payment Method.</h2>
-            <input type="hidden" name="payment_method" id="pmSelectedPayment" value="{{ payment_methods[0].name }}" required />
+            <input type="hidden" name="payment_method" id="pmSelectedPayment" value="EcoCash" required />
             <div class="pm-choice-stack">
-              {% for pm in payment_methods %}
               <button type="button"
-                      class="pm-choice-card {% if loop.first %}is-selected{% endif %}"
-                      data-payment-choice="{{ pm.name }}"
-                      aria-pressed="{{ 'true' if loop.first else 'false' }}">
-                <div>
-                  <div style="font-size:15px; font-weight:600;">{{ pm.name }}</div>
-                  <div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">{{ pm.note }}</div>
+                      class="pm-ecocash-btn is-selected"
+                      data-payment-choice="EcoCash"
+                      aria-pressed="true">
+                <div class="pm-ecocash-btn__left">
+                  <img src="{{ url_for('static', filename='img/ecocash-logo.png') }}" alt="EcoCash" class="pm-ecocash-btn__logo" />
+                  <div>
+                    <div style="font-size:15px; font-weight:600; color:#1d1d1f;">EcoCash</div>
+                    <div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">Pay via EcoCash Merchant Pay &amp; upload Proof of Payment</div>
+                  </div>
                 </div>
-                <span class="pm-choice-indicator" style="font-size:12px; font-weight:600; color:var(--accent-blue);">{% if loop.first %}Selected{% endif %}</span>
+                <span class="pm-choice-indicator" style="font-size:12px; font-weight:600; color:#0071e3; flex-shrink:0;">Selected</span>
               </button>
-              {% endfor %}
             </div>
 
             <!-- EcoCash Merchant Pay & Proof of Payment Upload -->
@@ -130,44 +154,6 @@
             </div>
           </div>
 
-          {% if 'coffee' in event.title|lower or 'coffee' in event.category|lower %}
-          <!-- Optional Coffee Date Survey -->
-          <div style="margin:0 0 24px; padding:18px 20px; border-radius:14px; background:#ffffff; border:1px solid #d2d2d7;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-              <div>
-                <span class="pm-eyebrow">Optional Survey</span>
-                <h2 style="margin:2px 0 0; font-size:17px; font-weight:600;">Participate in a Small Survey</h2>
-              </div>
-              <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:#0071e3; cursor:pointer;">
-                <input type="checkbox" name="skip_survey" value="1" onchange="document.getElementById('pmCoffeeSurveyFields').style.display = this.checked ? 'none' : 'grid';" />
-                Skip Survey
-              </label>
-            </div>
-            <p style="margin:0 0 14px; font-size:13px; color:var(--ink-secondary);">
-              Help us tailor the Coffee Date session for you. You can choose to skip at any time.
-            </p>
-            <div id="pmCoffeeSurveyFields" class="pm-grid-2" style="gap:12px;">
-              <div class="pm-form-group" style="margin-bottom:0;">
-                <label for="survTopic">Topic you are most excited about</label>
-                <input id="survTopic" type="text" name="survey_topic" class="pm-input" placeholder="e.g. ZSE beginner stocks, dividends" />
-              </div>
-              <div class="pm-form-group" style="margin-bottom:0;">
-                <label for="survExp">Investing experience</label>
-                <select id="survExp" name="survey_experience" class="pm-select">
-                  <option value="">Select (Optional)</option>
-                  <option value="Beginner">Complete Beginner</option>
-                  <option value="Intermediate">Already Investing</option>
-                  <option value="Advanced">Experienced Investor</option>
-                </select>
-              </div>
-              <div class="pm-form-group" style="margin-bottom:0; grid-column:1 / -1;">
-                <label for="survPref">Coffee / Refreshment Preference</label>
-                <input id="survPref" type="text" name="survey_preference" class="pm-input" placeholder="e.g. Cappuccino, Tea, No preference" />
-              </div>
-            </div>
-          </div>
-          {% endif %}
-
           <button type="submit" class="pm-btn pm-btn-primary" style="width:100%; border-radius:12px; padding:15px 24px; font-size:16px;">
             Complete Ticket Registration
           </button>
@@ -175,7 +161,7 @@
       </div>
 
       <!-- Right: Sticky Apple Summary Box -->
-      <div style="position:sticky; top:84px; background:var(--bg-canvas); border-radius:18px; padding:26px;">
+      <div class="pm-chk-summary">
         <div style="display:flex; gap:14px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--border-subtle);">
           <img src="{{ event.image | event_img }}" alt="{{ event.title }}" onerror="this.src='/static/img/team.jpg'" style="width:76px; height:76px; border-radius:12px; object-fit:cover; flex-shrink:0;" />
           <div>

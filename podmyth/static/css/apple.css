@@ -3834,6 +3834,19 @@ button {
     grid-row: auto;
     height: 320px;
   }
+  .pm-step {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .pm-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pm-tab {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
   .pm-hero-bento__card {
     height: 200px;
   }

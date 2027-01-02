@@ -1106,11 +1106,7 @@ def podevents_checkout(event_id):
     cal_info = _parse_event_calendar_info(event)
 
     payment_methods = [
-        {"name": "EcoCash", "note": "Instant mobile money prompt or manual pay reference"},
-        {"name": "InnBucks", "note": "Fast USD local wallet checkout"},
-        {"name": "OneMoney", "note": "NetOne mobile money settlement"},
-        {"name": "VISA / Mastercard", "note": "Encrypted local or international card"},
-        {"name": "Pay at Venue", "note": "Reserve your gate pass and settle at check-in"},
+        {"name": "EcoCash", "note": "Pay via EcoCash Merchant Pay & upload Proof of Payment"},
     ]
 
     return render_template(
